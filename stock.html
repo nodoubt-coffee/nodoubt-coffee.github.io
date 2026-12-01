@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>노다웃 재고</title>
+<meta name="theme-color" content="#f7f5f1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+<style>
+:root{
+  --bg:#f7f5f1; --card:#fff; --line:#ebe7e0; --line2:#d9d3c9;
+  --text:#1f1e1c; --sub:#6f6a62; --muted:#a29c92;
+  --red:#e03131; --red-bg:#fdecec; --orange:#f08c00; --orange-bg:#fff3e0;
+  --green:#2f9e44; --wait:#4c6ef5; --wait-bg:#edf0ff;
+  --dark:#1f1e1c; --r:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line2);border-radius:10px;
+  padding:8px 12px;cursor:pointer}
+button:active{transform:scale(.97)}
+button.primary{background:var(--dark);color:#fff;border-color:var(--dark)}
+button.ghost{background:transparent;border-color:transparent}
+button.small{font-size:13px;padding:6px 10px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid var(--line2);
+  border-radius:10px;padding:8px 10px;width:100%}
+textarea{resize:vertical}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;
+  display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:700;flex:1}
+#sync{font-size:12px;color:var(--muted);white-space:nowrap}
+#who{font-size:13px;padding:5px 10px}
+#editBtn.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+main{padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:none;border-radius:0;background:none;padding:8px 0 7px;font-size:11px;color:var(--muted);position:relative;min-width:0}
+nav button .ic{display:block;font-size:20px;line-height:1.2}
+nav button.on{color:var(--text);font-weight:700}
+nav .cnt{position:absolute;top:4px;left:calc(50% + 8px);background:var(--red);color:#fff;font-size:10px;
+  border-radius:10px;padding:1px 5px;font-weight:700}
+.summary{display:flex;gap:8px;margin-bottom:12px}
+.summary div{flex:1;border-radius:var(--r);padding:10px 12px;font-size:13px;color:var(--sub);background:var(--card);border:1px solid var(--line)}
+.summary b{display:block;font-size:20px;color:var(--text)}
+.summary .r b{color:var(--red)} .summary .o b{color:var(--orange)} .summary .w b{color:var(--wait)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 10px;margin:-8px -14px 0;scrollbar-width:none;
+  position:sticky;top:var(--hh,52px);z-index:4;background:var(--bg)}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border-radius:999px;font-size:14px;padding:7px 13px;background:var(--card);border:1px solid var(--line2);position:relative}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.chip .d{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px;margin-bottom:12px}
+.card.pad{padding:14px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.info{flex:1;min-width:0}
+.name{font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line2)}
+.dot.red{background:var(--red)} .dot.orange{background:var(--orange)} .dot.ok{background:var(--green)}
+.badge{font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px}
+.badge.wait{background:var(--wait-bg);color:var(--wait)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.orange{background:var(--orange-bg);color:#b35c00}
+.ctl{display:flex;align-items:center;gap:6px;flex:none}
+.ctl button{width:42px;height:42px;padding:0;font-size:22px;line-height:1;border-radius:12px}
+.ctl input{width:58px;height:42px;text-align:center;font-size:18px;font-weight:700;padding:0 4px;border-radius:12px}
+.item.red .ctl input{border-color:var(--red);color:var(--red)}
+.item.orange .ctl input{border-color:var(--orange);color:#b35c00}
+.edit-ic{width:38px;height:38px;padding:0;font-size:16px}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px}
+.sec-title h2{font-size:17px;margin:0}
+.sec-title span{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:14px 0;text-align:center}
+.ord{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ord:last-of-type{border-bottom:none}
+.ord input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--dark)}
+.ord .qt{width:92px;flex:none;font-size:15px;padding:6px 8px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1}
+.label{font-size:12px;color:var(--sub);margin:12px 0 4px}
+.preview{font-size:15px;min-height:90px}
+.waits{margin-top:12px;border-top:1px dashed var(--line2);padding-top:8px}
+.waits .row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.waits .row span{flex:1}
+.bean{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.bean.red{border-color:var(--red)} .bean.orange{border-color:var(--orange)}
+.bean-h{display:flex;align-items:center;gap:8px}
+.bean-no{font-weight:800;font-size:17px;min-width:28px}
+.bean-name{flex:1;font-size:15px;color:var(--sub);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bean-total{font-size:18px;font-weight:800}
+.bean.red .bean-total{color:var(--red)} .bean.orange .bean-total{color:#b35c00}
+.lot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.lot .d{width:74px;flex:none;text-align:center;font-size:15px;padding:6px}
+.lot .g{flex:1;text-align:right;font-weight:700;font-size:17px;padding:6px 10px}
+.lot .u{color:var(--sub);font-size:14px}
+.lot button{width:38px;height:38px;padding:0;flex:none}
+.addlot{margin-top:8px;width:100%;font-size:14px;border-style:dashed;color:var(--sub)}
+.newlot{padding-top:8px;border-top:1px dashed var(--line2)}
+.lot .g::placeholder{font-weight:400;color:var(--muted)}
+.newlot button{height:38px;width:auto}
+.bean-edit{display:flex;gap:8px;margin-top:8px}
+.bean-edit label{flex:1;font-size:12px;color:var(--sub)}
+.log{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log:last-child{border-bottom:none}
+.log .t{color:var(--muted);font-size:12px}
+.log .ch{color:var(--sub)}
+.logday{font-size:13px;font-weight:700;color:var(--sub);margin:14px 2px 6px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--dark);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;
+  max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#toast.err{background:var(--red)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:18px}
+.modal .row2{display:flex;gap:8px}
+.modal .row2>div{flex:1}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}
+.check input{width:20px;height:20px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.loading{padding:60px 20px;text-align:center;color:var(--sub)}
+.lv{display:flex;flex:none;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.lv button{border:none;border-radius:0;padding:0 7px;height:42px;font-size:13px;background:#fff;color:var(--sub)}
+.lv button.on.l3{background:var(--green);color:#fff;font-weight:700}
+.ctl .manybtn{width:auto;padding:0 8px;font-size:13px;color:var(--green);border-color:var(--green)}
+.ctl input.many{color:var(--green);border-color:var(--green);font-size:15px}
+.lv button+button{border-left:1px solid var(--line2)}
+.lv button.on.l2{background:var(--dark);color:#fff;font-weight:700}
+.lv button.on.l1{background:var(--orange);color:#fff;font-weight:700}
+.lv button.on.l0{background:var(--red);color:#fff;font-weight:700}
+.item.memo{flex-wrap:wrap}
+.item.memo .memo-in{flex-basis:100%;font-size:15px}
+.unit{font-size:12px;color:var(--sub);margin-left:-2px}
+.note{font-size:13px;color:var(--sub);margin-top:1px;line-height:1.3}
+.sec{font-size:14px;font-weight:700;color:var(--sub);margin:16px 2px 6px}
+.sec:first-child{margin-top:4px}
+.topbtns{display:flex;gap:8px;margin-bottom:12px}
+#brand{text-align:center;padding:10px 16px 6px;position:relative;z-index:1}
+.hub-back{display:flex;width:max-content;align-items:center;min-height:36px;margin:-4px 0 2px -4px;padding:0 6px;font-size:14px;color:#6f6a62;text-decoration:none;position:relative;z-index:2}
+#lights{display:none;width:100%;height:46px;margin-bottom:-4px;overflow:visible}
+.xmas #lights{display:block}
+.logo-img{display:block;width:min(230px,62vw);height:auto;margin:4px auto 10px}
+.logo-tag{display:inline-block;font-size:12px;color:#893224;border:1px solid #dcc3b8;border-radius:999px;padding:3px 10px;background:#fff}
+header h1{display:flex;align-items:center;gap:6px;color:#893224;white-space:nowrap;min-width:0}
+header h1 .logo-s{height:17px;width:auto;display:block}
+header h1{font-size:15px}
+header h1{transition:opacity .2s}
+header.top h1{opacity:0}
+header.top{border-bottom-color:transparent}
+.ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+.face{width:20px;height:20px;vertical-align:-5px;margin-right:4px}
+.summary.main{position:relative}
+.xmas .summary.main{margin-top:34px}
+.santa{position:absolute;right:10px;top:-33px;width:62px;height:44px;z-index:3;pointer-events:none}
+.xmas .summary.main>div:nth-child(3)::before{display:none}
+nav .ic svg{width:24px;height:22px}
+.staff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.staff button{height:52px;font-size:17px;font-weight:600}
+#deco{margin-left:4px}
+#snowBtn{padding:5px 8px}
+#snowBtn.off{opacity:.45}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
+.winter #snow{display:block}
+.winter header,.winter .chips{background:rgba(247,245,241,.84);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.winter header{z-index:5}
+main{position:relative;z-index:1}
+.winter .summary div{position:relative}
+.winter .summary div::before{content:'';position:absolute;left:-2px;right:-2px;top:-9px;height:16px;pointer-events:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'><path d='M0 9 Q6 1 14 5 Q22 0 31 4 Q40 -1 50 4 Q60 0 68 5 Q78 1 86 4 Q94 0 100 8 L100 11 Q96 15 92 11 Q86 14 80 11 Q72 16 66 11 Q58 13 50 11 Q42 15 35 11 Q27 13 20 11 Q12 16 6 11 Q2 13 0 11Z' fill='white' stroke='%23c9d6e6' stroke-width='0.8' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat}
+.winter nav::before{content:'';position:absolute;left:0;right:0;top:-10px;height:16px;pointer-events:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'><path d='M0 10 Q5 4 11 7 Q18 2 25 6 Q33 3 40 7 Q48 2 56 6 Q64 3 71 7 Q79 2 86 6 Q93 3 100 8 L100 16 L0 16Z' fill='white' stroke='%23c9d6e6' stroke-width='0.8' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat}
+.topbtns button{flex:1}
+</style>
+</head>
+<body>
+<div id="brand">
+  <svg id="lights" aria-hidden="true"></svg>
+  <a class="hub-back" href="./">‹ 매장 도구</a>
+  <img class="logo-img" alt="No Doubt Coffee Roasters" src="data:image/png;base64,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">
+  <div class="logo-tag">재고 관리<span id="deco"></span></div>
+</div>
+<header>
+  <h1><img class="logo-s" alt="No Doubt" src="data:image/png;base64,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"> 재고</h1>
+  <span id="sync"></span>
+  <button id="snowBtn" class="small" type="button" aria-label="겨울 눈 켜기·끄기">❄️</button>
+  <button id="who" class="small" type="button">이름</button>
+  <button id="editBtn" class="small" type="button">편집</button>
+</header>
+<main id="main"><div class="loading">불러오는 중…</div></main>
+<nav id="nav">
+  <button data-tab="stock" type="button"><span class="ic">📦</span>재고</button>
+  <button data-tab="drip" type="button"><span class="ic">☕</span>드립백</button>
+  <button data-tab="cap" type="button"><span class="ic">🟤</span>캡슐</button>
+  <button data-tab="beans" type="button"><span class="ic">🫘</span>원두</button>
+  <button data-tab="order" type="button"><span class="ic">🚚</span>발주</button>
+  <button data-tab="log" type="button"><span class="ic">🕘</span>기록</button>
+</nav>
+<div id="toast"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* ───────── 상태 ───────── */
+const BEAN_GROUP = '잔커피';
+const S = {
+  data: null, tab: 'stock', loc: null, edit: false, name: '',
+  pending: {}, saving: 0, lastSync: null, offline: false,
+  sel: {}, qtyText: {}, memo: {}, previewEdit: {}, log: null, modal: false,
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nd_' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nd_' + k, v); } catch (e) {} },
+};
+
+/* ───────── 도우미 ───────── */
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const c = arguments[i];
+    if (c === null || c === undefined || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => x && el.append(x));
+    else el.append(c);
+  }
+  return el;
+}
+const API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec';
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .catch(() => { throw new Error('인터넷 연결을 확인해 주세요.'); })
+    .then(r => { if (!r.ok) throw new Error('서버 응답 오류 (' + r.status + ')'); return r.json(); })
+    .then(res => { if (!res || !res.ok) throw new Error((res && res.error) || '처리하지 못했어요.'); return norm(res.result); });
+}
+/* 구글이 null 값을 빼고 보내는 경우가 있어서, 빠진 칸을 null 로 채워요 (주의 NaN 방지) */
+const NULLABLE = ['warn', 'order', 'red', 'orderAt', 'updAt', 'level', 't', 'cap'];
+function norm(o) {
+  if (Array.isArray(o)) { o.forEach(norm); return o; }
+  if (o && typeof o === 'object') {
+    if ('id' in o || 't' in o) NULLABLE.forEach(k => { if (o[k] === undefined || (typeof o[k] === 'number' && !isFinite(o[k]))) o[k] = null; });
+    Object.keys(o).forEach(k => { if (o[k] && typeof o[k] === 'object') norm(o[k]); });
+  }
+  return o;
+}
+function errMsg(e) { return (e && e.message) ? e.message.replace(/^Exception:\s*/, '') : String(e); }
+let toastTimer;
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, isErr ? 4000 : 2200);
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+function rel(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), now = new Date();
+  const diff = (now - d) / 60000;
+  if (diff < 1) return '방금';
+  if (diff < 60) return Math.floor(diff) + '분 전';
+  if (d.toDateString() === now.toDateString()) return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return '어제';
+  return md(d);
+}
+function fmtNum(n) { return String(Math.round(n * 100) / 100); }
+function parseNum(v) {
+  const s = String(v).trim().replace(/,/g, '');
+  if (s === '') return null;
+  const n = Number(s);
+  return isNaN(n) || n < 0 ? null : Math.round(n * 100) / 100;
+}
+
+/* ───────── 상태 계산 ───────── */
+const LEVEL = '대략', MEMO = '메모';
+const LEVELS = [[3, '많음'], [2, '충분'], [1, '부족'], [0, '없음']];
+const TAB_OF = { stock: '재고', drip: '드립백', cap: '캡슐' };
+function levelName(q) { return q >= 3 ? '많음' : q >= 2 ? '충분' : q >= 1 ? '부족' : '없음'; }
+function isMany(it) { return it.cap != null && it.cap > 0 && it.qty >= it.cap; }
+function fullName(it) { return it.tab !== '재고' && it.loc && it.loc !== it.name ? it.loc + ' ' + it.name : it.name; }
+function qtyLabel(it) {
+  if (it.unit === LEVEL) return levelName(it.qty);
+  if (it.unit === MEMO) return it.memo || '';
+  if (isMany(it)) return '많음';
+  return fmtNum(it.qty) + (it.unit && it.unit !== '개' ? it.unit : '개');
+}
+function itemState(it) {
+  if (it.unit === MEMO) return it.memo ? 'red' : 'none';
+  if (it.unit === LEVEL) return it.qty <= 0 ? 'red' : it.qty <= 1 ? 'orange' : 'ok';
+  if (isMany(it)) return 'ok';
+  if (it.order !== null && it.qty <= it.order) return 'red';
+  if (it.warn !== null && it.qty <= it.warn) return 'orange';
+  if (it.order === null && it.warn === null) return 'none';
+  return 'ok';
+}
+function beanTotal(b) { return b.lots.reduce((s, l) => s + (Number(l.g) || 0), 0); }
+function beanState(b) {
+  if (b.mode === '대략') return b.level === '없음' ? 'red' : b.level === '부족' ? 'orange' : 'ok';
+  const t = beanTotal(b);
+  if (b.red !== null && t < b.red) return 'red';
+  if (b.warn !== null && t < b.warn) return 'orange';
+  if (b.red === null && b.warn === null) return 'none';
+  return 'ok';
+}
+function counts() {
+  const c = { red: 0, orange: 0, wait: 0 };
+  if (!S.data) return c;
+  S.data.items.forEach(it => {
+    if (!inOrder(it)) return;
+    if (it.status) { c.wait++; return; }
+    const s = itemState(it);
+    if (s === 'red') c.red++; else if (s === 'orange') c.orange++;
+  });
+  return c;
+}
+function sortedItems(filterFn) {
+  const locs = S.data.locations;
+  return S.data.items.filter(filterFn).sort((a, b) => {
+    const la = locs.indexOf(a.loc), lb = locs.indexOf(b.loc);
+    return (la < 0 ? 999 : la) - (lb < 0 ? 999 : lb) || a.sort - b.sort || a.name.localeCompare(b.name, 'ko');
+  });
+}
+function itemById(id) { return S.data.items.find(x => x.id === id); }
+function beanById(id) { return S.data.beans.find(x => x.id === id); }
+
+/* ───────── 동기화 ───────── */
+function setSync() {
+  const el = document.getElementById('sync');
+  if (S.saving > 0 || Object.keys(S.pending).length) el.textContent = '저장 중…';
+  else if (S.offline) el.textContent = '⚠︎ 연결 확인';
+  else if (S.lastSync) el.textContent = '✓ ' + rel(S.lastSync);
+  else el.textContent = '';
+}
+function isBusy() {
+  const a = document.activeElement;
+  const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+  return S.saving > 0 || Object.keys(S.pending).length > 0 || typing || S.modal;
+}
+function load(first) {
+  return api('getData').then(d => {
+    S.data = d; S.offline = false; S.lastSync = Date.now();
+    if (!S.loc || (S.loc !== '__all' && d.locations.indexOf(S.loc) < 0)) {
+      const saved = store.get('loc', '');
+      S.loc = d.locations.indexOf(saved) >= 0 ? saved : (d.locations[0] || '__all');
+    }
+    render(); setSync();
+  }).catch(e => {
+    S.offline = true; setSync();
+    if (first || !S.data) {
+      const m = document.getElementById('main');
+      m.replaceChildren(h('div', { class: 'loading' },
+        h('p', { text: '불러오지 못했어요.' }),
+        h('p', { class: 'hint', text: errMsg(e) }),
+        h('button', { type: 'button', onclick: () => { m.replaceChildren(h('div', { class: 'loading', text: '불러오는 중…' })); load(true); } }, '다시 시도')));
+    }
+  });
+}
+function refresh() { if (!isBusy() && document.visibilityState === 'visible') load(false); }
+setInterval(refresh, 20000);
+setInterval(setSync, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushAll();
+  else refresh();
+});
+
+/* 수량 저장: 연달아 누르면 0.7초 모아서 한 번에 */
+function scheduleQty(it) {
+  clearTimeout(S.pending[it.id]);
+  S.pending[it.id] = setTimeout(() => sendQty(it.id), 700);
+  setSync();
+}
+function sendQty(id) {
+  clearTimeout(S.pending[id]); delete S.pending[id];
+  const it = itemById(id); if (!it) return;
+  const qty = it.qty;
+  S.saving++; setSync();
+  api('setQty', id, qty, S.name).then(upd => {
+    S.offline = false; S.lastSync = Date.now();
+    const cur = itemById(id);
+    if (cur && !S.pending[id] && cur.qty === qty) { Object.assign(cur, upd); refreshItemViews(cur); }
+  }).catch(e => {
+    toast('저장 못 했어요: ' + errMsg(e), true);
+    S.offline = true;
+  }).finally(() => { S.saving--; setSync(); if (S.saving === 0 && S.offline) load(false); });
+}
+function flushAll() { Object.keys(S.pending).forEach(id => sendQty(id)); }
+
+/* ───────── 화면 ───────── */
+function render() {
+  if (!S.data) return;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  const c = counts();
+  updateNavBadge();
+  document.getElementById('editBtn').classList.toggle('on', S.edit);
+  document.getElementById('editBtn').textContent = S.edit ? '완료' : '편집';
+  const whoBtn = document.getElementById('who');
+  whoBtn.replaceChildren(isXmas() ? svgEl(SVG.santaFace, 'face') : '👤 ', who(S.name) || '이름');
+  const main = document.getElementById('main');
+  const y = window.scrollY;
+  const view = S.tab === 'order' ? viewOrder() : S.tab === 'beans' ? viewBeans() : S.tab === 'log' ? viewLog()
+    : S.tab === 'drip' || S.tab === 'cap' ? viewSub(TAB_OF[S.tab]) : viewStock();
+  main.replaceChildren(view);
+  window.scrollTo(0, y);
+}
+function go(tab) {
+  if (S.tab === tab) return;
+  S.tab = tab; window.scrollTo(0, 0); render();
+  if (tab === 'log') loadLog();
+}
+
+/* ── 재고 탭 ── */
+function stockItems() { return S.data.items.filter(it => (it.tab || '재고') === '재고'); }
+function viewStock() {
+  const c = counts();
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'summary', onclick: () => go('order') },
+    h('div', { class: 'r' }, h('b', { text: String(c.red) }), '🔴 발주 필요'),
+    h('div', { class: 'o' }, h('b', { text: String(c.orange) }), '🟠 주의'),
+    h('div', { class: 'w' }, h('b', { text: String(c.wait) }), isXmas() ? svgEl(SVG.gift, 'ico') : null, '입고 대기')));
+  if (isXmas()) {
+    const sm = wrap.querySelector('.summary');
+    sm.classList.add('main');
+    sm.append(svgEl(SVG.santaPeek, 'santa'));
+  }
+
+  const chips = h('div', { class: 'chips' });
+  const locs = S.data.locations.slice();
+  const all = stockItems();
+  const others = all.some(it => locs.indexOf(it.loc) < 0);
+  const allLocs = ['__all'].concat(locs, others ? ['__etc'] : []);
+  allLocs.forEach(l => {
+    const label = l === '__all' ? '전체' : l === '__etc' ? '위치 없음' : l;
+    const inLoc = all.filter(it => l === '__all' || (l === '__etc' ? locs.indexOf(it.loc) < 0 : it.loc === l));
+    const worst = inLoc.some(it => !it.status && itemState(it) === 'red') ? 'var(--red)'
+      : inLoc.some(it => !it.status && itemState(it) === 'orange') ? 'var(--orange)' : null;
+    const chip = h('button', { type: 'button', class: 'chip' + (S.loc === l ? ' on' : ''),
+      onclick: () => { S.loc = l; store.set('loc', l); S.chipCenter = true; window.scrollTo(0, 0); render(); } }, label);
+    if (worst && l !== '__all') chip.append(h('span', { class: 'd', style: 'background:' + worst }));
+    chips.append(chip);
+  });
+  wrap.append(chips);
+  chips.addEventListener('scroll', () => { S.chipScroll = chips.scrollLeft; });
+  requestAnimationFrame(() => {
+    if (S.chipCenter) {
+      S.chipCenter = false;
+      const on = chips.querySelector('.on');
+      if (on) chips.scrollLeft = on.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
+    } else chips.scrollLeft = S.chipScroll || 0;
+  });
+
+  const list = sortedItems(it => (it.tab || '재고') === '재고' &&
+    (S.loc === '__all' || (S.loc === '__etc' ? locs.indexOf(it.loc) < 0 : it.loc === S.loc)));
+  const card = h('div', { class: 'card' });
+  if (!list.length) card.append(h('div', { class: 'empty', text: S.edit ? '아래 버튼으로 품목을 추가해보세요.' : '이 위치엔 아직 품목이 없어요. 위의 편집을 눌러 추가할 수 있어요.' }));
+  let lastLoc = null;
+  list.forEach(it => {
+    if (S.loc === '__all' && it.loc !== lastLoc) {
+      card.append(h('div', { class: 'label', text: it.loc || '위치 없음' }));
+      lastLoc = it.loc;
+    }
+    card.append(itemRow(it));
+  });
+  wrap.append(card);
+  if (S.edit) {
+    wrap.append(h('button', { type: 'button', class: 'primary', style: 'width:100%',
+      onclick: () => itemModal(null, '재고') }, '+ 품목 추가'));
+  }
+  return wrap;
+}
+
+/* ── 드립백 · 캡슐 탭 ── */
+function subReport(tab) {
+  const list = sortedItems(it => it.tab === tab);
+  const lines = [md(new Date()) + ' ' + tab + ' 재고'];
+  const secs = [];
+  list.forEach(it => { if (secs.indexOf(it.loc) < 0) secs.push(it.loc); });
+  secs.forEach(sec => {
+    const low = list.filter(it => it.loc === sec && (itemState(it) === 'red' || itemState(it) === 'orange'));
+    if (!low.length) return;
+    const parts = low.map(it => {
+      const st = itemState(it);
+      const mark = st === 'red' ? '🚨' : st === 'orange' ? '⚠️' : '';
+      const val = it.unit === MEMO ? (it.memo || '-') : qtyLabel(it);
+      return (it.name === sec ? '' : it.name + ' ') + val + mark;
+    });
+    lines.push(sec + ': ' + parts.join(' / '));
+  });
+  if (lines.length === 1) lines.push('부족한 것 없어요 👍');
+  return lines.join('\n');
+}
+function viewSub(tab) {
+  const wrap = h('div');
+  const list = sortedItems(it => it.tab === tab);
+  const red = list.filter(it => itemState(it) === 'red').length;
+  const orange = list.filter(it => itemState(it) === 'orange').length;
+  wrap.append(h('div', { class: 'topbtns' },
+    h('button', { type: 'button', class: 'primary', onclick: () => shareOrCopy(subReport(tab), false) }, '📋 ' + tab + ' 재고 복사'),
+    h('button', { type: 'button', onclick: () => shareOrCopy(subReport(tab), true) }, '공유')));
+  wrap.append(h('div', { class: 'summary' },
+    h('div', { class: 'r' }, h('b', { text: String(red) }), '🔴 없음·발주'),
+    h('div', { class: 'o' }, h('b', { text: String(orange) }), '🟠 부족·주의')));
+  const secs = [];
+  list.forEach(it => { if (secs.indexOf(it.loc) < 0) secs.push(it.loc); });
+  if (!list.length) wrap.append(h('div', { class: 'empty', text: '아직 품목이 없어요. 위의 편집을 눌러 추가할 수 있어요.' }));
+  secs.forEach(sec => {
+    wrap.append(h('div', { class: 'sec', text: sec || '구역 없음' }));
+    const card = h('div', { class: 'card' });
+    list.filter(it => it.loc === sec).forEach(it => card.append(itemRow(it)));
+    wrap.append(card);
+  });
+  if (S.edit) {
+    wrap.append(h('button', { type: 'button', class: 'primary', style: 'width:100%',
+      onclick: () => itemModal(null, tab) }, '+ ' + tab + ' 품목 추가'));
+  }
+  return wrap;
+}
+
+function itemRow(it) {
+  const st = itemState(it);
+  const isMemo = it.unit === MEMO, isLevel = it.unit === LEVEL;
+  const row = h('div', { class: 'item ' + st + (isMemo ? ' memo' : ''), 'data-id': it.id });
+  const metaParts = [];
+  if (isMemo) metaParts.push('발주 때 적어서 보내요');
+  else if (isLevel) metaParts.push('대략');
+  else {
+    if (it.unit && it.unit !== '개') metaParts.push(it.unit + ' 단위');
+    if (it.cap) metaParts.push(fmtNum(it.cap) + (it.unit && it.unit !== '개' ? it.unit : '개') + '↑ 많음');
+    if (it.warn !== null) metaParts.push('주의 ' + fmtNum(it.warn));
+    if (it.order !== null) metaParts.push('발주 ' + fmtNum(it.order));
+  }
+  if (it.updAt) metaParts.push((who(it.updBy) || '누군가') + ' ' + rel(it.updAt));
+  const nameEl = h('div', { class: 'name' }, h('span', { class: 'dot ' + st }), h('span', { text: it.name }));
+  if (it.status) nameEl.append(h('span', { class: 'badge wait', text: '입고 대기' }));
+  row.append(h('div', { class: 'info' }, nameEl, it.note ? h('div', { class: 'note', text: it.note }) : null,
+    h('div', { class: 'meta', text: metaParts.join(' · ') })));
+
+  if (isMemo) {
+    const mi = h('input', { type: 'text', class: 'memo-in', value: it.memo || '', placeholder: /원두/.test(it.name) ? '필요한 원두 이름 (예: 에티, 케냐)' : '보낼 내용 (예: 2통, 큰 걸로)' });
+    mi.addEventListener('keydown', e => { if (e.key === 'Enter') mi.blur(); });
+    mi.addEventListener('change', () => saveMemo(it, mi.value.trim()));
+    if (S.edit) row.append(editBtn(it));
+    row.append(mi);
+    return row;
+  }
+  if (isLevel) {
+    const lv = h('div', { class: 'lv', role: 'group', 'aria-label': it.name + ' 상태' });
+    LEVELS.forEach(([v, label]) => {
+      lv.append(h('button', { type: 'button', class: 'l' + v + (Math.round(it.qty) === v ? ' on' : ''),
+        'aria-pressed': Math.round(it.qty) === v ? 'true' : 'false',
+        onclick: () => setLocalQty(it, v) }, label));
+    });
+    row.append(lv);
+  } else {
+    const many = isMany(it);
+    const input = h('input', { type: 'text', inputmode: 'decimal', class: many ? 'many' : null, value: many ? '많음' : fmtNum(it.qty), 'aria-label': it.name + ' 수량' });
+    input.addEventListener('focus', () => setTimeout(() => input.select(), 0));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    input.addEventListener('change', () => {
+      if (input.value.trim() === '많음' && it.cap) { setLocalQty(it, Math.max(it.qty, it.cap)); return; }
+      const n = parseNum(input.value);
+      if (n === null) { input.value = fmtNum(it.qty); toast('숫자만 넣을 수 있어요', true); return; }
+      setLocalQty(it, n);
+    });
+    row.append(h('div', { class: 'ctl' },
+      it.cap && !many ? h('button', { type: 'button', class: 'manybtn', 'aria-label': it.name + ' 많음으로', onclick: () => setLocalQty(it, it.cap) }, '많음') : null,
+      h('button', { type: 'button', 'aria-label': it.name + ' 하나 빼기', onclick: () => setLocalQty(it, many ? it.cap - 1 : Math.max(0, it.qty - 1)) }, '−'),
+      input,
+      h('button', { type: 'button', 'aria-label': it.name + ' 하나 더하기', onclick: () => { if (!many) setLocalQty(it, it.qty + 1); } }, '+')));
+  }
+  if (S.edit) row.append(editBtn(it));
+  return row;
+}
+function editBtn(it) {
+  return h('button', { type: 'button', class: 'edit-ic', 'aria-label': it.name + ' 편집', onclick: () => itemModal(it) }, '✎');
+}
+function setLocalQty(it, n) {
+  n = Math.round(n * 100) / 100;
+  if (n === it.qty) { refreshItemViews(it); return; }
+  it.qty = n;
+  it.updAt = Date.now(); it.updBy = S.name;
+  refreshItemViews(it);
+  scheduleQty(it);
+}
+function saveMemo(it, memo) {
+  if (memo === (it.memo || '')) return;
+  const prev = it.memo;
+  it.memo = memo; refreshItemViews(it);
+  S.saving++; setSync();
+  api('setMemo', it.id, memo, S.name).then(u => { Object.assign(it, u); S.lastSync = Date.now(); refreshItemViews(it); })
+    .catch(e => { it.memo = prev; refreshItemViews(it); toast('저장 못 했어요: ' + errMsg(e), true); })
+    .finally(() => { S.saving--; setSync(); });
+}
+function refreshItemViews(it) {
+  if (['stock', 'drip', 'cap'].indexOf(S.tab) < 0) return;
+  const old = document.querySelector('.item[data-id="' + CSS.escape(it.id) + '"]');
+  const a = document.activeElement;
+  const focused = old && old.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
+  if (old && !focused) old.replaceWith(itemRow(it));
+  if (S.tab === 'stock') {
+    const c = counts();
+    const sum = document.querySelectorAll('.summary b');
+    if (sum.length === 3) { sum[0].textContent = c.red; sum[1].textContent = c.orange; sum[2].textContent = c.wait; }
+  } else {
+    const list = S.data.items.filter(x => x.tab === TAB_OF[S.tab]);
+    const sum = document.querySelectorAll('.summary b');
+    if (sum.length === 2) {
+      sum[0].textContent = list.filter(x => itemState(x) === 'red').length;
+      sum[1].textContent = list.filter(x => itemState(x) === 'orange').length;
+    }
+  }
+  updateNavBadge();
+}
+function updateNavBadge() {
+  const c = counts();
+  const ordBtn = document.querySelector('#nav [data-tab=order]');
+  const cnt = ordBtn.querySelector('.cnt'); if (cnt) cnt.remove();
+  if (c.red) ordBtn.append(h('span', { class: 'cnt', text: String(c.red) }));
+}
+
+/* ── 품목 편집 창 ── */
+function openModal(content) {
+  S.modal = true;
+  const bg = h('div', { class: 'modal-bg' });
+  const box = h('div', { class: 'modal' }, content);
+  bg.append(box);
+  bg.addEventListener('click', e => { if (e.target === bg) closeModal(); });
+  document.body.append(bg);
+  return bg;
+}
+function closeModal() {
+  document.querySelectorAll('.modal-bg').forEach(x => x.remove());
+  S.modal = false;
+}
+const UNIT_OPTS = [['개', '개 (숫자로 세기)'], ['줄', '줄 (숫자로 세기)'], [LEVEL, '대략 (넉넉·부족·없음)'], [MEMO, '메모 (발주 때 적기)'], ['__custom', '직접 적기…']];
+function itemModal(it, defTab) {
+  const isNew = !it;
+  const locs = S.data.locations, groups = S.data.groups.filter(g => g !== BEAN_GROUP);
+  const tab0 = it ? it.tab : (defTab || '재고');
+  const f = {
+    name: h('input', { type: 'text', value: it ? it.name : '', placeholder: '예: 바닐라시럽' }),
+    tab: h('select', null, ['재고', '드립백', '캡슐'].map(t => h('option', { value: t, text: t + ' 탭' }))),
+    loc: h('select', null, locs.map(l => h('option', { value: l, text: l }))),
+    sec: h('input', { type: 'text', list: 'secList', placeholder: '예: 라벨지, 50개입 박스' }),
+    secList: h('datalist', { id: 'secList' }),
+    group: h('select', null, groups.map(g => h('option', { value: g, text: g }))),
+    unit: h('select', null, UNIT_OPTS.map(([v, t]) => h('option', { value: v, text: t }))),
+    unitC: h('input', { type: 'text', placeholder: '예: 박스, 통, 팩', style: 'margin-top:6px' }),
+    warn: h('input', { type: 'text', inputmode: 'decimal', value: it && it.warn !== null ? fmtNum(it.warn) : '', placeholder: '비우면 없음' }),
+    order: h('input', { type: 'text', inputmode: 'decimal', value: it && it.order !== null ? fmtNum(it.order) : '', placeholder: '비우면 없음' }),
+    qty: h('input', { type: 'text', inputmode: 'decimal', value: '0' }),
+    qtyInput: h('input', { type: 'checkbox', checked: it ? it.qtyInput : false }),
+    cap: h('input', { type: 'text', inputmode: 'numeric', value: it && it.cap ? fmtNum(it.cap) : '', placeholder: '비우면 없음' }),
+    note: h('input', { type: 'text', value: it ? (it.note || '') : '', maxlength: '30', placeholder: '예: 상하목장만, 1L짜리 (비워도 돼요)' }),
+  };
+  f.tab.value = tab0;
+  if (it && it.tab === '재고' && locs.indexOf(it.loc) < 0) f.loc.prepend(h('option', { value: it.loc, text: it.loc || '(위치 없음)' }));
+  f.loc.value = it && it.tab === '재고' ? it.loc : (S.loc && S.loc.slice(0, 2) !== '__' ? S.loc : locs[0]);
+  f.sec.value = it && it.tab !== '재고' ? it.loc : '';
+  f.group.value = it ? it.group : groups[0];
+  if (it && groups.indexOf(it.group) < 0) { f.group.prepend(h('option', { value: it.group, text: it.group || '(없음)' })); f.group.value = it.group; }
+  const u0 = it ? it.unit : '개';
+  if (UNIT_OPTS.some(o => o[0] === u0)) f.unit.value = u0; else { f.unit.value = '__custom'; f.unitC.value = u0; }
+
+  const locBox = h('div', null, h('div', { class: 'label', text: '보관 위치' }), f.loc);
+  const secBox = h('div', null, h('div', { class: 'label', text: '구역' }), f.sec, f.secList);
+  const thrBox = h('div', null,
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label', text: '🟠 주의 (이하)' }), f.warn),
+      h('div', null, h('div', { class: 'label', text: '🔴 발주 (이하)' }), f.order)),
+    h('div', { class: 'hint', text: '쓰고 싶은 품목만 적어요. 예) 주의 3, 발주 1 → 3 이하면 주황, 1 이하면 빨강' }),
+    h('div', { class: 'label', text: "'많음' 기준 (이 개수 이상이면 세지 않고 '많음')" }), f.cap);
+  const qtyBox = h('div', null, h('div', { class: 'label', text: '지금 수량' }), f.qty);
+  const levelHint = h('div', { class: 'hint', text: '대략 품목은 부족이면 🟠, 없음이면 🔴로 자동 표시돼요.' });
+  const sync = () => {
+    const t = f.tab.value, u = f.unit.value;
+    locBox.style.display = t === '재고' ? '' : 'none';
+    secBox.style.display = t === '재고' ? 'none' : '';
+    f.secList.replaceChildren(...Array.from(new Set(S.data.items.filter(x => x.tab === t).map(x => x.loc))).map(s => h('option', { value: s })));
+    f.unitC.style.display = u === '__custom' ? '' : 'none';
+    const counted = u !== LEVEL && u !== MEMO;
+    thrBox.style.display = counted ? '' : 'none';
+    qtyBox.style.display = isNew && counted ? '' : 'none';
+    levelHint.style.display = u === LEVEL ? '' : 'none';
+  };
+  f.tab.addEventListener('change', sync); f.unit.addEventListener('change', sync);
+
+  const err = h('div', { class: 'hint', style: 'color:var(--red)' });
+  const save = h('button', { type: 'button', class: 'primary' }, isNew ? '추가' : '저장');
+  save.addEventListener('click', () => {
+    const name = f.name.value.trim();
+    const unit = f.unit.value === '__custom' ? f.unitC.value.trim() : f.unit.value;
+    const counted = unit !== LEVEL && unit !== MEMO;
+    const warn = !counted || f.warn.value.trim() === '' ? null : parseNum(f.warn.value);
+    const order = !counted || f.order.value.trim() === '' ? null : parseNum(f.order.value);
+    const qty = counted ? parseNum(f.qty.value) : null;
+    const tab = f.tab.value;
+    const loc = tab === '재고' ? f.loc.value : f.sec.value.trim();
+    if (!name) { err.textContent = '이름을 적어주세요.'; return; }
+    if (!unit) { err.textContent = '단위를 적어주세요.'; return; }
+    if (tab !== '재고' && !loc) { err.textContent = '구역을 적어주세요. (예: 라벨지)'; return; }
+    if (counted && ((f.warn.value.trim() && warn === null) || (f.order.value.trim() && order === null))) { err.textContent = '기준은 숫자로 적어주세요.'; return; }
+    if (warn !== null && order !== null && order > warn) { err.textContent = '빨간불(발주) 기준이 주의 기준보다 클 수 없어요.'; return; }
+    if (isNew && counted && qty === null) { err.textContent = '지금 수량을 숫자로 적어주세요.'; return; }
+    const cap = !counted || f.cap.value.trim() === '' ? null : parseNum(f.cap.value);
+    if (counted && f.cap.value.trim() && !(cap > 0)) { err.textContent = "'많음' 기준은 1 이상 숫자로 적어주세요."; return; }
+    if (cap !== null && warn !== null && cap <= warn) { err.textContent = "'많음' 기준은 주의 기준보다 커야 해요."; return; }
+    save.disabled = true; save.textContent = '저장 중…';
+    api('saveItem', { id: it ? it.id : null, name, tab, loc, group: f.group.value, unit, warn, order, qty, qtyInput: f.qtyInput.checked, note: f.note.value.trim(), cap }, S.name)
+      .then(upd => {
+        if (isNew) S.data.items.push(upd); else Object.assign(it, upd);
+        closeModal(); render(); toast(isNew ? '추가했어요' : '저장했어요');
+      })
+      .catch(e => { err.textContent = errMsg(e); save.disabled = false; save.textContent = isNew ? '추가' : '저장'; });
+  });
+  const content = h('div', null,
+    h('h3', { text: isNew ? '품목 추가' : '품목 편집' }),
+    h('div', { class: 'label', text: '이름' }), f.name,
+    h('div', { class: 'label', text: '비고' }), f.note,
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label', text: '탭' }), f.tab),
+      h('div', null, locBox, secBox)),
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label', text: '세는 방법' }), f.unit, f.unitC),
+      h('div', null, h('div', { class: 'label', text: '발주 묶음' }), f.group)),
+    levelHint, thrBox, qtyBox,
+    h('label', { class: 'check' }, f.qtyInput, '발주할 때 수량 적어서 보내기 (예: 우유 17팩)'),
+    err,
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '취소'), save),
+    isNew ? null : h('button', { type: 'button', class: 'ghost', style: 'width:100%;margin-top:10px;color:var(--red)', onclick: () => {
+      if (!confirm('"' + fullName(it) + '" 품목을 지울까요? 기록은 남아요.')) return;
+      api('deleteItem', it.id, S.name).then(() => {
+        S.data.items = S.data.items.filter(x => x.id !== it.id);
+        closeModal(); render(); toast('지웠어요');
+      }).catch(e => { err.textContent = errMsg(e); });
+    } }, '이 품목 지우기'));
+  sync();
+  openModal(content);
+  if (isNew) setTimeout(() => f.name.focus(), 50);
+}
+
+/* ── 발주 탭 ── */
+function groupText(g, picks) {
+  const lines = ['*' + g];
+  picks.forEach(it => {
+    const q = (S.qtyText[it.id] || '').trim();
+    if (it.unit === MEMO) { lines.push(fullName(it) + (it.memo ? ' (' + it.memo + ')' : '')); return; }
+    if (isPinned(it)) { lines.push(fullName(it) + ' 재고 ' + qtyLabel(it) + (itemState(it) === 'red' ? ' 🚨' : '')); return; }
+    lines.push(fullName(it) + (q ? ' ' + q : '') + (itemState(it) === 'red' ? ' 🚨' : ''));
+  });
+  const memo = (S.memo[g] || '').trim();
+  if (memo) lines.push('', memo);
+  return lines.join('\n');
+}
+const STATUS_LOCS = ['디저트']; // 발주 대신 개수 현황만 보내는 위치
+function inOrder(it) { return (it.tab || '재고') === '재고' && STATUS_LOCS.indexOf(it.loc) < 0; }
+const PINNED = ['우유'];        // 유제품 발주 맨 위에 항상 뜨는 품목
+const MILK_DAYS = [0, 2, 4];    // 일·화·목 = 우유 발주일
+function isPinned(it) { return PINNED.indexOf(it.name) >= 0 && (it.tab || '재고') === '재고'; }
+function isMilkDay() { return MILK_DAYS.indexOf(new Date().getDay()) >= 0; }
+function candsFor(g) {
+  return sortedItems(it => inOrder(it) && it.group === g && !it.status &&
+    (isPinned(it) || itemState(it) === 'red' || itemState(it) === 'orange'))
+    .sort((a, b) => (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0));
+}
+function picksFor(g) { return candsFor(g).filter(it => isPicked(it)); }
+function isPicked(it) {
+  if (it.id in S.sel) return S.sel[it.id];
+  if (isPinned(it)) return isMilkDay() || itemState(it) === 'red';
+  return itemState(it) === 'red';
+}
+function beanReport() {
+  const lines = [md(new Date()) + ' 원두 재고', ''];
+  S.data.beans.slice().sort((a, b) => a.sort - b.sort).filter(b => b.report !== false).forEach(b => {
+    const nm = b.name && b.name.indexOf(b.no) < 0 ? ' [' + b.name + ']' : '';
+    const label = (/^\d+$/.test(b.no) ? b.no + '.' : b.no) + nm;
+    const st = beanState(b);
+    const mark = st === 'red' ? ' 🚨' : st === 'orange' ? ' ⚠️' : '';
+    if (b.mode === '대략') { lines.push(label + ' ' + b.level + mark); return; }
+    lines.push(label + ' 총 ' + beanTotal(b) + 'g' + mark);
+    if (b.lots.length) lines.push('└ ' + b.lots.map(l => l.g + 'g' + (l.d ? '(' + l.d + ')' : '')).join(' · '));
+  });
+  return lines.join('\n');
+}
+function viewOrder() {
+  const wrap = h('div');
+  const groups = S.data.groups;
+  const normal = groups.filter(g => g !== BEAN_GROUP);
+  const allPicks = normal.map(g => ({ g, picks: picksFor(g) })).filter(x => x.picks.length || (S.memo[x.g] || '').trim());
+  wrap.append(h('div', { class: 'topbtns' },
+    h('button', { type: 'button', onclick: () => {
+      if (!allPicks.length) { toast('체크된 품목이 없어요'); return; }
+      const text = allPicks.map(x => previewValue(x.g)).join('\n\n');
+      shareOrCopy(text, false);
+    } }, '📋 전체 복사'),
+    h('button', { type: 'button', class: 'primary', onclick: () => {
+      const ids = []; allPicks.forEach(x => x.picks.forEach(it => ids.push(it.id)));
+      doMarkOrdered(ids);
+    } }, '전체 발주 완료')));
+  wrap.append(h('p', { class: 'hint', style: 'margin:-4px 2px 12px', text: '카톡으로 보낸 뒤 "발주 완료"를 눌러야 다른 사람 화면에 입고 대기로 떠요.' }));
+
+  groups.forEach(g => {
+    if (g === BEAN_GROUP) { wrap.append(beanOrderCard()); return; }
+    const cands = candsFor(g);
+    const hasPin = cands.some(isPinned);
+    const waits = sortedItems(it => inOrder(it) && it.group === g && it.status);
+    const card = h('div', { class: 'card pad' });
+    card.append(h('div', { class: 'sec-title' }, h('h2', { text: g }),
+      hasPin && isMilkDay() ? h('span', { class: 'badge wait', style: 'font-size:13px;padding:4px 8px', text: '🥛 오늘 우유 발주일' })
+        : h('span', { text: cands.length ? '발주 후보 ' + cands.length : '' })));
+    if (!cands.length) card.append(h('div', { class: 'empty', text: '지금 발주할 품목이 없어요 ' + okIcon() }));
+    cands.forEach(it => {
+      const st = itemState(it);
+      const cb = h('input', { type: 'checkbox', checked: isPicked(it), 'aria-label': fullName(it) + ' 발주에 넣기' });
+      cb.addEventListener('change', () => { S.sel[it.id] = cb.checked; delete S.previewEdit[g]; render(); });
+      const row = h('label', { class: 'ord' }, cb,
+        h('div', { class: 'info' },
+          h('div', { class: 'name' }, h('span', { class: 'dot ' + st }), h('span', { text: fullName(it) })),
+          it.note ? h('div', { class: 'note', text: it.note }) : null,
+          h('div', { class: 'meta', text: isPinned(it) ? '지금 재고 ' + qtyLabel(it) + ' · 항상 표시 (화·목·일 자동 체크)'
+            : it.unit === MEMO ? '적은 내용: ' + (it.memo || '')
+            : it.unit === LEVEL ? '지금 ' + levelName(it.qty)
+            : '남은 수량 ' + qtyLabel(it) + (st === 'red' ? ' · 발주 필요' : ' · 주의') })));
+      if (it.qtyInput && !isPinned(it)) {
+        const q = h('input', { type: 'text', class: 'qt', placeholder: '예: 17팩', value: S.qtyText[it.id] || '' });
+        q.addEventListener('input', () => { S.qtyText[it.id] = q.value; delete S.previewEdit[g]; updatePreview(g); });
+        row.append(q);
+      }
+      card.append(row);
+    });
+    if (cands.length) {
+      const memo = h('textarea', { rows: 2, placeholder: '메모 (예: 로스팅룸에 원두카드 확인 부탁드려요)' });
+      memo.value = S.memo[g] || '';
+      memo.addEventListener('input', () => { S.memo[g] = memo.value; delete S.previewEdit[g]; updatePreview(g); });
+      const prev = h('textarea', { class: 'preview', rows: 5, 'data-preview': g });
+      prev.value = previewValue(g);
+      prev.addEventListener('input', () => { S.previewEdit[g] = prev.value; });
+      card.append(h('div', { class: 'label', text: '메모' }), memo,
+        h('div', { class: 'label', text: '보낼 내용 (직접 고쳐도 돼요)' }), prev,
+        h('div', { class: 'btns' },
+          h('button', { type: 'button', onclick: () => shareOrCopy(previewValue(g), false) }, '📋 복사'),
+          h('button', { type: 'button', onclick: () => shareOrCopy(previewValue(g), true) }, '공유'),
+          h('button', { type: 'button', class: 'primary', onclick: () => doMarkOrdered(picksFor(g).map(x => x.id)) }, '발주 완료')));
+    }
+    if (waits.length) {
+      const w = h('div', { class: 'waits' }, h('div', { class: 'label', style: 'margin-top:0' }, isXmas() ? svgEl(SVG.gift, 'ico') : null, '입고 대기 ' + waits.length));
+      waits.forEach(it => {
+        w.append(h('div', { class: 'row' },
+          h('span', null, h('b', { text: fullName(it) + (it.unit === MEMO && it.memo ? ' (' + it.memo + ')' : '') }), h('span', { class: 'meta', text: '  ' + (who(it.orderBy) || '') + ' · ' + rel(it.orderAt) + ' 발주' })),
+          h('button', { type: 'button', class: 'small', onclick: () => doClear(it) }, '입고됨')));
+      });
+      card.append(w);
+    }
+    wrap.append(card);
+  });
+  STATUS_LOCS.filter(l => S.data.items.some(it => it.loc === l)).forEach(l => wrap.append(statusCard(l)));
+  return wrap;
+}
+function statusText(loc) {
+  const list = sortedItems(it => (it.tab || '재고') === '재고' && it.loc === loc);
+  const lines = [md(new Date()) + ' ' + loc + ' 현황'];
+  list.forEach(it => {
+    const st = itemState(it);
+    lines.push(it.name + ' ' + qtyLabel(it) + (st === 'red' ? ' 🚨' : st === 'orange' ? ' ⚠️' : ''));
+  });
+  return lines.join('\n');
+}
+function statusCard(loc) {
+  const card = h('div', { class: 'card pad' });
+  card.append(h('div', { class: 'sec-title' }, h('h2', { text: loc }), h('span', { text: '개수 현황' })));
+  const prev = h('textarea', { class: 'preview', rows: 5 });
+  prev.value = statusText(loc);
+  card.append(prev,
+    h('div', { class: 'btns' },
+      h('button', { type: 'button', onclick: () => shareOrCopy(prev.value, false) }, '📋 복사'),
+      h('button', { type: 'button', onclick: () => shareOrCopy(prev.value, true) }, '공유'),
+      h('button', { type: 'button', onclick: () => go('stock') || (S.loc = loc, store.set('loc', loc), render()) }, '수량 고치기')));
+  return card;
+}
+function previewValue(g) {
+  if (g in S.previewEdit) return S.previewEdit[g];
+  return groupText(g, picksFor(g));
+}
+function updatePreview(g) {
+  const p = document.querySelector('textarea[data-preview="' + CSS.escape(g) + '"]');
+  if (p) p.value = previewValue(g);
+}
+function beanOrderCard() {
+  const card = h('div', { class: 'card pad' });
+  const low = S.data.beans.filter(b => ['red', 'orange'].indexOf(beanState(b)) >= 0);
+  card.append(h('div', { class: 'sec-title' }, h('h2', { text: BEAN_GROUP }), h('span', { text: low.length ? '부족 ' + low.length : '' })));
+  if (!low.length) card.append(h('div', { class: 'empty', text: '부족한 원두가 없어요 ' + okIcon() }));
+  low.forEach(b => {
+    const st = beanState(b);
+    card.append(h('div', { class: 'ord' }, h('span', { class: 'dot ' + st }),
+      h('div', { class: 'info' }, h('div', { class: 'name', text: b.no + (b.name ? ' ' + b.name : '') }),
+        h('div', { class: 'meta', text: '남은 ' + beanTotal(b) + 'g' }))));
+  });
+  card.append(h('div', { class: 'btns' },
+    h('button', { type: 'button', onclick: () => go('beans') }, '원두 탭 열기'),
+    h('button', { type: 'button', class: 'primary', onclick: () => shareOrCopy(beanReport(), false) }, '📋 원두 재고 복사')));
+  return card;
+}
+function doMarkOrdered(ids) {
+  if (!ids.length) { toast('체크된 품목이 없어요'); return; }
+  if (!confirm(ids.length + '개 품목을 발주 완료로 표시할까요?\n(실제로 주문한 뒤에 눌러주세요)')) return;
+  S.saving++; setSync();
+  api('markOrdered', ids, S.name).then(list => {
+    list.forEach(u => { const it = itemById(u.id); if (it) Object.assign(it, u); delete S.sel[u.id]; delete S.qtyText[u.id]; });
+    const gs = {}; list.forEach(u => gs[u.group] = 1);
+    Object.keys(gs).forEach(g => { delete S.memo[g]; delete S.previewEdit[g]; });
+    toast('발주 완료! 입고 대기로 옮겼어요'); render();
+  }).catch(e => toast('실패: ' + errMsg(e), true)).finally(() => { S.saving--; setSync(); });
+}
+function doClear(it) {
+  S.saving++; setSync();
+  api('clearOrdered', it.id, S.name).then(u => {
+    Object.assign(it, u); render();
+    toast('입고 처리했어요. 재고 탭에서 수량도 맞춰주세요');
+  }).catch(e => toast('실패: ' + errMsg(e), true)).finally(() => { S.saving--; setSync(); });
+}
+
+/* 복사 · 공유 */
+function shareOrCopy(text, share) {
+  if (share && navigator.share) {
+    navigator.share({ text }).catch(err => { if (err && err.name !== 'AbortError') copyText(text); });
+    return;
+  }
+  copyText(text);
+}
+function copyText(text) {
+  const fallback = () => {
+    const ta = h('textarea', { readonly: true, style: 'position:fixed;top:0;left:0;opacity:0;font-size:16px' });
+    ta.value = text; document.body.append(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (ok) toast('복사했어요. 카톡에 붙여넣으세요');
+    else manualCopy(text);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('복사했어요. 카톡에 붙여넣으세요')).catch(fallback);
+  } else fallback();
+}
+function manualCopy(text) {
+  const ta = h('textarea', { rows: 10, readonly: true }); ta.value = text;
+  openModal(h('div', null, h('h3', { text: '복사하기' }),
+    h('p', { class: 'hint', text: '자동 복사가 막혀 있어요. 아래 글을 길게 눌러 "전체 선택 → 복사" 해주세요.' }), ta,
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'))));
+  setTimeout(() => { ta.focus(); ta.select(); }, 50);
+}
+
+/* ── 원두 탭 ── */
+function viewBeans() {
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'topbtns' },
+    h('button', { type: 'button', class: 'primary', onclick: () => shareOrCopy(beanReport(), false) }, '📋 원두 재고 복사'),
+    h('button', { type: 'button', onclick: () => shareOrCopy(beanReport(), true) }, '공유')));
+  S.data.beans.slice().sort((a, b) => a.sort - b.sort).forEach(b => wrap.append(beanCard(b)));
+  wrap.append(h('p', { class: 'hint', style: 'text-align:center', text: '다 쓴 날짜는 0을 넣거나 ✕를 누르면 사라져요. 원두가 바뀌면 편집에서 이름을 바꿔주세요. DW·DN·디카페인은 카톡 복사에서 빠져요.' }));
+  return wrap;
+}
+function beanCard(b) {
+  const st = beanState(b);
+  const card = h('div', { class: 'bean ' + st, 'data-bean': b.id });
+  const head = h('div', { class: 'bean-h' }, h('span', { class: 'dot ' + st }), h('span', { class: 'bean-no', text: b.no }));
+  if (S.edit) {
+    const nm = h('input', { type: 'text', value: b.name, placeholder: '원두 이름 (예: 에티오피아)', style: 'flex:1;padding:6px 8px;font-size:15px' });
+    head.append(nm);
+    const warn = h('input', { type: 'text', inputmode: 'numeric', value: b.warn === null ? '' : String(b.warn) });
+    const red = h('input', { type: 'text', inputmode: 'numeric', value: b.red === null ? '' : String(b.red) });
+    const rep = h('input', { type: 'checkbox', checked: b.report !== false });
+    const mode = h('select', null, h('option', { value: 'g', text: 'g + 로스팅 날짜' }), h('option', { value: '대략', text: '넉넉·부족·없음' }));
+    mode.value = b.mode || 'g';
+    const saveB = () => {
+      const w = warn.value.trim() === '' ? null : parseNum(warn.value), r = red.value.trim() === '' ? null : parseNum(red.value);
+      if ((warn.value.trim() && w === null) || (red.value.trim() && r === null)) { toast('기준은 숫자로 적어주세요', true); return; }
+      if (nm.value.trim() === b.name && w === b.warn && r === b.red && rep.checked === (b.report !== false) && mode.value === (b.mode || 'g')) return;
+      if (mode.value !== (b.mode || 'g') && !confirm(mode.value === '대략' ? '넉넉·부족·없음으로 바꾸면 적어둔 g 기록이 지워져요. 바꿀까요?' : 'g으로 바꾸면 처음부터 g을 다시 적어야 해요. 바꿀까요?')) { mode.value = b.mode || 'g'; return; }
+      S.saving++; setSync();
+      api('saveBean', { id: b.id, name: nm.value.trim(), warn: w, red: r, report: rep.checked, mode: mode.value }, S.name)
+        .then(u => { Object.assign(b, u); toast('저장했어요'); const old = document.querySelector('[data-bean="' + CSS.escape(b.id) + '"]'); if (old && !old.contains(document.activeElement)) old.replaceWith(beanCard(b)); })
+        .catch(e => toast('실패: ' + errMsg(e), true)).finally(() => { S.saving--; setSync(); });
+    };
+    [nm, warn, red, rep, mode].forEach(x => x.addEventListener('change', saveB));
+    head.append(h('span', { class: 'bean-total', text: b.mode === '대략' ? b.level : beanTotal(b) + 'g' }));
+    card.append(head, h('div', { class: 'bean-edit' },
+      h('label', null, '🟠 주의 (g 미만)', warn),
+      h('label', null, '🔴 빨간불 (g 미만)', red)),
+      h('label', { class: 'check', style: 'margin-top:8px;font-size:14px' }, rep, '원두 재고 카톡 복사에 넣기'),
+      h('div', { class: 'label', text: '세는 방법' }), mode);
+  } else {
+    head.append(h('span', { class: 'bean-name', text: b.name }), h('span', { class: 'bean-total', text: b.mode === '대략' ? b.level : beanTotal(b) + 'g' }));
+    card.append(head);
+  }
+  if (b.mode === '대략') {
+    const lv = h('div', { class: 'lv', style: 'margin-top:10px', role: 'group', 'aria-label': b.no + ' 상태' });
+    LEVELS.forEach(([v, label]) => {
+      lv.append(h('button', { type: 'button', style: 'flex:1', class: 'l' + v + (b.level === label ? ' on' : ''),
+        'aria-pressed': b.level === label ? 'true' : 'false', onclick: () => saveBeanLevel(b, label) }, label));
+    });
+    card.append(lv);
+    if (b.updAt) card.append(h('div', { class: 'meta', style: 'margin-top:6px;text-align:right', text: (who(b.updBy) || '누군가') + ' · ' + rel(b.updAt) }));
+    return card;
+  }
+  b.lots.forEach((l, i) => {
+    const d = h('input', { type: 'text', class: 'd', value: l.d, placeholder: '날짜', 'aria-label': '로스팅 날짜' });
+    const g = h('input', { type: 'text', class: 'g', inputmode: 'numeric', value: String(l.g), 'aria-label': '남은 g' });
+    g.addEventListener('focus', () => setTimeout(() => g.select(), 0));
+    [d, g].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') x.blur(); }));
+    const commit = () => {
+      const n = parseNum(g.value);
+      if (n === null) { g.value = String(l.g); toast('g은 숫자로 적어주세요', true); return; }
+      const lots = b.lots.map((x, j) => j === i ? { g: Math.round(n), d: d.value.trim() } : x);
+      saveLots(b, lots);
+    };
+    d.addEventListener('change', commit); g.addEventListener('change', commit);
+    card.append(h('div', { class: 'lot' }, d, g, h('span', { class: 'u', text: 'g' }),
+      h('button', { type: 'button', 'aria-label': '이 날짜 지우기', onclick: () => {
+        if (!confirm(b.no + '번 ' + l.g + 'g(' + l.d + ') 을 지울까요?')) return;
+        saveLots(b, b.lots.filter((x, j) => j !== i));
+      } }, '✕')));
+  });
+  const nd = h('input', { type: 'text', class: 'd', value: md(new Date()), placeholder: '날짜', 'aria-label': '새 로스팅 날짜' });
+  const ng = h('input', { type: 'text', class: 'g', inputmode: 'numeric', placeholder: '남은 g', 'aria-label': '새로 적을 g' });
+  const addLot = () => {
+    const n = parseNum(ng.value);
+    if (n === null || n <= 0) { toast('g을 숫자로 적어주세요', true); ng.focus(); return; }
+    ng.value = ''; ng.blur();
+    saveLots(b, b.lots.concat([{ g: Math.round(n), d: nd.value.trim() }]));
+  };
+  ng.addEventListener('keydown', e => { if (e.key === 'Enter') addLot(); });
+  if (!b.lots.length) card.append(h('div', { class: 'hint', style: 'margin-top:8px', text: '로스팅 날짜와 남은 g을 적고 추가를 눌러요.' }));
+  card.append(h('div', { class: 'lot newlot' }, nd, ng, h('span', { class: 'u', text: 'g' }),
+    h('button', { type: 'button', class: 'primary', style: 'width:auto;padding:0 12px', onclick: addLot }, '추가')));
+  if (b.updAt) card.append(h('div', { class: 'meta', style: 'margin-top:6px;text-align:right', text: (who(b.updBy) || '누군가') + ' · ' + rel(b.updAt) }));
+  return card;
+}
+function saveBeanLevel(b, level) {
+  if (b.level === level) return;
+  const prev = b.level;
+  b.level = level;
+  const repaint = () => { const old = document.querySelector('[data-bean="' + CSS.escape(b.id) + '"]'); if (old) old.replaceWith(beanCard(b)); };
+  repaint();
+  S.saving++; setSync();
+  api('setBeanLevel', b.id, level, S.name).then(u => { Object.assign(b, u); repaint(); S.lastSync = Date.now(); })
+    .catch(e => { b.level = prev; repaint(); toast('저장 못 했어요: ' + errMsg(e), true); })
+    .finally(() => { S.saving--; setSync(); });
+}
+function saveLots(b, lots) {
+  const prev = b.lots;
+  b.lots = lots.filter(l => l.g > 0);
+  const repaint = () => {
+    const old = document.querySelector('[data-bean="' + CSS.escape(b.id) + '"]');
+    if (old && !old.contains(document.activeElement)) old.replaceWith(beanCard(b));
+  };
+  repaint();
+  S.saving++; setSync();
+  api('setLots', b.id, b.lots, S.name).then(u => {
+    Object.assign(b, u); repaint(); S.lastSync = Date.now();
+  }).catch(e => { b.lots = prev; repaint(); toast('저장 못 했어요: ' + errMsg(e), true); })
+    .finally(() => { S.saving--; setSync(); });
+}
+function lotModal(b) {
+  const d = h('input', { type: 'text', value: md(new Date()), placeholder: '예: 11/20' });
+  const g = h('input', { type: 'text', inputmode: 'numeric', placeholder: '예: 500' });
+  const err = h('div', { class: 'hint', style: 'color:var(--red)' });
+  openModal(h('div', null, h('h3', { text: b.no + (b.name ? ' ' + b.name : '') + ' · 날짜 추가' }),
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label', text: '로스팅 날짜' }), d),
+      h('div', null, h('div', { class: 'label', text: '양 (g)' }), g)),
+    err,
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '취소'),
+      h('button', { type: 'button', class: 'primary', onclick: () => {
+        const n = parseNum(g.value);
+        if (n === null || n <= 0) { err.textContent = 'g을 숫자로 적어주세요.'; return; }
+        closeModal();
+        saveLots(b, b.lots.concat([{ g: Math.round(n), d: d.value.trim() }]));
+      } }, '추가'))));
+  setTimeout(() => g.focus(), 50);
+}
+
+/* ── 기록 탭 ── */
+function loadLog() {
+  S.log = null; render();
+  api('getLog', 200).then(l => { S.log = l; if (S.tab === 'log') render(); })
+    .catch(e => { S.log = []; toast('기록을 못 불러왔어요: ' + errMsg(e), true); if (S.tab === 'log') render(); });
+}
+function viewLog() {
+  const wrap = h('div');
+  wrap.append(h('div', { class: 'topbtns' }, h('button', { type: 'button', onclick: loadLog }, '↻ 새로고침')));
+  if (S.log === null) { wrap.append(h('div', { class: 'loading', text: '불러오는 중…' })); return wrap; }
+  if (!S.log.length) { wrap.append(h('div', { class: 'empty', text: '아직 기록이 없어요.' })); return wrap; }
+  let day = null, card = null;
+  S.log.forEach(l => {
+    const d = l.t ? new Date(l.t) : null;
+    const dk = d ? d.toDateString() : '';
+    if (dk !== day) {
+      day = dk;
+      const today = new Date().toDateString() === dk;
+      wrap.append(h('div', { class: 'logday', text: d ? (today ? '오늘' : md(d) + ' (' + '일월화수목금토'[d.getDay()] + ')') : '' }));
+      card = h('div', { class: 'card' }); wrap.append(card);
+    }
+    const change = l.kind === '수량' || l.kind === '원두' || l.kind === '메모' ? (l.before || '-') + ' → ' + (l.after || '-')
+      : l.kind === '발주 완료' ? '발주 완료' : l.kind === '입고 확인' ? '입고 확인' : l.kind;
+    card.append(h('div', { class: 'log' },
+      h('div', null, h('b', { text: l.name }), h('span', { class: 'ch', text: '  ' + change })),
+      h('div', { class: 't', text: (d ? pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : '') + ' · ' + (who(l.who) || '이름 없음') + (l.kind !== '수량' && l.kind !== '원두' && l.kind !== '메모' ? '' : ' · ' + l.kind) })));
+  });
+  return wrap;
+}
+
+/* ── 이름 ── */
+const STAFF = ['희수', '성운', '승우', '민지', '훈구'];   // 이름 버튼 (바꾸려면 여기만 고치면 돼요)
+const NAME_ALIAS = { '히수': '희수' };                    // 예전 기록의 오타를 화면에서 바로잡기
+function who(n) { return n ? (NAME_ALIAS[n] || n) : n; }
+function nameModal(force) {
+  const setName = v => {
+    v = String(v || '').trim().slice(0, 20);
+    if (!v) return false;
+    S.name = v; store.set('name', v); closeModal(); render(); toast(v + '님으로 기록돼요');
+    return true;
+  };
+  const grid = h('div', { class: 'staff' }, STAFF.map(n =>
+    h('button', { type: 'button', class: n === S.name ? 'primary' : null, onclick: () => setName(n) }, n)));
+  const inp = h('input', { type: 'text', placeholder: '다른 이름 (예: 사장님)' });
+  const err = h('div', { class: 'hint', style: 'color:var(--red)' });
+  const other = () => { if (!setName(inp.value)) err.textContent = '이름을 적어주세요.'; };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') other(); });
+  const bg = openModal(h('div', null, h('h3', { text: '누가 쓰고 있나요?' }),
+    h('p', { class: 'hint', text: '누르면 바로 시작해요. 누가 바꿨는지 기록에 남아요.' }),
+    grid,
+    h('div', { class: 'label', text: '목록에 없으면' }),
+    h('div', { class: 'row2' }, h('div', null, inp), h('button', { type: 'button', style: 'flex:none', onclick: other }, '확인')),
+    err,
+    force ? null : h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'))));
+  if (force) bg.addEventListener('click', e => { if (e.target === bg) e.stopImmediatePropagation(); }, true);
+}
+
+/* ───────── 시작 ───────── */
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+document.getElementById('editBtn').addEventListener('click', () => { S.edit = !S.edit; render(); });
+document.getElementById('who').addEventListener('click', () => nameModal(false));
+
+/* ── 크리스마스 장식 (12월, 겨울 테마가 켜져 있을 때만) ── */
+const SVG = {
+  santaFace: '<svg viewBox="0 0 32 32"><path d="M6 14 Q9 3 21 3 Q25 4 24 8 L26 14Z" fill="#c8372d"/><circle cx="24" cy="5" r="3" fill="#fff" stroke="#e6e0d8"/><circle cx="16" cy="19" r="8" fill="#f6d3bd"/><rect x="5" y="12" width="22" height="5" rx="2.5" fill="#fff" stroke="#e6e0d8"/><path d="M8 20 Q8 30 16 31 Q24 30 24 20 Q22 24 20 23 Q18 25 16 24 Q14 25 12 23 Q10 24 8 20Z" fill="#fff" stroke="#e6e0d8"/><circle cx="13" cy="18.5" r="1" fill="#3a2a25"/><circle cx="19" cy="18.5" r="1" fill="#3a2a25"/><circle cx="16" cy="21" r="1.4" fill="#e8958a"/></svg>',
+  santaPeek: '<svg viewBox="0 0 64 44"><g transform="translate(14 0) scale(1.15)"><path d="M6 14 Q9 3 21 3 Q25 4 24 8 L26 14Z" fill="#c8372d"/><circle cx="24" cy="5" r="3" fill="#fff" stroke="#e6e0d8"/><circle cx="16" cy="19" r="8" fill="#f6d3bd"/><rect x="5" y="12" width="22" height="5" rx="2.5" fill="#fff" stroke="#e6e0d8"/><path d="M8 20 Q8 30 16 31 Q24 30 24 20 Q22 24 20 23 Q18 25 16 24 Q14 25 12 23 Q10 24 8 20Z" fill="#fff" stroke="#e6e0d8"/><circle cx="13" cy="18.5" r="1" fill="#3a2a25"/><circle cx="19" cy="18.5" r="1" fill="#3a2a25"/><circle cx="11" cy="21" r="1.4" fill="#f2a7a0" opacity=".7"/><circle cx="21" cy="21" r="1.4" fill="#f2a7a0" opacity=".7"/><circle cx="16" cy="21" r="1.4" fill="#e8958a"/></g><ellipse cx="12" cy="39" rx="7" ry="5" fill="#c8372d"/><rect x="5" y="34" width="14" height="3" rx="1.5" fill="#fff"/><ellipse cx="52" cy="39" rx="7" ry="5" fill="#c8372d"/><rect x="45" y="34" width="14" height="3" rx="1.5" fill="#fff"/></svg>',
+  sleigh: '<svg viewBox="0 0 34 24"><path d="M5 5 H17 Q25 5 26 12 V15 H9 Q5 15 5 11Z" fill="#c8372d"/><path d="M5 5 Q3 5 3 8 V10" stroke="#c8372d" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="1" width="7" height="6" rx="1" fill="#2f7d55"/><rect x="21" y="1" width="1.6" height="6" fill="#e8b84a"/><path d="M11 15 V20 M22 15 V20" stroke="#b8862f" stroke-width="1.8"/><path d="M3 20 H27 Q31 20 31 16" stroke="#b8862f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+  gift: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1.5" fill="#2f7d55"/><rect x="3" y="7" width="18" height="4" rx="1" fill="#3a9466"/><rect x="11" y="7" width="2" height="14" fill="#d24b3f"/><ellipse cx="9.3" cy="5.6" rx="2.9" ry="1.9" fill="none" stroke="#d24b3f" stroke-width="1.8"/><ellipse cx="14.7" cy="5.6" rx="2.9" ry="1.9" fill="none" stroke="#d24b3f" stroke-width="1.8"/></svg>',
+};
+function svgEl(markup, cls) {
+  const t = document.createElement('template');
+  t.innerHTML = markup.trim();
+  const el = t.content.firstChild;
+  if (cls) el.setAttribute('class', cls);
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+}
+function isXmas() { return isWinter() && new Date().getMonth() === 11; }
+function drawLights() {
+  const svg = document.getElementById('lights');
+  const W = Math.max(280, document.getElementById('brand').clientWidth - 8), H = 46;
+  const colors = ['#d9534f', '#e8b84a', '#6fa48a', '#7d9cc0', '#e88aa0'];
+  const swags = W > 600 ? 3 : 2, seg = W / swags;
+  let wire = '', bulbs = '';
+  for (let k = 0; k < swags; k++) {
+    const x0 = k * seg, x1 = x0 + seg;
+    wire += 'M' + x0 + ' 4 Q' + (x0 + seg / 2) + ' 30 ' + x1 + ' 4 ';
+    const n = Math.max(4, Math.round(seg / 34));
+    for (let i = 1; i < n; i++) {
+      const t = i / n, x = x0 + seg * t, y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * 30 + t * t * 4;
+      const c = colors[(k * n + i) % colors.length], ang = (t - 0.5) * 30;
+      bulbs += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(0) + ')"><rect x="-2" y="0" width="4" height="4" rx="1" fill="#5b4a3f"/><ellipse cx="0" cy="9" rx="3.6" ry="5.4" fill="' + c + '"/><ellipse cx="-1.1" cy="7.6" rx="1" ry="1.8" fill="#fff" opacity=".55"/></g>';
+    }
+  }
+  const ball = (x, len, c) => '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + len + '" stroke="#8a7c70" stroke-width=".8"/><circle cx="' + x + '" cy="' + (len + 6) + '" r="6" fill="' + c + '"/><rect x="' + (x - 2) + '" y="' + (len - 1) + '" width="4" height="3" fill="#c9a24a"/><circle cx="' + (x - 2) + '" cy="' + (len + 4) + '" r="1.6" fill="#fff" opacity=".6"/>';
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = '<path d="' + wire + '" stroke="#4a3b33" stroke-width="1.4" fill="none"/>' + bulbs +
+    ball(W * 0.06, 14, '#c8372d') + ball(W * 0.94, 20, '#2f7d55') + (W > 600 ? ball(W * 0.5, 10, '#e8b84a') : '');
+}
+function applyXmas() {
+  const on = isXmas();
+  document.documentElement.classList.toggle('xmas', on);
+  if (on) drawLights();
+  const ic = document.querySelector('#nav [data-tab=order] .ic');
+  if (ic) ic.replaceChildren(on ? svgEl(SVG.sleigh) : '🚚');
+}
+window.addEventListener('resize', () => { if (isXmas()) drawLights(); });
+/* 큰 로고가 화면에 보이는 동안엔 얇은 바의 제목을 숨겨요 */
+if ('IntersectionObserver' in window) {
+  const brandObs = new IntersectionObserver(es => {
+    document.querySelector('header').classList.toggle('top', es[0].isIntersecting);
+  }, { threshold: 0.35 });
+  brandObs.observe(document.getElementById('brand'));
+}
+/* ── 겨울 테마 ── */
+function winterDefault() { const m = new Date().getMonth(); return m === 11 || m === 0 || m === 1; }
+function isWinter() { const v = store.get('winter', ''); return v === '' ? winterDefault() : v === '1'; }
+let snowRun = 0;
+function applyWinter() {
+  const on = isWinter();
+  document.documentElement.classList.toggle('winter', on);
+  document.getElementById('deco').textContent = on ? ' ☃️' : '';
+  document.getElementById('snowBtn').classList.toggle('off', !on);
+  snowRun++;
+  if (on) startSnow(snowRun);
+  applyXmas();
+}
+function startSnow(run) {
+  const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0;
+  const size = () => { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; if (still && flakes.length) draw(); };
+  const flakes = [];
+  size(); window.addEventListener('resize', size);
+  const n = W > 700 ? 80 : 60;
+  for (let i = 0; i < n; i++) {
+    const z = Math.random();
+    flakes.push({ x: Math.random(), y: Math.random(), z, r: 1.3 + z * 3.4, v: 0.25 + z * 0.75, p: Math.random() * 6.283 });
+  }
+  let t = 0, last = 0;
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      const x = f.x * W, y = f.y * H;
+      ctx.globalAlpha = 0.55 + f.z * 0.4;
+      ctx.beginPath(); ctx.arc(x, y, f.r, 0, 6.283);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,140,185,0.6)'; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+  const step = now => {
+    if (run !== snowRun) { ctx.clearRect(0, 0, cv.width, cv.height); window.removeEventListener('resize', size); return; }
+    if (document.visibilityState === 'visible' && now - last > 30) {
+      const dt = last ? Math.min(3, (now - last) / 16.7) : 1;
+      last = now; t += 0.016 * dt;
+      for (const f of flakes) {
+        f.y += f.v / H * 1.6 * dt;
+        f.x += Math.sin(t * 0.9 + f.p) * 0.0006 * (0.5 + f.z) * dt;
+        if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+      }
+      draw();
+    }
+    requestAnimationFrame(step);
+  };
+  if (still) { draw(); const keep = () => { if (run === snowRun) { draw(); setTimeout(keep, 1000); } }; setTimeout(keep, 300); }
+  else requestAnimationFrame(step);
+}
+function okIcon() { return isWinter() ? '⛄' : '👍'; }
+document.getElementById('snowBtn').addEventListener('click', () => {
+  store.set('winter', isWinter() ? '0' : '1'); applyWinter(); render();
+  toast(isWinter() ? '눈이 내려요 ☃️' : '눈을 껐어요');
+});
+applyWinter();
+const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+setHH(); window.addEventListener('resize', setHH);
+S.name = who(store.get('name', ''));
+load(true).then(() => { if (!S.name) nameModal(true); });
+</script>
+</body>
+</html>
