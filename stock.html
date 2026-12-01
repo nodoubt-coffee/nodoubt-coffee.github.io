@@ -143,8 +143,20 @@ nav .cnt{position:absolute;top:4px;left:calc(50% + 8px);background:var(--red);co
 .topbtns{display:flex;gap:8px;margin-bottom:12px}
 #brand{text-align:center;padding:10px 16px 6px;position:relative;z-index:1}
 .hub-back{display:flex;width:max-content;align-items:center;min-height:36px;margin:-4px 0 2px -4px;padding:0 6px;font-size:14px;color:#6f6a62;text-decoration:none;position:relative;z-index:2}
-#lights{display:none;width:100%;height:46px;margin-bottom:-4px;overflow:visible}
-.xmas #lights{display:block}
+.garland{display:none;position:relative;height:44px;margin:-10px -16px 4px;pointer-events:none;text-align:left}
+.xmas .garland{display:block}
+.garland svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.garland .bulb{position:absolute;width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:twinkle 2.4s ease-in-out infinite}
+.garland .bulb::before{content:"";position:absolute;top:-4px;left:2px;width:5px;height:5px;border-radius:1px;background:#5c4033}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.45;filter:brightness(.8)}}
+.garland .bauble{position:absolute;top:14px;width:18px;margin-left:-9px;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite}
+.garland .bauble svg{position:static;display:block;width:18px;height:auto;overflow:visible}
+@keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.garland .bulb,.garland .bauble{animation:none}}
+.logo-word{position:relative;display:block;width:min(230px,62vw);margin:4px auto 10px}
+.logo-word .logo-img{width:100%;margin:0}
+.holly{display:none;position:absolute;top:-12px;right:-24px;width:38px;height:32px;transform:rotate(14deg)}
+.xmas .holly{display:block}
 .logo-img{display:block;width:min(230px,62vw);height:auto;margin:4px auto 10px}
 .logo-tag{display:inline-block;font-size:12px;color:#893224;border:1px solid #dcc3b8;border-radius:999px;padding:3px 10px;background:#fff}
 header h1{display:flex;align-items:center;gap:6px;color:#893224;white-space:nowrap;min-width:0}
@@ -180,9 +192,18 @@ main{position:relative;z-index:1}
 </head>
 <body>
 <div id="brand">
-  <svg id="lights" aria-hidden="true"></svg>
+  <div class="garland" id="garland" aria-hidden="true"></div>
   <a class="hub-back" href="./">‹ 매장 도구</a>
-  <img class="logo-img" alt="No Doubt Coffee Roasters" src="data:image/png;base64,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">
+  <span class="logo-word"><img class="logo-img" alt="No Doubt Coffee Roasters" src="data:image/png;base64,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">
+    <svg class="holly" viewBox="0 0 38 32" aria-hidden="true">
+      <path d="M19 17 C14 12 9 13 3 9 C5 13 2 15 5 18 C3 21 7 22 6 25 C10 22 14 23 19 17Z" fill="#1B4332"/>
+      <path d="M19 17 C14 13 9 14 4 11" stroke="#40916C" stroke-width="0.8" fill="none"/>
+      <path d="M19 17 C24 11 29 12 35 7 C33 12 36 14 33 17 C35 20 31 21 32 24 C28 21 24 23 19 17Z" fill="#2D6A4F"/>
+      <path d="M19 17 C24 12 29 12 34 9" stroke="#52B788" stroke-width="0.8" fill="none"/>
+      <circle cx="16" cy="20" r="3.6" fill="#D00000"/><circle cx="22" cy="21" r="3.6" fill="#B5121B"/><circle cx="19" cy="15.5" r="3.6" fill="#E01E2B"/>
+      <circle cx="15" cy="19" r="1" fill="#fff" opacity=".7"/><circle cx="18" cy="14.5" r="1" fill="#fff" opacity=".7"/>
+    </svg>
+  </span>
   <div class="logo-tag">재고 관리<span id="deco"></span></div>
 </div>
 <header>
@@ -1174,25 +1195,26 @@ function svgEl(markup, cls) {
 }
 function isXmas() { return isWinter() && new Date().getMonth() === 11; }
 function drawLights() {
-  const svg = document.getElementById('lights');
-  const W = Math.max(280, document.getElementById('brand').clientWidth - 8), H = 46;
-  const colors = ['#d9534f', '#e8b84a', '#6fa48a', '#7d9cc0', '#e88aa0'];
-  const swags = W > 600 ? 3 : 2, seg = W / swags;
-  let wire = '', bulbs = '';
-  for (let k = 0; k < swags; k++) {
-    const x0 = k * seg, x1 = x0 + seg;
-    wire += 'M' + x0 + ' 4 Q' + (x0 + seg / 2) + ' 30 ' + x1 + ' 4 ';
-    const n = Math.max(4, Math.round(seg / 34));
-    for (let i = 1; i < n; i++) {
-      const t = i / n, x = x0 + seg * t, y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * 30 + t * t * 4;
-      const c = colors[(k * n + i) % colors.length], ang = (t - 0.5) * 30;
-      bulbs += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(0) + ')"><rect x="-2" y="0" width="4" height="4" rx="1" fill="#5b4a3f"/><ellipse cx="0" cy="9" rx="3.6" ry="5.4" fill="' + c + '"/><ellipse cx="-1.1" cy="7.6" rx="1" ry="1.8" fill="#fff" opacity=".55"/></g>';
-    }
+  const box = document.getElementById('garland');
+  if (!box) return;
+  const SWAGS = 3, N = 13, sag = y => 6 + 22 * 4 * y * (1 - y);   // 줄이 세 번 늘어지는 모양
+  const yAt = x => sag((x * SWAGS) % 1);
+  const pts = [];
+  for (let i = 0; i <= 120; i++) { const x = i / 120; pts.push((x * 100).toFixed(2) + ',' + yAt(Math.min(x, 0.9999)).toFixed(2)); }
+  const colors = ['#D00000', '#FFB703', '#2D6A4F', '#5B8DEF', '#FF4D6D'];
+  let bulbs = '';
+  for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N, c = colors[i % colors.length];
+    bulbs += '<span class="bulb" style="left:' + (x * 100) + '%;top:' + (yAt(x) + 3) + 'px;background:' + c + ';box-shadow:0 0 8px ' + c + ';animation-delay:' + ((i % 4) * 0.6) + 's"></span>';
   }
-  const ball = (x, len, c) => '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + len + '" stroke="#8a7c70" stroke-width=".8"/><circle cx="' + x + '" cy="' + (len + 6) + '" r="6" fill="' + c + '"/><rect x="' + (x - 2) + '" y="' + (len - 1) + '" width="4" height="3" fill="#c9a24a"/><circle cx="' + (x - 2) + '" cy="' + (len + 4) + '" r="1.6" fill="#fff" opacity=".6"/>';
-  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-  svg.innerHTML = '<path d="' + wire + '" stroke="#4a3b33" stroke-width="1.4" fill="none"/>' + bulbs +
-    ball(W * 0.06, 14, '#c8372d') + ball(W * 0.94, 20, '#2f7d55') + (W > 600 ? ball(W * 0.5, 10, '#e8b84a') : '');
+  const baub = (x, len, c) => '<span class="bauble" style="left:' + x + '%;animation-delay:' + (x % 3 * 0.5) + 's"><svg viewBox="0 0 18 ' + (len + 20) + '">' +
+    '<line x1="9" y1="0" x2="9" y2="' + len + '" stroke="#8c7f75" stroke-width="1"/>' +
+    '<rect x="6.5" y="' + (len - 1) + '" width="5" height="4" rx="1" fill="#C9A227"/>' +
+    '<circle cx="9" cy="' + (len + 10) + '" r="8" fill="' + c + '"/>' +
+    '<path d="M1.5 ' + (len + 9) + ' Q9 ' + (len + 13) + ' 16.5 ' + (len + 9) + '" stroke="#fff" stroke-width="1.2" fill="none" opacity=".55"/>' +
+    '<circle cx="5.8" cy="' + (len + 6.5) + '" r="2" fill="#fff" opacity=".55"/></svg></span>';
+  box.innerHTML = '<svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="' + pts.join(' ') + '" fill="none" stroke="#3c322c" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>' +
+    bulbs + baub(4, 8, '#D00000') + baub(27, 22, '#FFB703') + baub(86, 34, '#2D6A4F') + baub(95, 18, '#B5121B');
 }
 function applyXmas() {
   const on = isXmas();
@@ -1201,7 +1223,6 @@ function applyXmas() {
   const ic = document.querySelector('#nav [data-tab=order] .ic');
   if (ic) ic.replaceChildren(on ? svgEl(SVG.sleigh) : '🚚');
 }
-window.addEventListener('resize', () => { if (isXmas()) drawLights(); });
 /* 큰 로고가 화면에 보이는 동안엔 얇은 바의 제목을 숨겨요 */
 if ('IntersectionObserver' in window) {
   const brandObs = new IntersectionObserver(es => {
