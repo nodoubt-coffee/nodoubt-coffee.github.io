@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f1">
+<title>매장 픽업 · 노다웃</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{--paper:#f7f5f1;--card:#fff;--line:#e6e1d8;--line2:#d9d3c9;--ink:#1f1e1c;--sub:#6f6a62;--faint:#a29c92;--brick:#893224;
+  --kraft:#a8642f;--red:#e03131;--red-bg:#fdecec;--orange:#b35c00;--orange-bg:#fff3e0;--green:#2f7d4f;--green-bg:#e7f4ec;--blue:#3b55d9;--blue-bg:#edf0ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.5;word-break:keep-all}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+.back{display:flex;align-items:center;gap:6px;color:var(--sub);text-decoration:none;font-size:15px;min-height:44px;padding-right:8px;flex:1}
+.back img{height:16px;width:auto;display:block}
+#sync{font-size:12px;color:var(--faint);white-space:nowrap}
+button{font:inherit;cursor:pointer;color:inherit;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 12px}
+button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brick);outline-offset:1px}
+#who{font-size:13px;padding:6px 10px}
+h1{font-size:26px;line-height:1.2;margin:6px 0 4px;letter-spacing:-.02em}
+.lead{margin:0 0 14px;color:var(--sub);font-size:14px}
+.tools{display:flex;gap:8px;margin-bottom:14px}
+.tools button{flex:1;min-height:44px;font-size:14px}
+
+.day{display:flex;align-items:baseline;gap:8px;margin:20px 2px 8px}
+.day b{font-size:17px}
+.day span{font-size:13px;color:var(--faint)}
+.day.late b{color:var(--red)}
+.day.today b{color:var(--kraft)}
+
+.pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-bottom:10px}
+.pk.late{border-color:var(--red)}
+.pk-top{display:flex;align-items:center;gap:10px}
+.when{font-size:15px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.pay{margin-left:auto;font-size:13px;font-weight:700;border-radius:999px;padding:5px 11px;border:0}
+.pay.p0{background:var(--orange-bg);color:var(--orange)}
+.pay.p1{background:var(--red-bg);color:var(--red)}
+.pay.p2{background:var(--green-bg);color:var(--green)}
+.item{font-size:18px;font-weight:800;margin:6px 0 2px;line-height:1.35;white-space:pre-wrap}
+.cust{font-size:15px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 10px}
+.cust a{color:var(--blue);text-decoration:none;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--sub);margin-top:4px;white-space:pre-wrap}
+.meta{font-size:12px;color:var(--faint);margin-top:6px}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts button{min-height:40px;font-size:14px;padding:6px 10px}
+.acts .done{flex:1;background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.empty{text-align:center;color:var(--faint);padding:40px 10px;font-size:15px}
+
+details.past{margin-top:26px;border-top:1px solid var(--line);padding-top:4px}
+details.past summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--sub);list-style:none}
+details.past summary::-webkit-details-marker{display:none}
+details.past summary::after{content:"＋";margin-left:auto;font-weight:400}
+details.past[open] summary::after{content:"−"}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.prow .t{flex:1;min-width:0}
+.prow .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .t span{color:var(--faint);font-size:12px}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:#efebe4;color:var(--sub)}
+.tag.ok{background:var(--green-bg);color:var(--green)}
+.prow button{font-size:13px;padding:5px 9px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar div{max-width:560px;margin:0 auto}
+.bar button{width:100%;height:56px;font-size:17px;font-weight:800;border:0;border-radius:14px;background:var(--kraft);color:#fff}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 6px;font-size:19px}
+.label{font-size:13px;color:var(--sub);margin:14px 0 5px;font-weight:600}
+.label small{font-weight:400;color:var(--faint)}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick{display:flex;gap:6px;margin-bottom:6px}
+.quick button{flex:1;min-height:40px;font-size:14px}
+.quick button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:700}
+.staff{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.staff button{min-height:42px;padding:0;font-size:15px}
+.staff button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btns button{flex:1;min-height:50px;font-size:16px}
+.btns .primary{background:var(--kraft);color:#fff;border-color:var(--kraft);font-weight:800}
+.danger{width:100%;margin-top:10px;background:transparent;border-color:transparent;color:var(--red);font-size:14px}
+.menu button{display:block;width:100%;min-height:50px;margin-top:8px;font-size:16px}
+.menu button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:var(--red)}
+.loading{padding:60px 20px;text-align:center;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="./"><span aria-hidden="true">‹</span><img alt="No Doubt" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAAApCAMAAAAIw5VbAAAAYFBMVEWcMxKILyP/fwBubm6qAFWRSCR/Hx//AH8AAACKMiR/AACIMSP/AACqVQCIMiOIMSOIMSN9PTyIMSOIMSONMyhVVQBVAAB9KSl8PAaLKiZ/fwCILiSPOBqqAACqVVV+Lh6OqAB2AAAAIHRSTlMOVwICAwcIAgD7AlABAy+NrQRv0BEDAwkFEQItDgMDEKuHt7IAAAc2SURBVHja1ZrZeqQqEIBNMnMOFohsttpL8v5vedgpaO1tei6OF/niVtYPtVF0R/7nxzSwh57r/teUbIJHH3WgjDH/52po0qWNW/d1KC+xcLybEuRi//KREnjHjALAnygDUACZlPBeVkNF349EPgZ6NsbMs/kxprk3/Kzr0f2zrOZ5Hdaf+BY7S2N+unkJQt80s2ygatR970Af0a6biOi1O9wrElvBai9pMQoh7E1KLk/pMVpx2r49jv51fyJGxQdCDu+Y1oHQPh4Pg6o+H+JIyoDLsdzoOYGnQbcOrVYbKf8c9GidUz8Fasl40WqcD6xxAX/5WdO1QpUuUimno8hn3M7HO46zvgsK2EcBj/9Iluopr54i5AVzM4mUhvMynpQc3+CkS1DuFijUUfcAa7EthUhZR4wzaDI8zwlzGj69ygUmaWfxQ+ePHN6QXth4B5SR87lKL4BdStUpx44aZa+YmmTR+UX0e+jKJH+8wXrh3ox+24CVY4uHkiWENXPqh4C/YrhWaANq0xThJbh9/jno7RmdyKm/CdqjUiOCHl4CpS1oge+F/PrLoODtZwNUjYh0qUFfyQfTBiiDczLeE2F/FZSBFDEt+uKsgFLkqDyVB5ugVoY9BmBPg+IptS50LbItl8FeH9DZgKpIDArt27b29B7M5SybGaXsl0Ckwx4oK5XlzWC8CQo+jPtYjKowVE7LV2Z0Kd/M9UQMySeXb00zo8uSSfUpqHG48lF72XDljtNMbjnvJmjKzGgs7WxaNaiTSLkkKBzbEpm762EYzNlwd8pTEs5RF8hs6157B9LYMbLGzwg1jlYDWYHO+bZLfh6iBbVKmVwy6rG7UUlsgxbbpdloUCmhlYkSh1KaUjKx4ld6uUovNDq+pklLrnF0bUGt+SNS40buekb9522xHiSpeZd0D5TmGmwIRnYesUirLGtAlXuyBJCuAVUoZYyLHRP7eFVqaxeRKlB7vmpEClegYSDcwMWJFWaPdBvUJzcECrGI4E5k8rmYeeJ5ALUOE1WbG9DqUMGwT6lKV5zznyYYuUDASvHSi4VBDTp8j1GYNCyOuDY70XcblGVQ4dRnEEbWBghpSI4uU3iUYFCS5G2Aao3CaHBhjqYfrkHtU4V0dIUzAk2qrzD54CuwWg8How7P6BTYhE9nXykkqyASFgx6hj1Quxwip7HHX7sMEZSnHkcLamVytJSRCDTNdsyAB0brMXwQlCHPg/gxxb7Dt4O6uguvSAw67M2oCFOWXFq6d5PgrcoogiIvcqRQQNOXkiWRo44fmp4xXYNAl0gWI3Ae5FhuPwY6EreW71IA8onxEVArEZPiGRXVyiMlbC03q7l7Pspd+yj6SVSHkTmNHTwD6gqCiXGUth4Cxf2Y3jUGcjDSKa3VmWJ7dbMNWmSvBLLxJAnJ73XMRU+A2rgmonryUdCKtE+gjPz0FehQQKfboJuLN+uWQ6tOdtIXQGV2g8dB7dWPDVCTQFMQ5g/OaFWh6mJhG6DqZdD07hOm6y/TFtSum+u0Bi+AQvIk/Q+OBilw/wnoId7nj0bdJEVdgRKdkw4G1ed7wQhbbq52LijKpgVwAh2fD0ZJHX3enoQ9UPtl1YDmvCWPlY/ubAlsgWYy8euIMrMV8UmuzO9pUFpC3xOgdsTHunndRlmZbQUeBIVhEijZlQnWQKpgZOoZZQtutt32URpLaAyaOwy+W6/aXl/uDSYSiFnuIxhaKt92tu5yfNUyLqyXvAb5iD4JqSDMFYPAUYClrDpf2DKnim/OIxlLY0BRV8yfdaCcIPQkOi/ehULRboowuIgKNL1t1zXOli+gKw9uQUFli2Ds4DLQMiastJHzFUcjlJXAfGDXPwxwheKXNrmm72eo1/DCb1yx73910RWK97s1F1SdekqaZTSws6hs8zurZTeav8OX1U6HFoa8uNDcP9LF9bFAeZelp+xmwGGCpAg0i3S/p5FChmm3Aqzi7BBcWGUCqeNanCvhDMbvveRVAGuN97eonPCSouKaRljtdwhRKnbbaqJ0ASbcAAvrbreEJ8nLvtI9UzUK0qbSyeA1hnvXqeOWq2PWtF6snshnN1VV0Li0vVHhLJWhmin0AUblBOmP3V0ULnY306DeNiAqivQtBtutQi2uE243U7S8/gx9NhEW2G53s5pPe5/jDsPRbRuO7kG3Cxr2DRvSWYjfVRvvm2aTVN1ec9YbodsSFTotiu2Z4heyZeld3nnTdmKrTlxqK2i7ocerFjvYUbBzMFP0BOB9RVpEsuCjZvXzuJiNjW37iLnaoPLdOMqXWzuda5Jm0rG74e1KthP1ItswMZElfEs6v6H2nxPPav6ixsd/+wSlfG7G0LaFsMjYaZpyn3iDtE2QWZV72/SurYz3+fb6wCixDXsbf9W3GPpn2usyH6o3O98/Zrd+l8E2Iqo/2J3fabCUpsJx5+dC7pi2BsEf+aEJiYoaTDvaABb5H5hiaiiLPb8YAAAAAElFTkSuQmCC"><span>매장 도구</span></a>
+  <span id="sync"></span>
+  <button id="who" type="button">이름</button>
+</header>
+<h1>매장 픽업</h1>
+<p class="lead">전화·방문 예약 주문을 적어두는 곳이에요. 손님이 가져가시면 '픽업 완료'를 눌러주세요.</p>
+<div class="tools">
+  <button type="button" id="copyAll">📋 예정 픽업 전체 복사</button>
+</div>
+<main id="list"><div class="loading">불러오는 중…</div></main>
+</div>
+<div class="bar"><div><button type="button" id="add">+ 픽업 추가</button></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec';
+const STAFF = ['희수', '성운', '승우', '민지', '훈구'];
+const PAYS = ['현장결제', '미결제', '결제완료'];
+const W = '일월화수목금토';
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nd_' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nd_' + k, v); } catch (e) {} },
+};
+const S = { list: null, name: store.get('name', ''), busy: 0, modal: false, last: null };
+
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const c = arguments[i];
+    if (c === null || c === undefined || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => x && el.append(x)); else el.append(c);
+  }
+  return el;
+}
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .catch(() => { throw new Error('인터넷 연결을 확인해 주세요.'); })
+    .then(r => { if (!r.ok) throw new Error('서버 응답 오류 (' + r.status + ')'); return r.json(); })
+    .then(res => { if (!res || !res.ok) throw new Error((res && res.error) || '처리하지 못했어요.'); return res.result; });
+}
+let tt;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', err ? 4000 : 2200); }
+
+/* ── 날짜 ── */
+const pad = n => (n < 10 ? '0' : '') + n;
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dayOf = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); };
+const plus = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => plus(0);
+function dayName(s) {
+  const d = dayOf(s);
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + W[d.getDay()] + ')';
+}
+function rel(s) { return s === today() ? '오늘' : s === plus(1) ? '내일' : s === plus(2) ? '모레' : ''; }
+function hourText(t) {
+  if (!t) return '';
+  const p = t.split(':'), hh = +p[0], mm = +p[1];
+  return hh + '시' + (mm ? ' ' + mm + '분' : '');
+}
+const won = n => n === null || n === undefined || n === '' ? '' : Number(n).toLocaleString('ko-KR') + '원';
+const payLine = p => p.pay + (p.amount ? ' ' + won(p.amount) : '');
+
+/* ── 카톡 복사 양식 ── */
+function textOf(p) {
+  const d = dayOf(p.date);
+  const lines = [p.item + ' 픽업예약', (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (p.time ? ' ' + hourText(p.time) : ''), payLine(p)];
+  const who = [p.name, p.phone].filter(Boolean).join(' ');
+  if (who) lines.push(who);
+  if (p.note) lines.push(p.note);
+  return lines.join('\n');
+}
+function copyText(text, msg) {
+  const done = () => toast(msg || '복사했어요. 카톡에 붙여넣으세요');
+  const fallback = () => {
+    const ta = h('textarea', { readonly: true, style: 'position:fixed;top:0;left:0;opacity:0;font-size:16px' });
+    ta.value = text; document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (ok) done(); else toast('복사가 막혀 있어요. 공유 버튼을 써주세요', true);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+function share(text) {
+  if (navigator.share) navigator.share({ text }).catch(e => { if (e && e.name !== 'AbortError') copyText(text); });
+  else copyText(text);
+}
+
+/* ── 불러오기 ── */
+function setSync() {
+  $('sync').textContent = S.busy ? '저장 중…' : S.last ? '✓ 최신' : '';
+}
+function load(first) {
+  return api('getPickups').then(list => { S.list = list || []; S.last = Date.now(); render(); setSync(); })
+    .catch(e => {
+      if (first || !S.list) $('list').replaceChildren(h('div', { class: 'empty' },
+        h('p', { text: '불러오지 못했어요. ' + e.message }),
+        h('button', { type: 'button', onclick: () => load(true) }, '다시 시도')));
+      else toast('새로고침 실패: ' + e.message, true);
+    });
+}
+setInterval(() => { if (!S.modal && !S.busy && document.visibilityState === 'visible') load(false); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.modal) load(false); });
+
+/* ── 화면 ── */
+function render() {
+  $('who').textContent = '👤 ' + (S.name || '이름');
+  const list = $('list');
+  if (!S.list) return;
+  const t = today();
+  const open = S.list.filter(p => p.state === '예정');
+  const past = S.list.filter(p => p.state !== '예정').sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  const out = [];
+  if (!open.length) out.push(h('div', { class: 'empty', text: '예정된 픽업이 없어요. 아래 버튼으로 추가해 주세요.' }));
+  const late = open.filter(p => p.date < t);
+  if (late.length) {
+    out.push(h('div', { class: 'day late' }, h('b', { text: '⚠ 아직 안 찾아가셨어요' }), h('span', { text: late.length + '건' })));
+    late.forEach(p => out.push(card(p, true)));
+  }
+  let cur = null;
+  open.filter(p => p.date >= t).forEach(p => {
+    if (p.date !== cur) {
+      cur = p.date;
+      const r = rel(p.date);
+      out.push(h('div', { class: 'day' + (p.date === t ? ' today' : '') }, h('b', { text: (r ? r + ' · ' : '') + dayName(p.date) })));
+    }
+    out.push(card(p, false));
+  });
+  if (past.length) {
+    out.push(h('details', { class: 'past' }, h('summary', { text: '지난 픽업 (최근 30일) ' + past.length + '건' }),
+      past.map(p => h('div', { class: 'prow' },
+        h('span', { class: 'tag' + (p.state === '완료' ? ' ok' : ''), text: p.state }),
+        h('div', { class: 't' }, h('b', { text: p.item }), h('span', { text: dayName(p.date) + (p.name ? ' · ' + p.name : '') + (p.doneBy ? ' · ' + p.doneBy : '') })),
+        h('button', { type: 'button', onclick: () => setState(p, '예정') }, '되돌리기')))));
+  }
+  list.replaceChildren(...out);
+}
+function card(p, late) {
+  const pi = Math.max(0, PAYS.indexOf(p.pay));
+  return h('div', { class: 'pk' + (late ? ' late' : '') },
+    h('div', { class: 'pk-top' },
+      h('span', { class: 'when', text: (late ? dayName(p.date) + ' ' : '') + (p.time || '시간 미정') }),
+      h('button', { type: 'button', class: 'pay p' + pi, 'aria-label': '결제 상태 바꾸기', onclick: () => payMenu(p) }, payLine(p) + ' ▾')),
+    h('div', { class: 'item', text: p.item }),
+    p.name || p.phone ? h('div', { class: 'cust' },
+      p.name ? h('span', { text: p.name }) : null,
+      p.phone ? h('a', { href: 'tel:' + p.phone.replace(/[^0-9+]/g, ''), text: p.phone }) : null) : null,
+    p.note ? h('div', { class: 'note', text: p.note }) : null,
+    h('div', { class: 'meta', text: (p.by ? p.by + ' 받음' : '') }),
+    h('div', { class: 'acts' },
+      h('button', { type: 'button', class: 'done', onclick: () => setState(p, '완료') }, '✓ 픽업 완료'),
+      h('button', { type: 'button', onclick: () => copyText(textOf(p)) }, '복사'),
+      h('button', { type: 'button', onclick: () => share(textOf(p)) }, '공유'),
+      h('button', { type: 'button', onclick: () => form(p) }, '수정')));
+}
+
+/* ── 저장 ── */
+function needName(next) {
+  if (S.name) return next();
+  nameModal(next);
+}
+function run(promise, okMsg) {
+  S.busy++; setSync();
+  return promise.then(r => { if (okMsg) toast(okMsg); return load(false).then(() => r); })
+    .catch(e => { toast(e.message, true); throw e; })
+    .finally(() => { S.busy--; setSync(); });
+}
+function setState(p, state) {
+  const msg = state === '완료' ? '"' + p.item + '" 픽업 완료로 표시할까요?' : state === '취소' ? '"' + p.item + '" 예약을 취소할까요?' : null;
+  if (msg && !confirm(msg)) return;
+  needName(() => run(api('setPickupState', p.id, state, S.name),
+    state === '완료' ? '픽업 완료! 지난 픽업으로 옮겼어요' : state === '취소' ? '예약을 취소했어요' : '다시 예정으로 돌렸어요').catch(() => {}));
+}
+function payMenu(p) {
+  const box = h('div', { class: 'menu' }, h('h3', { text: '결제 상태' }), h('p', { class: 'lead', text: p.item }),
+    PAYS.map(x => h('button', { type: 'button', class: x === p.pay ? 'on' : null, onclick: () => {
+      closeModal();
+      if (x === p.pay) return;
+      needName(() => run(api('setPickupPay', p.id, x, S.name), x + '(으)로 바꿨어요').catch(() => {}));
+    } }, x)),
+    h('button', { type: 'button', onclick: closeModal }, '닫기'));
+  openModal(box);
+}
+
+/* ── 모달 ── */
+function openModal(content) {
+  S.modal = true;
+  const bg = h('div', { class: 'modal-bg' }, h('div', { class: 'modal' }, content));
+  bg.addEventListener('click', e => { if (e.target === bg) closeModal(); });
+  document.body.append(bg);
+  return bg;
+}
+function closeModal() { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); S.modal = false; }
+
+function nameModal(next) {
+  const pick = n => { S.name = n; store.set('name', n); closeModal(); render(); toast(n + '님으로 기록돼요'); if (next) next(); };
+  openModal(h('div', null, h('h3', { text: '누가 쓰고 있나요?' }),
+    h('p', { class: 'lead', text: '누가 받았고 누가 처리했는지 남아요.' }),
+    h('div', { class: 'staff' }, STAFF.map(n => h('button', { type: 'button', class: n === S.name ? 'on' : null, onclick: () => pick(n) }, n)))));
+}
+
+function form(p) {
+  const isNew = !p;
+  p = p || { item: '', date: plus(1), time: '', pay: '현장결제', amount: null, name: '', phone: '', note: '', by: S.name };
+  const f = {
+    item: h('input', { type: 'text', value: p.item, placeholder: '' }),
+    date: h('input', { type: 'date', value: p.date }),
+    time: h('input', { type: 'time', value: p.time, step: '600' }),
+    amount: h('input', { type: 'text', inputmode: 'numeric', value: p.amount === null || p.amount === undefined ? '' : String(p.amount) }),
+    name: h('input', { type: 'text', value: p.name }),
+    phone: h('input', { type: 'tel', value: p.phone }),
+    note: h('textarea', { rows: 2 }),
+  };
+  f.note.value = p.note || '';
+  f.item.setAttribute('aria-label', '품목');
+  let pay = p.pay, by = p.by || S.name;
+  const quick = h('div', { class: 'quick' });
+  const drawQuick = () => quick.replaceChildren(...[['오늘', 0], ['내일', 1], ['모레', 2]].map(([l, n]) =>
+    h('button', { type: 'button', class: f.date.value === plus(n) ? 'on' : null, onclick: () => { f.date.value = plus(n); drawQuick(); } }, l)));
+  f.date.addEventListener('change', drawQuick); drawQuick();
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '결제' });
+  const drawSeg = () => seg.replaceChildren(...PAYS.map(x => h('button', { type: 'button', class: x === pay ? 'on' : null, onclick: () => { pay = x; drawSeg(); } }, x)));
+  drawSeg();
+  const staff = h('div', { class: 'staff' });
+  const drawStaff = () => staff.replaceChildren(...STAFF.map(n => h('button', { type: 'button', class: n === by ? 'on' : null, onclick: () => { by = n; drawStaff(); } }, n)));
+  drawStaff();
+  const err = h('div', { class: 'err' });
+  const save = h('button', { type: 'button', class: 'primary' }, isNew ? '등록' : '저장');
+  save.addEventListener('click', () => {
+    const item = f.item.value.trim();
+    if (!item) { err.textContent = '품목을 적어주세요.'; f.item.focus(); return; }
+    if (!f.date.value) { err.textContent = '픽업 날짜를 골라주세요.'; return; }
+    const amt = f.amount.value.replace(/[^0-9]/g, '');
+    if (!by) { err.textContent = '받은 사람을 골라주세요.'; return; }
+    if (!S.name) { S.name = by; store.set('name', by); }
+    save.disabled = true; save.textContent = '저장 중…';
+    run(api('savePickup', { id: isNew ? null : p.id, item, date: f.date.value, time: f.time.value, pay, amount: amt === '' ? null : Number(amt),
+      name: f.name.value.trim(), phone: f.phone.value.trim(), note: f.note.value.trim(), by }, S.name), isNew ? '등록했어요' : '저장했어요')
+      .then(r => {
+        closeModal();
+        if (isNew && r) {   // 등록하자마자 카톡으로 보낼 수 있게
+          setTimeout(() => {
+            openModal(h('div', { class: 'menu' }, h('h3', { text: '등록했어요' }),
+              h('p', { class: 'lead', text: '카톡으로 바로 보낼까요?' }),
+              h('button', { type: 'button', class: 'on', onclick: () => { closeModal(); copyText(textOf(r)); } }, '📋 복사하기'),
+              h('button', { type: 'button', onclick: () => { closeModal(); share(textOf(r)); } }, '공유하기'),
+              h('button', { type: 'button', onclick: closeModal }, '닫기')));
+          }, 50);
+        }
+      })
+      .catch(e => { err.textContent = e.message; save.disabled = false; save.textContent = isNew ? '등록' : '저장'; });
+  });
+  openModal(h('div', null,
+    h('h3', { text: isNew ? '픽업 추가' : '픽업 수정' }),
+    h('div', { class: 'label', text: '품목' }), f.item,
+    h('div', { class: 'label', text: '픽업 날짜' }), quick, f.date,
+    h('div', { class: 'label' }, '픽업 시간 ', h('small', { text: '(모르면 비워두세요)' })), f.time,
+    h('div', { class: 'label', text: '결제' }), seg,
+    h('div', { class: 'label' }, '금액 ', h('small', { text: '(선택)' })), f.amount,
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label' }, '성함 ', h('small', { text: '(선택)' })), f.name),
+      h('div', null, h('div', { class: 'label' }, '전화번호 ', h('small', { text: '(선택)' })), f.phone)),
+    h('div', { class: 'label' }, '비고 ', h('small', { text: '(선택)' })), f.note,
+    h('div', { class: 'label', text: '받은 사람' }), staff,
+    err,
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'), save),
+    isNew ? null : h('button', { type: 'button', class: 'danger', onclick: () => { closeModal(); setState(p, '취소'); } }, '이 예약 취소하기')));
+  if (isNew) setTimeout(() => f.item.focus(), 60);
+}
+
+/* ── 전체 복사: 예정 픽업을 날짜순으로 ── */
+$('copyAll').addEventListener('click', () => {
+  const open = (S.list || []).filter(p => p.state === '예정');
+  if (!open.length) { toast('예정된 픽업이 없어요'); return; }
+  copyText(open.map(textOf).join('\n\n'), '예정 픽업 ' + open.length + '건을 복사했어요');
+});
+$('add').addEventListener('click', () => form(null));
+$('who').addEventListener('click', () => nameModal(null));
+render();
+load(true);
+</script>
+</body>
+</html>
