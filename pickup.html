@@ -98,6 +98,31 @@ textarea{resize:vertical}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
 .loading{padding:60px 20px;text-align:center;color:var(--sub)}
+/* 탭 */
+.ptabs{display:grid;grid-template-columns:1fr 1fr;background:#ebe6dd;border-radius:12px;padding:4px;margin:10px 0 12px}
+.ptabs button{border:0;background:transparent;min-height:42px;font-weight:700;color:var(--sub);border-radius:9px}
+.ptabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ptabs span{font-size:12px;color:var(--kraft);margin-left:3px}
+/* 보관 카드 */
+.kp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-bottom:10px}
+.kp-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}
+.kp-who b{font-size:16px}
+.kp-who a{color:var(--blue);text-decoration:none;font-variant-numeric:tabular-nums}
+.kp-item{font-size:18px;font-weight:800;margin-top:4px}
+.left{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.left b{font-size:30px;line-height:1.1;font-weight:800;color:var(--kraft);font-variant-numeric:tabular-nums}
+.left span{color:var(--sub);font-size:14px}
+.barq{height:8px;border-radius:4px;background:#efe7dc;overflow:hidden;margin-top:8px}
+.barq i{display:block;height:100%;background:var(--kraft);border-radius:4px}
+.pend{font-size:14px;color:var(--blue);margin-top:8px;font-weight:600}
+.uses{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed var(--line);font-size:14px;color:var(--sub)}
+.uses li{display:flex;gap:8px;align-items:center;min-height:30px}
+.uses li .x{margin-left:auto;font-size:12px;padding:3px 9px}
+.kmeta{font-size:13px;color:var(--faint);margin-top:6px;white-space:pre-wrap}
+.tag.keep{background:#f6ebe0;color:#8a4f22}
+.paytag{margin-left:auto;font-size:13px;font-weight:700;border-radius:999px;padding:5px 11px;background:var(--green-bg);color:var(--green)}
+.unitrow{display:grid;grid-template-columns:1fr 96px;gap:8px}
+.fixpay{font-size:14px;color:var(--green);background:var(--green-bg);border-radius:10px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -108,7 +133,11 @@ textarea{resize:vertical}
   <button id="who" type="button">이름</button>
 </header>
 <h1>매장 픽업</h1>
-<p class="lead">전화·방문 예약 주문을 적어두는 곳이에요. 손님이 가져가시면 '픽업 완료'를 눌러주세요.</p>
+<div class="ptabs" role="tablist">
+  <button type="button" data-ptab="pick">픽업 예약<span id="nPick"></span></button>
+  <button type="button" data-ptab="keep">보관<span id="nKeep"></span></button>
+</div>
+<p class="lead" id="lead"></p>
 <div class="tools">
   <button type="button" id="copyAll">📋 예정 픽업 전체 복사</button>
 </div>
@@ -129,7 +158,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('nd_' + k); return v === null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('nd_' + k, v); } catch (e) {} },
 };
-const S = { list: null, name: store.get('name', ''), busy: 0, modal: false, last: null };
+const S = { list: null, keeps: null, tab: store.get('ptab', 'pick') === 'keep' ? 'keep' : 'pick', name: store.get('name', ''), busy: 0, modal: false, last: null };
 
 function h(tag, attrs) {
   const el = document.createElement(tag);
@@ -184,6 +213,8 @@ function textOf(p) {
   const who = [p.name, p.phone].filter(Boolean).join(' ');
   if (who) lines.push(who);
   if (p.note) lines.push(p.note);
+  const k = p.keepId && (S.keeps || []).find(x => x.id === p.keepId);
+  if (k) lines.push('보관분에서 차감 (지금 남은 ' + q(k.left) + k.unit + ')');
   return lines.join('\n');
 }
 function copyText(text, msg) {
@@ -208,7 +239,7 @@ function setSync() {
   $('sync').textContent = S.busy ? '저장 중…' : S.last ? '✓ 최신' : '';
 }
 function load(first) {
-  return api('getPickups').then(list => { S.list = list || []; S.last = Date.now(); render(); setSync(); })
+  return api('getPickupData').then(d => { S.list = (d && d.pickups) || []; S.keeps = (d && d.keeps) || []; S.last = Date.now(); render(); setSync(); })
     .catch(e => {
       if (first || !S.list) $('list').replaceChildren(h('div', { class: 'empty' },
         h('p', { text: '불러오지 못했어요. ' + e.message }),
@@ -222,6 +253,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ── 화면 ── */
 function render() {
   $('who').textContent = '👤 ' + (S.name || '이름');
+  const keep = S.tab === 'keep';
+  document.querySelectorAll('[data-ptab]').forEach(b => { b.classList.toggle('on', b.dataset.ptab === S.tab); b.setAttribute('aria-selected', b.dataset.ptab === S.tab); });
+  $('nPick').textContent = S.list ? ' ' + S.list.filter(p => p.state === '예정').length : '';
+  $('nKeep').textContent = S.keeps ? ' ' + S.keeps.filter(keepActive).length : '';
+  $('lead').textContent = keep ? '결제는 끝났고 매장에 맡겨두신 것들이에요. 연락 오면 \'픽업 잡기\'를 누르고, 가져가시면 픽업 예약에서 \'픽업 완료\'를 누르면 남은 양에서 빠져요.'
+    : '전화·방문 예약 주문을 적어두는 곳이에요. 손님이 가져가시면 \'픽업 완료\'를 눌러주세요.';
+  $('copyAll').textContent = keep ? '📋 보관 전체 복사' : '📋 예정 픽업 전체 복사';
+  $('add').textContent = keep ? '+ 보관 추가' : '+ 픽업 추가';
+  if (keep) renderKeeps(); else renderPicks();
+}
+function renderPicks() {
   const list = $('list');
   if (!S.list) return;
   const t = today();
@@ -257,7 +299,9 @@ function card(p, late) {
   return h('div', { class: 'pk' + (late ? ' late' : '') },
     h('div', { class: 'pk-top' },
       h('span', { class: 'when', text: (late ? dayName(p.date) + ' ' : '') + (p.time || '시간 미정') }),
-      h('button', { type: 'button', class: 'pay p' + pi, 'aria-label': '결제 상태 바꾸기', onclick: () => payMenu(p) }, payLine(p) + ' ▾')),
+      p.keepId ? h('span', { class: 'tag keep', text: '보관분' }) : null,
+      p.keepId ? h('span', { class: 'paytag', text: '결제완료' })
+        : h('button', { type: 'button', class: 'pay p' + pi, 'aria-label': '결제 상태 바꾸기', onclick: () => payMenu(p) }, payLine(p) + ' ▾')),
     h('div', { class: 'item', text: p.item }),
     p.name || p.phone ? h('div', { class: 'cust' },
       p.name ? h('span', { text: p.name }) : null,
@@ -316,9 +360,11 @@ function nameModal(next) {
     h('div', { class: 'staff' }, STAFF.map(n => h('button', { type: 'button', class: n === S.name ? 'on' : null, onclick: () => pick(n) }, n)))));
 }
 
-function form(p) {
+function form(p, fromKeep) {
   const isNew = !p;
   p = p || { item: '', date: plus(1), time: '', pay: '현장결제', amount: null, name: '', phone: '', note: '', by: S.name };
+  const k = fromKeep || (p.keepId && (S.keeps || []).find(x => x.id === p.keepId)) || null;
+  if (fromKeep) Object.assign(p, { item: k.item, pay: '결제완료', name: k.name, phone: k.phone, keepId: k.id, keepQty: null });
   const f = {
     item: h('input', { type: 'text', value: p.item, placeholder: '' }),
     date: h('input', { type: 'date', value: p.date }),
@@ -330,6 +376,12 @@ function form(p) {
   };
   f.note.value = p.note || '';
   f.item.setAttribute('aria-label', '품목');
+  // 보관분: 가져가실 양을 적으면 품목이 'DN 3kg'처럼 채워져요
+  const qty = h('input', { type: 'text', inputmode: 'decimal', value: p.keepQty === null || p.keepQty === undefined ? '' : String(p.keepQty), 'aria-label': '가져가실 양' });
+  let itemTouched = !isNew;
+  f.item.addEventListener('input', () => { itemTouched = true; });
+  qty.addEventListener('input', () => { if (!itemTouched && k) f.item.value = k.item + (qty.value.trim() ? ' ' + qty.value.trim() + k.unit : ''); });
+  const otherPending = k ? (S.list || []).filter(x => x.state === '예정' && x.keepId === k.id && x.id !== p.id).reduce((a, x) => a + (x.keepQty || 0), 0) : 0;
   let pay = p.pay, by = p.by || S.name;
   const quick = h('div', { class: 'quick' });
   const drawQuick = () => quick.replaceChildren(...[['오늘', 0], ['내일', 1], ['모레', 2]].map(([l, n]) =>
@@ -349,10 +401,17 @@ function form(p) {
     if (!f.date.value) { err.textContent = '픽업 날짜를 골라주세요.'; return; }
     const amt = f.amount.value.replace(/[^0-9]/g, '');
     if (!by) { err.textContent = '받은 사람을 골라주세요.'; return; }
+    let kq = null;
+    if (k) {
+      kq = Number(qty.value.replace(/[^0-9.]/g, ''));
+      if (!(kq > 0)) { err.textContent = '가져가실 양을 숫자로 적어주세요.'; qty.focus(); return; }
+      const can = k.left - otherPending;
+      if (kq > can && !confirm('남은 양(' + q(can) + k.unit + ')보다 많아요. 그래도 잡을까요?')) return;
+    }
     if (!S.name) { S.name = by; store.set('name', by); }
     save.disabled = true; save.textContent = '저장 중…';
     run(api('savePickup', { id: isNew ? null : p.id, item, date: f.date.value, time: f.time.value, pay, amount: amt === '' ? null : Number(amt),
-      name: f.name.value.trim(), phone: f.phone.value.trim(), note: f.note.value.trim(), by }, S.name), isNew ? '등록했어요' : '저장했어요')
+      name: f.name.value.trim(), phone: f.phone.value.trim(), note: f.note.value.trim(), by, keepId: k ? k.id : null, keepQty: kq }, S.name), isNew ? '등록했어요' : '저장했어요')
       .then(r => {
         closeModal();
         if (isNew && r) {   // 등록하자마자 카톡으로 보낼 수 있게
@@ -368,12 +427,14 @@ function form(p) {
       .catch(e => { err.textContent = e.message; save.disabled = false; save.textContent = isNew ? '등록' : '저장'; });
   });
   openModal(h('div', null,
-    h('h3', { text: isNew ? '픽업 추가' : '픽업 수정' }),
+    h('h3', { text: k ? (isNew ? '보관분 픽업 잡기' : '보관분 픽업 수정') : (isNew ? '픽업 추가' : '픽업 수정') }),
+    k ? h('p', { class: 'lead', style: 'margin:0', text: (k.name ? nim(k.name) + ' · ' : '') + k.item + ' · 남은 ' + q(k.left) + k.unit + (otherPending ? ' (다른 예약 ' + q(otherPending) + k.unit + ')' : '') }) : null,
+    k ? h('div', null, h('div', { class: 'label', text: '가져가실 양' }), h('div', { class: 'unitrow' }, qty, h('div', { class: 'fixpay', style: 'color:var(--sub);background:#f3efe8;text-align:center', text: k.unit || '단위' }))) : null,
     h('div', { class: 'label', text: '품목' }), f.item,
     h('div', { class: 'label', text: '픽업 날짜' }), quick, f.date,
     h('div', { class: 'label' }, '픽업 시간 ', h('small', { text: '(모르면 비워두세요)' })), f.time,
-    h('div', { class: 'label', text: '결제' }), seg,
-    h('div', { class: 'label' }, '금액 ', h('small', { text: '(선택)' })), f.amount,
+    k ? h('div', null, h('div', { class: 'label', text: '결제' }), h('div', { class: 'fixpay', text: '✓ 보관분이라 결제완료로 들어가요' }))
+      : h('div', null, h('div', { class: 'label', text: '결제' }), seg, h('div', { class: 'label' }, '금액 ', h('small', { text: '(선택)' })), f.amount),
     h('div', { class: 'row2' },
       h('div', null, h('div', { class: 'label' }, '성함 ', h('small', { text: '(선택)' })), f.name),
       h('div', null, h('div', { class: 'label' }, '전화번호 ', h('small', { text: '(선택)' })), f.phone)),
@@ -382,16 +443,156 @@ function form(p) {
     err,
     h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'), save),
     isNew ? null : h('button', { type: 'button', class: 'danger', onclick: () => { closeModal(); setState(p, '취소'); } }, '이 예약 취소하기')));
-  if (isNew) setTimeout(() => f.item.focus(), 60);
+  if (isNew) setTimeout(() => (k ? qty : f.item).focus(), 60);
 }
+
+/* ───────── 보관 ───────── */
+const q = n => String(Math.round((Number(n) || 0) * 100) / 100);
+const nim = n => n ? n.replace(/\s*님$/, '') + '님' : '';   // '박손님'이라 적어도 '박손님님'이 안 되게
+const mdOf = s => { const d = dayOf(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+function keepActive(k) { return k.state !== '취소' && k.left > 0; }
+function keepPend(k) { return (S.list || []).filter(p => p.state === '예정' && p.keepId === k.id); }
+function keepText(k) {
+  const lines = [(k.name ? nim(k.name) + ' ' : '') + k.item + ' 보관', '총 ' + q(k.total) + k.unit + ' · 남은 ' + q(k.left) + k.unit];
+  k.uses.forEach(u => lines.push('- ' + mdOf(u.date) + ' ' + q(u.qty) + k.unit + ' 픽업'));
+  keepPend(k).forEach(p => lines.push('- ' + mdOf(p.date) + (p.time ? ' ' + hourText(p.time) : '') + ' ' + q(p.keepQty) + k.unit + ' 픽업 예정'));
+  if (k.amount) lines.push('결제 ' + won(k.amount) + (k.paidAt ? ' (' + mdOf(k.paidAt) + ')' : ''));
+  if (k.phone) lines.push(k.phone);
+  if (k.note) lines.push(k.note);
+  return lines.join('\n');
+}
+function renderKeeps() {
+  const list = $('list');
+  if (!S.keeps) return;
+  const on = S.keeps.filter(keepActive).sort((a, b) => (a.name + a.item).localeCompare(b.name + b.item, 'ko'));
+  const past = S.keeps.filter(k => !keepActive(k));
+  const out = [];
+  if (!on.length) out.push(h('div', { class: 'empty', text: '보관 중인 게 없어요. 아래 버튼으로 추가해 주세요.' }));
+  on.forEach(k => out.push(keepCard(k)));
+  if (past.length) {
+    out.push(h('details', { class: 'past' }, h('summary', { text: '지난 보관 ' + past.length + '건' }),
+      past.map(k => h('div', { class: 'prow' },
+        h('span', { class: 'tag' + (k.state === '취소' ? '' : ' ok'), text: k.state === '취소' ? '취소' : '다 가져가심' }),
+        h('div', { class: 't' }, h('b', { text: (k.name ? k.name + ' · ' : '') + k.item }), h('span', { text: '총 ' + q(k.total) + k.unit + (k.uses.length ? ' · 마지막 ' + mdOf(k.uses[k.uses.length - 1].date) : '') })),
+        k.state === '취소' ? h('button', { type: 'button', onclick: () => needName(() => run(api('setKeepState', k.id, '보관중', S.name), '다시 보관 중으로 돌렸어요').catch(() => {})) }, '되돌리기')
+          : h('button', { type: 'button', onclick: () => keepForm(k) }, '보기')))));
+  }
+  list.replaceChildren(...out);
+}
+function keepCard(k) {
+  const pend = keepPend(k);
+  const pct = Math.max(0, Math.min(100, k.total ? k.left / k.total * 100 : 0));
+  return h('div', { class: 'kp' },
+    h('div', { class: 'kp-who' }, h('b', { text: k.name ? nim(k.name) : '이름 없음' }),
+      k.phone ? h('a', { href: 'tel:' + k.phone.replace(/[^0-9+]/g, ''), text: k.phone }) : null),
+    h('div', { class: 'kp-item', text: k.item }),
+    h('div', { class: 'left' }, h('span', { text: '남은' }), h('b', { text: q(k.left) + k.unit }), h('span', { text: '/ 총 ' + q(k.total) + k.unit })),
+    h('div', { class: 'barq', 'aria-hidden': 'true' }, h('i', { style: 'width:' + pct + '%' })),
+    pend.map(p => h('div', { class: 'pend', text: '📅 ' + dayName(p.date) + (p.time ? ' ' + p.time : '') + ' · ' + q(p.keepQty) + k.unit + ' 픽업 예정' })),
+    k.uses.length ? h('ul', { class: 'uses' }, k.uses.map(u => h('li', null,
+      h('span', { text: mdOf(u.date) }), h('span', { text: q(u.qty) + k.unit + ' 가져가심' + (u.by ? ' · ' + u.by : '') }),
+      u.pickId ? null : h('button', { type: 'button', class: 'x', 'aria-label': '이 기록 지우기', onclick: () => {
+        if (!confirm(mdOf(u.date) + ' ' + q(u.qty) + k.unit + ' 기록을 지울까요?')) return;
+        needName(() => run(api('deleteKeepUse', u.id, S.name), '기록을 지웠어요').catch(() => {}));
+      } }, '✕')))) : null,
+    h('div', { class: 'kmeta', text: [k.amount ? '결제 ' + won(k.amount) + (k.paidAt ? ' (' + mdOf(k.paidAt) + ')' : '') : '', k.note].filter(Boolean).join('\n') }),
+    h('div', { class: 'acts' },
+      h('button', { type: 'button', class: 'done', onclick: () => form(null, k) }, '📅 픽업 잡기'),
+      h('button', { type: 'button', onclick: () => copyText(keepText(k)) }, '복사'),
+      h('button', { type: 'button', onclick: () => keepForm(k) }, '수정')));
+}
+function keepForm(k) {
+  const isNew = !k;
+  k = k || { name: '', phone: '', item: '', total: null, unit: 'kg', amount: null, paidAt: today(), note: '', by: S.name, uses: [] };
+  const val = v => v === null || v === undefined ? '' : String(v);
+  const f = {
+    name: h('input', { type: 'text', value: k.name }), phone: h('input', { type: 'tel', value: k.phone }),
+    item: h('input', { type: 'text', value: k.item, 'aria-label': '품목' }),
+    total: h('input', { type: 'text', inputmode: 'decimal', value: val(k.total), 'aria-label': '총량' }),
+    unit: h('input', { type: 'text', value: k.unit, 'aria-label': '단위', placeholder: 'kg' }),
+    amount: h('input', { type: 'text', inputmode: 'numeric', value: val(k.amount) }),
+    paidAt: h('input', { type: 'date', value: k.paidAt || '' }), note: h('textarea', { rows: 2 }),
+  };
+  f.note.value = k.note || '';
+  let by = k.by || S.name;
+  const staff = h('div', { class: 'staff' });
+  const drawStaff = () => staff.replaceChildren(...STAFF.map(n => h('button', { type: 'button', class: n === by ? 'on' : null, onclick: () => { by = n; drawStaff(); } }, n)));
+  drawStaff();
+  const err = h('div', { class: 'err' });
+  const save = h('button', { type: 'button', class: 'primary' }, isNew ? '등록' : '저장');
+  save.addEventListener('click', () => {
+    const item = f.item.value.trim(), total = Number(f.total.value.replace(/[^0-9.]/g, ''));
+    if (!item) { err.textContent = '품목을 적어주세요.'; f.item.focus(); return; }
+    if (!(total > 0)) { err.textContent = '총량을 숫자로 적어주세요.'; f.total.focus(); return; }
+    const amt = f.amount.value.replace(/[^0-9]/g, '');
+    if (!S.name && by) { S.name = by; store.set('name', by); }
+    save.disabled = true; save.textContent = '저장 중…';
+    run(api('saveKeep', { id: isNew ? null : k.id, name: f.name.value.trim(), phone: f.phone.value.trim(), item, total, unit: f.unit.value.trim(),
+      amount: amt === '' ? null : Number(amt), paidAt: f.paidAt.value, note: f.note.value.trim(), by }, S.name || by), isNew ? '보관을 등록했어요' : '저장했어요')
+      .then(() => closeModal())
+      .catch(e => { err.textContent = e.message; save.disabled = false; save.textContent = isNew ? '등록' : '저장'; });
+  });
+  openModal(h('div', null,
+    h('h3', { text: isNew ? '보관 추가' : '보관 수정' }),
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label', text: '성함' }), f.name),
+      h('div', null, h('div', { class: 'label' }, '전화번호 ', h('small', { text: '(선택)' })), f.phone)),
+    h('div', { class: 'label', text: '품목' }), f.item,
+    h('div', { class: 'label' }, '총량 ', h('small', { text: '(처음 결제한 양)' })), h('div', { class: 'unitrow' }, f.total, f.unit),
+    h('div', { class: 'row2' },
+      h('div', null, h('div', { class: 'label' }, '결제 금액 ', h('small', { text: '(선택)' })), f.amount),
+      h('div', null, h('div', { class: 'label' }, '결제일 ', h('small', { text: '(선택)' })), f.paidAt)),
+    h('div', { class: 'label' }, '비고 ', h('small', { text: '(선택)' })), f.note,
+    h('div', { class: 'label', text: '받은 사람' }), staff,
+    err,
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'), save),
+    isNew ? null : h('button', { type: 'button', class: 'danger', style: 'color:var(--sub)', onclick: () => { closeModal(); useForm(k); } }, '+ 예전에 가져가신 기록 넣기'),
+    isNew || k.state === '취소' ? null : h('button', { type: 'button', class: 'danger', onclick: () => {
+      if (!confirm((k.name ? nim(k.name) + ' ' : '') + k.item + ' 보관을 취소할까요? (환불 등)')) return;
+      closeModal(); needName(() => run(api('setKeepState', k.id, '취소', S.name), '보관을 취소했어요').catch(() => {}));
+    } }, '이 보관 취소하기')));
+  if (isNew) setTimeout(() => f.name.focus(), 60);
+}
+function useForm(k) {
+  const date = h('input', { type: 'date', value: today() });
+  const qty = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': '가져가신 양' });
+  const memo = h('input', { type: 'text', placeholder: '' });
+  const err = h('div', { class: 'err' });
+  const save = h('button', { type: 'button', class: 'primary' }, '기록 넣기');
+  save.addEventListener('click', () => {
+    const n = Number(qty.value.replace(/[^0-9.]/g, ''));
+    if (!date.value) { err.textContent = '날짜를 골라주세요.'; return; }
+    if (!(n > 0)) { err.textContent = '가져가신 양을 숫자로 적어주세요.'; qty.focus(); return; }
+    save.disabled = true;
+    needName(() => run(api('addKeepUse', k.id, date.value, n, memo.value.trim(), S.name), '기록을 넣었어요')
+      .then(() => closeModal()).catch(e => { err.textContent = e.message; save.disabled = false; }));
+  });
+  openModal(h('div', null, h('h3', { text: '예전에 가져가신 기록' }),
+    h('p', { class: 'lead', style: 'margin:0', text: (k.name ? nim(k.name) + ' · ' : '') + k.item + ' · 지금 남은 ' + q(k.left) + k.unit }),
+    h('div', { class: 'label', text: '가져가신 날' }), date,
+    h('div', { class: 'label', text: '가져가신 양' }), h('div', { class: 'unitrow' }, qty, h('div', { class: 'fixpay', style: 'color:var(--sub);background:#f3efe8;text-align:center', text: k.unit || '단위' })),
+    h('div', { class: 'label' }, '메모 ', h('small', { text: '(선택)' })), memo,
+    err,
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'), save)));
+  setTimeout(() => qty.focus(), 60);
+}
+document.querySelectorAll('[data-ptab]').forEach(b => b.addEventListener('click', () => {
+  S.tab = b.dataset.ptab; store.set('ptab', S.tab); window.scrollTo(0, 0); render();
+}));
 
 /* ── 전체 복사: 예정 픽업을 날짜순으로 ── */
 $('copyAll').addEventListener('click', () => {
+  if (S.tab === 'keep') {
+    const on = (S.keeps || []).filter(keepActive);
+    if (!on.length) { toast('보관 중인 게 없어요'); return; }
+    copyText(on.map(keepText).join('\n\n'), '보관 ' + on.length + '건을 복사했어요');
+    return;
+  }
   const open = (S.list || []).filter(p => p.state === '예정');
   if (!open.length) { toast('예정된 픽업이 없어요'); return; }
   copyText(open.map(textOf).join('\n\n'), '예정 픽업 ' + open.length + '건을 복사했어요');
 });
-$('add').addEventListener('click', () => form(null));
+$('add').addEventListener('click', () => S.tab === 'keep' ? keepForm(null) : form(null));
 $('who').addEventListener('click', () => nameModal(null));
 render();
 load(true);
