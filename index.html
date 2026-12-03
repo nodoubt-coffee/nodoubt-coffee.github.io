@@ -71,6 +71,7 @@ a.door:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
 .recent .d{flex:none;color:var(--faint);font-variant-numeric:tabular-nums;width:34px}
 .recent .t{overflow:hidden;text-overflow:ellipsis}
 .recent .now{color:var(--cup);font-weight:700}
+.recent .plan{color:#4c6ef5;font-weight:700}
 .recent .tday{color:var(--kraft);font-weight:700}
 .recent .late{color:var(--red);font-weight:700}
 .live .none{color:var(--faint)}
@@ -237,6 +238,7 @@ function showCup(c) {
   const live = (c.live || []).slice(0, 1);
   const liveCodes = live.map(s => String(s.accessCode || '').toUpperCase());
   live.forEach(s => rows.push('<li><span class="d now">진행</span><span class="t now">' + esc(s.beanInfo) + '</span></li>'));
+  (c.plan || []).slice(0, 3 - rows.length).forEach(s => rows.push('<li><span class="d plan">예정</span><span class="t">' + esc(s.beanInfo) + '</span></li>'));
   // 진행 중인 세션은 최근 기록에서 빼고, 전체 3줄까지만
   (c.hist || []).filter(h => liveCodes.indexOf(String(h.code || '').toUpperCase()) < 0)
     .slice(0, 3 - rows.length)
@@ -256,6 +258,7 @@ Promise.all([
 ]).then(([sessions, hist]) => {
   const c = {
     live: (Array.isArray(sessions) ? sessions : []).filter(s => s.status === '진행중'),
+    plan: (Array.isArray(sessions) ? sessions : []).filter(s => s.status === '예정'),
     hist: Array.isArray(hist) ? hist : [],
   };
   store.set('cup', JSON.stringify(c)); showCup(c);
