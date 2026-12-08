@@ -1,0 +1,26 @@
+/* 노다웃 매장 도구 · 공통 색과 글꼴
+   허브·재고·픽업·마감보고·커핑 노트가 모두 이 파일을 읽어요.
+   여기 색을 바꾸면 다섯 화면이 같이 바뀌어요. (디자인 시스템 "노다웃 매장 도구"와 같은 값) */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root{
+  /* 바탕 */
+  --wall:#F3F2F0;      /* 페이지 바탕 (매장 흰 벽) */
+  --paper:#FFFFFF;     /* 판 · 시트 · 입력칸 */
+  --latte:#F2E8D8;     /* 허브 오늘 카드 */
+  /* 글자 */
+  --ink:#201C1A;       /* 제목 · 이름 · 숫자 */
+  --ink-2:#6B6560;     /* 설명 · 날짜 */
+  --ink-3:#958E88;     /* 흐린 글씨 · 장식 */
+  --line:#EDEBE8;      /* 줄 사이 가는 선 */
+  --line2:#E3E0DC;
+  --press:#EEECE9;     /* 회색 알약 버튼 · 탭 바탕 */
+  /* 노다웃 로고색: 화면마다 결론 버튼 하나 */
+  --brick:#893224;
+  --brick-press:#6F2619;
+  /* 상태 네 가지 */
+  --now:#C2352B;  --now-tint:#FCEBE8;    /* 지금 해야 함 (컵 핑크) */
+  --soon:#9A5A0E; --soon-tint:#FAF0DF;   /* 오늘 안에 (오크 나무) */
+  --done:#2C6E50; --done-tint:#E3F1E9;   /* 됐음 (컵 민트) */
+  --plan:#23408E; --plan-tint:#E8EDF8;   /* 예정 (블루리본) */
+}
