@@ -3,75 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f5f1">
+<meta name="theme-color" content="#F3F2F0">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>마감보고 양식 · 노다웃</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
-:root{--paper:#f7f5f1;--card:#fff;--line:#e6e1d8;--line2:#d9d3c9;--ink:#1f1e1c;--sub:#6f6a62;--faint:#a29c92;--brick:#893224;--green:#3f6b4f;--ok:#2f9e44}
+/* 노다웃 매장 도구 디자인 시스템 (허브·재고와 같은 색·간격·모서리) */
+:root{
+  --wall:#F3F2F0; --paper:#FFFFFF; --latte:#F2E8D8;
+  --ink:#201C1A; --ink-2:#6B6560; --ink-3:#958E88; --line:#EDEBE8; --line2:#E3E0DC; --press:#EEECE9;
+  --brick:#893224; --brick-press:#6F2619;
+  --now:#C2352B; --now-tint:#FCEBE8; --soon:#9A5A0E; --soon-tint:#FAF0DF;
+  --done:#2C6E50; --done-tint:#E3F1E9; --plan:#23408E; --plan-tint:#E8EDF8;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--paper);color:var(--ink)}
-body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.5;word-break:keep-all}
-.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
-.back{display:flex;align-items:center;gap:6px;color:var(--sub);text-decoration:none;font-size:15px;min-height:44px;padding-right:8px}
-.back img{height:16px;width:auto;display:block}
-h1{font-size:26px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.02em}
-.lead{margin:0 0 18px;color:var(--sub);font-size:14px}
+html,body{margin:0;background:var(--wall);color:var(--ink)}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px;
+  transition:transform 120ms ease-out,background-color 120ms ease-out}
+button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--wall);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brick);background:var(--paper)}
+textarea{resize:vertical}
+.back{display:flex;width:max-content;align-items:center;min-height:40px;margin-left:-6px;padding:0 6px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.brand-logo-img{display:block;width:min(200px,54vw);height:auto;margin:4px auto 0}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:16px;
+  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:var(--now)}
+.modal-bg{position:fixed;inset:0;background:rgba(32,28,26,.38);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--paper);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow:auto;box-shadow:0 -8px 32px rgba(32,28,26,.12)}
+.modal h3{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.4px}
 
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.card h2{font-size:16px;margin:0 0 10px;font-weight:800}
-.hint{font-size:13px;color:var(--faint);margin:6px 0 0}
-.pick{margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px calc(116px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 0}
+h1{font-size:22px;line-height:30px;font-weight:800;letter-spacing:-.4px;margin:18px 0 2px}
+.lead{margin:0 0 16px;color:var(--ink-2);font-size:14px}
+.card{background:var(--paper);border-radius:24px;padding:18px 20px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 10px;font-weight:800;letter-spacing:-.2px}
+.hint{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.pick{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .pick[hidden],.pick [hidden]{display:none}
 #lateBox{margin-bottom:6px}
-#lateBox label{color:#e03131}
+#lateBox label{color:var(--now)}
 .pick label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;min-height:36px}
-.pick label input{width:20px;height:20px;accent-color:#a8642f;flex:none}
-.pick ul{margin:4px 0 0;padding:0 0 0 28px;list-style:none;font-size:14px;color:var(--sub)}
+.pick label input{width:20px;height:20px;accent-color:var(--brick);flex:none}
+.pick ul{margin:4px 0 0;padding:0 0 0 28px;list-style:none;font-size:14px;color:var(--ink-2)}
 .pick li{padding:2px 0}
-label.k{display:block;font-size:13px;color:var(--sub);margin-bottom:4px;font-weight:600}
-input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;width:100%}
-textarea{resize:vertical;min-height:84px;line-height:1.5}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--brick);outline-offset:1px}
-button{font:inherit;cursor:pointer;color:inherit;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 12px}
-button:active{transform:scale(.97)}
-
+label.k{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+textarea{min-height:84px;line-height:1.5}
 .date{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center}
-.date button{height:48px;font-size:20px;padding:0}
-.date output{text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.date small{display:block;font-size:12px;font-weight:500;color:var(--faint)}
-
+.date button{height:48px;font-size:20px;padding:0;border-radius:999px}
+.date output{text-align:center;font-size:22px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.date small{display:block;font-size:12px;font-weight:600;color:var(--ink-3)}
 .water{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.water input{text-align:center;font-size:20px;font-weight:700;padding:8px 4px;height:50px}
+.water input{text-align:center;font-size:20px;font-weight:800;padding:8px 4px;height:52px;font-variant-numeric:tabular-nums}
 .filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden;grid-column:1/-1}
-.seg button{border:0;border-radius:0;height:44px;color:var(--sub)}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--press);border-radius:999px;padding:3px;gap:2px;grid-column:1/-1}
+.seg button{height:42px;color:var(--ink-2);background:transparent;border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(32,28,26,.08)}
 .dial[hidden]{display:none}
-.calc{display:inline-block;margin-top:10px;font-size:14px;color:var(--brick);text-decoration:none;font-weight:600;min-height:32px}
+.calc{display:inline-flex;align-items:center;margin-top:12px;font-size:14px;color:var(--ink-2);text-decoration:none;font-weight:700;min-height:32px}
 .check{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:8px}
-.check input{width:20px;height:20px;accent-color:var(--green)}
-
-.preview{font-size:15px;min-height:260px;background:#fbfaf7}
+.check input{width:20px;height:20px;accent-color:var(--brick)}
+.preview{font-size:15px;min-height:260px}
 .row{display:flex;gap:8px;margin-top:10px}
 .row button{flex:1;min-height:44px}
-.ghost{background:transparent;border-color:transparent;color:var(--sub);font-size:14px}
-
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.ghost{background:transparent;color:var(--ink-2);font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(rgba(243,242,240,0),var(--wall) 32%);padding:20px 20px calc(14px + env(safe-area-inset-bottom))}
 .bar div{max-width:520px;margin:0 auto;display:flex;gap:8px}
-.bar button{height:56px;font-size:17px;font-weight:800;border:0;border-radius:14px}
-#copy{flex:1;background:var(--green);color:#fff}
-#copy.done{background:var(--ok)}
-#share{width:88px;background:var(--ink);color:#fff;font-size:15px}
-#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;white-space:nowrap}
-#toast.show{opacity:1}
+.bar button{height:56px;font-size:17px;font-weight:800;border-radius:16px}
+#copy{flex:1;background:var(--brick);color:#fff}
+#copy:active{background:var(--brick-press)}
+#copy.done{background:var(--done)}
+#share{width:92px;background:var(--paper);color:var(--ink);font-size:15px}
+#toast{white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <a class="back" href="./"><span aria-hidden="true">‹</span><img alt="No Doubt" src="data:image/png;base64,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"><span>매장 도구</span></a>
+  <a class="back" href="./">‹ 매장 도구</a>
+  <img class="brand-logo-img" alt="No Doubt Coffee Roasters" src="data:image/png;base64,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">
 </header>
 <h1>마감보고 양식</h1>
 <p class="lead">칸을 채우고 아래 복사를 누르면 카톡에 그대로 붙여넣을 수 있어요. 쓰던 내용은 이 폰에 저장돼요.</p>
@@ -137,7 +155,7 @@ button:active{transform:scale(.97)}
 </div>
 
 <div class="bar"><div>
-  <button type="button" id="copy">📋 복사하기</button>
+  <button type="button" id="copy">복사하기</button>
   <button type="button" id="share">공유</button>
 </div></div>
 <div id="toast"></div>
@@ -275,7 +293,7 @@ $('reset').onclick = () => {
 let tt;
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(tt); tt = setTimeout(() => t.className = '', 2200); }
 function copyText(text) {
-  const done = () => { toast('복사했어요. 카톡에 붙여넣으세요'); $('copy').classList.add('done'); $('copy').textContent = '✓ 복사됨'; setTimeout(() => { $('copy').classList.remove('done'); $('copy').textContent = '📋 복사하기'; }, 2000); };
+  const done = () => { toast('복사했어요. 카톡에 붙여넣으세요'); $('copy').classList.add('done'); $('copy').textContent = '복사됨'; setTimeout(() => { $('copy').classList.remove('done'); $('copy').textContent = '복사하기'; }, 2000); };
   const fallback = () => {
     const p = $('preview'); p.focus(); p.select(); p.setSelectionRange(0, p.value.length);
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
