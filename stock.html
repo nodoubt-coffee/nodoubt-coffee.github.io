@@ -5,18 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>노다웃 재고</title>
 <meta name="theme-color" content="#F3F2F0">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
 <style>
 /* 노다웃 매장 도구 디자인 시스템 (허브와 같은 색·간격·모서리) */
 :root{
-  --wall:#F3F2F0; --paper:#FFFFFF; --latte:#F2E8D8;
-  --ink:#201C1A; --ink-2:#6B6560; --ink-3:#958E88; --line:#EDEBE8; --press:#EEECE9;
-  --brick:#893224; --brick-press:#6F2619;
-  --now:#C2352B; --now-tint:#FCEBE8; --soon:#9A5A0E; --soon-tint:#FAF0DF;
-  --done:#2C6E50; --done-tint:#E3F1E9; --plan:#23408E; --plan-tint:#E8EDF8;
   /* 예전 이름 → 새 색 */
   --bg:var(--wall); --card:var(--paper); --line2:#E3E0DC;
   --text:var(--ink); --sub:var(--ink-2); --muted:var(--ink-3);
@@ -215,6 +210,9 @@ button.summary:active{background:#FAF9F7}
   max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 #toast.err{background:var(--now)}
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#toast .tbtn{background:transparent;color:#F0C48A;font-weight:800;padding:4px 6px;font-size:14px;border-radius:8px}
+#sync.warn{color:var(--now);background:var(--now-tint);font-weight:700;cursor:pointer;padding:5px 10px;border-radius:999px}
 
 /* 아래에서 올라오는 시트 */
 .modal-bg{position:fixed;inset:0;background:rgba(32,28,26,.38);z-index:30;display:flex;align-items:flex-end;justify-content:center}
@@ -290,7 +288,7 @@ button.summary:active{background:#FAF9F7}
 const BEAN_GROUP = '잔커피';
 const S = {
   data: null, tab: 'stock', loc: null, edit: false, name: '',
-  pending: {}, saving: 0, lastSync: null, offline: false,
+  pending: {}, saving: 0, lastSync: null, offline: false, base: {}, unsaved: {},
   sel: {}, qtyText: {}, memo: {}, previewEdit: {}, log: null, modal: false, q: '',
 };
 const store = {
@@ -339,12 +337,13 @@ function norm(o) {
 }
 function errMsg(e) { return (e && e.message) ? e.message.replace(/^Exception:\s*/, '') : String(e); }
 let toastTimer;
-function toast(msg, isErr) {
+function toast(msg, isErr, action) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'show' + (isErr ? ' err' : '');
+  t.replaceChildren(msg);
+  if (action) t.append(h('button', { type: 'button', class: 'tbtn', onclick: () => { t.className = ''; action.fn(); } }, action.label));
+  t.className = 'show' + (isErr ? ' err' : '') + (action ? ' act' : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.className = ''; }, isErr ? 4000 : 2200);
+  toastTimer = setTimeout(() => { t.className = ''; }, action ? 5000 : isErr ? 4000 : 2200);
 }
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
@@ -423,7 +422,10 @@ function beanById(id) { return S.data.beans.find(x => x.id === id); }
 /* ───────── 동기화 ───────── */
 function setSync() {
   const el = document.getElementById('sync');
-  if (S.saving > 0 || Object.keys(S.pending).length) el.textContent = '저장 중…';
+  const nUn = Object.keys(S.unsaved).length;
+  el.classList.toggle('warn', nUn > 0 && !S.saving);
+  if (nUn && !S.saving) el.textContent = '저장 안 됨 ' + nUn;
+  else if (S.saving > 0 || Object.keys(S.pending).length) el.textContent = '저장 중…';
   else if (S.offline) el.textContent = '⚠︎ 연결 확인';
   else if (S.lastSync) el.textContent = '✓ ' + rel(S.lastSync);
   else el.textContent = '';
@@ -436,11 +438,21 @@ function isBusy() {
 function load(first) {
   return api('getData').then(d => {
     S.data = d; S.offline = false; S.lastSync = Date.now();
+    if (Array.isArray(d.staff) && d.staff.length) STAFF = d.staff;
+    if (Array.isArray(d.milkDays)) MILK_DAYS = d.milkDays.map(x => DAY_CHARS.indexOf(x)).filter(i => i >= 0);
+    // 저장 못 한 수량은 서버 값 위에 다시 얹고, 아래에서 다시 보내요
+    Object.keys(S.unsaved).forEach(id => {
+      const it = itemById(id), u = S.unsaved[id];
+      if (!it) { delete S.unsaved[id]; return; }
+      it.qty = u.qty; S.base[id] = u.base;
+    });
+    saveUnsaved();
     if (!S.loc || (S.loc !== '__all' && d.locations.indexOf(S.loc) < 0)) {
       const saved = store.get('loc', '');
       S.loc = d.locations.indexOf(saved) >= 0 ? saved : (d.locations[0] || '__all');
     }
     render(); setSync();
+    Object.keys(S.unsaved).forEach(id => sendQty(id));
   }).catch(e => {
     S.offline = true; setSync();
     if (first || !S.data) {
@@ -460,26 +472,65 @@ document.addEventListener('visibilitychange', () => {
   else refresh();
 });
 
-/* 수량 저장: 연달아 누르면 0.7초 모아서 한 번에 */
+/* 수량 저장: 마지막으로 누르고 1.5초 동안 손을 떼면 한 번에 저장해요 */
+function saveUnsaved() { store.set('unsaved', JSON.stringify(S.unsaved)); }
+try { S.unsaved = JSON.parse(store.get('unsaved', '{}')) || {}; } catch (e) { S.unsaved = {}; }
 function scheduleQty(it) {
   clearTimeout(S.pending[it.id]);
-  S.pending[it.id] = setTimeout(() => sendQty(it.id), 700);
+  S.pending[it.id] = setTimeout(() => sendQty(it.id), 1500);
   setSync();
 }
 function sendQty(id) {
   clearTimeout(S.pending[id]); delete S.pending[id];
   const it = itemById(id); if (!it) return;
-  const qty = it.qty;
+  const qty = it.qty, base = id in S.base ? S.base[id] : null;
+  if (base === qty && !S.unsaved[id]) { delete S.base[id]; return; }   // 눌렀다가 원래대로 돌려놓은 경우
   S.saving++; setSync();
-  api('setQty', id, qty, S.name).then(upd => {
+  api('setQty', id, qty, S.name, base).then(upd => {
     S.offline = false; S.lastSync = Date.now();
+    delete S.unsaved[id]; saveUnsaved();
     const cur = itemById(id);
-    if (cur && !S.pending[id] && cur.qty === qty) { Object.assign(cur, upd); refreshItemViews(cur); }
+    if (!cur) return;
+    if (upd && upd.conflict) {          // 그사이 다른 사람이 바꿨어요
+      const mine = cur.qty;                 // 이 폰에서 마지막으로 맞춘 숫자
+      delete S.base[id];
+      clearTimeout(S.pending[id]); delete S.pending[id];
+      Object.assign(cur, upd); delete cur.conflict;
+      refreshItemViews(cur);
+      if (mine !== cur.qty) conflictModal(cur, mine);
+      return;
+    }
+    if (S.pending[id] || cur.qty !== qty) { S.base[id] = qty; return; }   // 저장 중에 또 눌렀으면 다음 저장 기준은 방금 저장한 값
+    delete S.base[id];
+    Object.assign(cur, upd); refreshItemViews(cur);
+    if (base !== null && base !== qty) {
+      toast(cur.name + ' ' + qtyLabel(Object.assign({}, cur, { qty: base })) + ' → ' + qtyLabel(cur), false,
+        { label: '되돌리기', fn: () => { setLocalQty(cur, base); sendQty(id); } });
+    }
   }).catch(e => {
-    toast('저장 못 했어요: ' + errMsg(e), true);
+    S.unsaved[id] = { qty: qty, base: base }; saveUnsaved();
     S.offline = true;
-  }).finally(() => { S.saving--; setSync(); if (S.saving === 0 && S.offline) load(false); });
+    toast('저장 못 했어요. 연결되면 다시 보낼게요 (위의 빨간 표시를 눌러도 돼요)', true);
+  }).finally(() => { S.saving--; setSync(); });
 }
+/* 다른 사람이 먼저 바꿨을 때: 어느 숫자가 맞는지 고르게 해요 */
+function conflictModal(it, mine) {
+  if (mine === null || mine === undefined) return;
+  const lab = v => qtyLabel(Object.assign({}, it, { qty: v }));
+  const theirs = it.qty;
+  openModal(h('div', null,
+    h('h3', { text: '방금 다른 분이 바꿨어요' }),
+    h('p', { class: 'hint', style: 'margin:0 0 4px', text: fullName(it) + ' 수량을 ' + (who(it.updBy) || '누군가') + '님이 ' + rel(it.updAt) + ' ' + lab(theirs) + '(으)로 바꿨어요. 지금 실제로 몇 개인가요?' }),
+    h('div', { class: 'btns' },
+      h('button', { type: 'button', onclick: () => { closeModal(); render(); } }, lab(theirs) + ' 그대로'),
+      h('button', { type: 'button', class: 'primary', onclick: () => {
+        closeModal(); S.base[it.id] = theirs; it.qty = mine; it.updBy = S.name; refreshItemViews(it); sendQty(it.id);
+      } }, lab(mine) + '(으)로 저장'))));
+}
+document.getElementById('sync').addEventListener('click', () => {
+  if (!Object.keys(S.unsaved).length) return;
+  load(false);
+});
 function flushAll() { Object.keys(S.pending).forEach(id => sendQty(id)); }
 
 /* ───────── 화면 ───────── */
@@ -801,6 +852,7 @@ function editBtn(it) {
 function setLocalQty(it, n) {
   n = Math.round(n * 100) / 100;
   if (n === it.qty) { refreshItemViews(it); return; }
+  if (!(it.id in S.base)) S.base[it.id] = it.qty;   // 처음 손대기 전에 보던 숫자 (동시 수정 확인용)
   it.qty = n;
   it.updAt = Date.now(); it.updBy = S.name; it.needCount = null;
   refreshItemViews(it);
@@ -983,7 +1035,9 @@ function groupText(g, picks) {
 const STATUS_LOCS = ['디저트']; // 발주 대신 개수 현황만 보내는 위치
 function inOrder(it) { return (it.tab || '재고') === '재고' && STATUS_LOCS.indexOf(it.loc) < 0; }
 const PINNED = ['우유'];        // 유제품 발주 맨 위에 항상 뜨는 품목
-const MILK_DAYS = [0, 2, 4];    // 일·화·목 = 우유 발주일
+let MILK_DAYS = [2, 4, 0];      // 화·목·일 = 우유 발주일 (시트 '설정' 탭 D열이 있으면 그걸 써요)
+const DAY_CHARS = '일월화수목금토';
+function milkText() { return MILK_DAYS.map(i => DAY_CHARS[i]).join('·'); }
 function isPinned(it) { return PINNED.indexOf(it.name) >= 0 && (it.tab || '재고') === '재고'; }
 function isMilkDay() { return MILK_DAYS.indexOf(new Date().getDay()) >= 0; }
 function candsFor(g) {
@@ -1045,7 +1099,7 @@ function viewOrder() {
         h('div', { class: 'info' },
           h('div', { class: 'name' }, h('span', { class: 'dot ' + st }), h('span', { text: fullName(it) })),
           it.note ? h('div', { class: 'note', text: it.note }) : null,
-          h('div', { class: 'meta', text: isPinned(it) ? '지금 재고 ' + qtyLabel(it) + ' · 항상 표시 (화·목·일 자동 체크)'
+          h('div', { class: 'meta', text: isPinned(it) ? '지금 재고 ' + qtyLabel(it) + ' · 항상 표시 (' + milkText() + ' 자동 체크)'
             : it.unit === MEMO ? '적은 내용: ' + (it.memo || '')
             : it.unit === LEVEL ? '지금 ' + levelName(it.qty)
             : '남은 수량 ' + qtyLabel(it) + (st === 'red' ? ' · 발주 필요' : ' · 주의') })));
@@ -1406,7 +1460,7 @@ function viewLog() {
 }
 
 /* ── 이름 ── */
-const STAFF = ['희수', '성운', '승우', '민지', '훈구'];   // 이름 버튼 (바꾸려면 여기만 고치면 돼요)
+let STAFF = ['희수', '성운', '승우', '민지', '훈구'];     // 이름 버튼 (시트 '설정' 탭 C열이 있으면 그걸 써요)
 const NAME_ALIAS = { '히수': '희수' };                    // 예전 기록의 오타를 화면에서 바로잡기
 function who(n) { return n ? (NAME_ALIAS[n] || n) : n; }
 function nameModal(force) {
