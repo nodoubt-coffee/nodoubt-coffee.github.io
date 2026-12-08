@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>노다웃 재고</title>
 <meta name="theme-color" content="#F3F2F0">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -21,7 +23,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--wall);color:var(--ink);
-  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
   font-size:16px;line-height:1.45;word-break:keep-all;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--brick);outline-offset:2px}
 
@@ -548,7 +550,19 @@ function render() {
   const view = S.tab === 'order' ? viewOrder() : S.tab === 'beans' ? viewBeans() : S.tab === 'log' ? viewLog()
     : S.tab === 'drip' || S.tab === 'cap' ? viewSub(TAB_OF[S.tab]) : viewStock();
   main.replaceChildren(view);
-  window.scrollTo(0, y);
+  // 위치 칩을 눌렀을 때: 맨 위로 올리지 않고 칩 줄이 지금 자리에 그대로 붙어 있게
+  let target = y;
+  if (S.keepChips) {
+    S.keepChips = false;
+    const a = document.getElementById('chipAnchor');
+    const hh = (document.querySelector('header') || {}).offsetHeight || 0;
+    if (a) target = Math.min(y, Math.max(0, a.getBoundingClientRect().top + window.scrollY - 8 - hh));
+  }
+  // 목록이 짧아져도 화면이 튀지 않게 아래에 빈 자리를 남겨요
+  main.style.minHeight = '';
+  const need = target + window.innerHeight - document.documentElement.scrollHeight;
+  if (need > 0) main.style.minHeight = (main.offsetHeight + need) + 'px';
+  window.scrollTo(0, target);
 }
 function go(tab) {
   if (S.tab === tab) return;
@@ -641,11 +655,11 @@ function viewStock() {
     const worst = inLoc.some(it => !it.status && itemState(it) === 'red') ? 'var(--red)'
       : inLoc.some(it => !it.status && itemState(it) === 'orange') ? 'var(--orange)' : null;
     const chip = h('button', { type: 'button', class: 'chip' + (S.loc === l ? ' on' : ''),
-      onclick: () => { S.loc = l; store.set('loc', l); S.chipCenter = true; window.scrollTo(0, 0); render(); } }, label);
+      onclick: () => { S.loc = l; store.set('loc', l); S.chipCenter = true; S.keepChips = true; render(); } }, label);
     if (worst && l !== '__all') chip.append(h('span', { class: 'd', style: 'background:' + worst }));
     chips.append(chip);
   });
-  wrap.append(chips);
+  wrap.append(h('div', { id: 'chipAnchor' }), chips);
   chips.addEventListener('scroll', () => { S.chipScroll = chips.scrollLeft; });
   requestAnimationFrame(() => {
     if (S.chipCenter) {
