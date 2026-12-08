@@ -4,19 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3F2F0">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
 <title>매장 픽업 · 노다웃</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
-/* 노다웃 매장 도구 디자인 시스템 (허브·재고와 같은 색·간격·모서리) */
-:root{
-  --wall:#F3F2F0; --paper:#FFFFFF; --latte:#F2E8D8;
-  --ink:#201C1A; --ink-2:#6B6560; --ink-3:#958E88; --line:#EDEBE8; --line2:#E3E0DC; --press:#EEECE9;
-  --brick:#893224; --brick-press:#6F2619;
-  --now:#C2352B; --now-tint:#FCEBE8; --soon:#9A5A0E; --soon-tint:#FAF0DF;
-  --done:#2C6E50; --done-tint:#E3F1E9; --plan:#23408E; --plan-tint:#E8EDF8;
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--wall);color:var(--ink)}
 body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
@@ -166,7 +158,7 @@ details.past[open] summary::after{content:"−"}
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec';
-const STAFF = ['희수', '성운', '승우', '민지', '훈구'];
+let STAFF = ['희수', '성운', '승우', '민지', '훈구'];   // 시트 '설정' 탭 C열이 있으면 그걸 써요
 const PAYS = ['현장결제', '미결제', '결제완료'];
 const W = '일월화수목금토';
 
@@ -256,7 +248,7 @@ function setSync() {
   $('sync').textContent = S.busy ? '저장 중…' : S.last ? '✓ 최신' : '';
 }
 function load(first) {
-  return api('getPickupData').then(d => { S.list = (d && d.pickups) || []; S.keeps = (d && d.keeps) || []; S.last = Date.now(); render(); setSync(); })
+  return api('getPickupData').then(d => { S.list = (d && d.pickups) || []; S.keeps = (d && d.keeps) || []; if (d && Array.isArray(d.staff) && d.staff.length) STAFF = d.staff; S.last = Date.now(); render(); setSync(); })
     .catch(e => {
       if (first || !S.list) $('list').replaceChildren(h('div', { class: 'empty' },
         h('p', { text: '불러오지 못했어요. ' + e.message }),
