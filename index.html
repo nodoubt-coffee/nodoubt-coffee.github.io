@@ -9,14 +9,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="노다웃">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
 <style>
 /* 노다웃 매장 도구 디자인 시스템 (색·간격·모서리) */
 :root{
-  --wall:#F3F2F0; --paper:#FFFFFF; --latte:#F2E8D8;
-  --ink:#201C1A; --ink-2:#6B6560; --ink-3:#958E88; --line:#EDEBE8; --press:#EEECE9;
-  --brick:#893224;
-  --now:#C2352B; --now-tint:#FCEBE8; --soon:#9A5A0E; --plan:#23408E; --done:#2C6E50;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
   --r-s:12px; --r-m:16px; --r-l:24px;
 }
@@ -194,7 +190,7 @@ details dd{margin:2px 0 0}
 'use strict';
 /* ───────── 여기만 고치면 돼요 ───────── */
 const NOTICE = '';              // 공지: 따옴표 안에 적으면 맨 위에 떠요. 비워두면 안 보여요.
-const MILK_DAYS = [0, 2, 4];    // 우유 발주일: 일(0)·화(2)·목(4)
+const MILK_DAYS = [2, 4, 0];    // 우유 발주일 기본값: 화·목·일 (시트 '설정' 탭 D열이 있으면 그걸 써요)
 const INV_API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec?api=summary';
 const CUP_API = 'https://script.google.com/macros/s/AKfycbwpTu3I_mt-UeNUQ-QwTmFf4uJLbyqhaeMqCUxXsbXGZPDV9xmY5WG9FzHwNBAmxNAQ-g/exec';
 const CUP_URL = 'https://nodoubt-coffee.github.io/cupping-note/';
@@ -285,7 +281,8 @@ function showToday() {
   const cards = [];
   if (late.length) cards.push(card('now', 'pickup.html', '지난 픽업', late.length + '건', late[0].item + (late.length > 1 ? ' 외 ' + (late.length - 1) + '건' : '')));
   if (tday.length) cards.push(pickCard('soon', '오늘 픽업', tday));
-  if (MILK_DAYS.indexOf(NOW.getDay()) >= 0) cards.push(card('soon', 'stock.html', '우유 발주일', DAYS[NOW.getDay()] + '요일', MILK_DAYS.map(d => DAYS[d]).join(' · ')));
+  const milk = S.inv && Array.isArray(S.inv.milkDays) ? S.inv.milkDays.map(x => DAYS.indexOf(x)).filter(i => i >= 0) : MILK_DAYS;
+  if (milk.indexOf(NOW.getDay()) >= 0) cards.push(card('soon', 'stock.html', '우유 발주일', DAYS[NOW.getDay()] + '요일', milk.map(d => DAYS[d]).join(' · ')));
   if (live) cards.push(card('soon', CUP_URL, '커핑', '진행 중', live.beanInfo));
   if (tmr.length) cards.push(pickCard('plan', '내일 픽업', tmr));
   if (plan) cards.push(card('plan', CUP_URL, '커핑', '예정', plan.beanInfo));
