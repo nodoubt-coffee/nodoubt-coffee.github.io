@@ -172,9 +172,9 @@ tr.cur td{font-weight:800;background:var(--seed-tint)}
   <div class="head"><h2>오늘 시드워터</h2><span class="meta" id="seedMeta">불러오는 중</span></div>
   <div class="row4 big">
     <div><label class="k" for="sPH">pH</label><input id="sPH" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sTDS">TDS</label><input id="sTDS" type="text" inputmode="decimal" autocomplete="off"></div>
     <div><label class="k" for="sKH">KH</label><input id="sKH" type="text" inputmode="decimal" autocomplete="off"></div>
     <div><label class="k" for="sGH">GH</label><input id="sGH" type="text" inputmode="decimal" autocomplete="off"></div>
-    <div><label class="k" for="sTDS">TDS</label><input id="sTDS" type="text" inputmode="decimal" autocomplete="off"></div>
   </div>
   <div class="dialrow"><label for="dNow">지금 수소필터 다이얼</label><select id="dNow"></select></div>
   <p class="hint">한 명이 넣으면 다른 사람 폰에도 같은 값이 떠요. 다이얼은 바꾸기 전까지 그대로 이어져요.</p>
@@ -239,9 +239,9 @@ tr.cur td{font-weight:800;background:var(--seed-tint)}
 <section class="card" id="naCard">
   <div class="head"><h2>나트륨필터 물</h2><span class="meta" id="naMeta"></span></div>
   <div class="na-now">
+    <div><span>TDS</span><b id="naTDS">-</b></div>
     <div><span>KH</span><b id="naKH">-</b></div>
     <div><span>GH</span><b id="naGH">-</b></div>
-    <div><span>TDS</span><b id="naTDS">-</b></div>
   </div>
   <button type="button" class="wide" id="naNew">새로 쟀어요</button>
   <details id="naHistBox" hidden><summary>지난 측정</summary><ul class="hist" id="naHist"></ul></details>
@@ -281,7 +281,7 @@ const store = {
 };
 const DIALS = ['안 씀', '0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%'];
 const STEPS = [0, 10, 20, 30, 40, 50, 60, 70];
-const SHARED = ['sPH', 'sKH', 'sGH', 'sTDS'];
+const SHARED = ['sPH', 'sTDS', 'sKH', 'sGH'];
 let mine = {};
 try { mine = JSON.parse(store.get('water_mine', '{}')) || {}; } catch (e) {}
 const S = { name: store.get('name', ''), data: null, mode: mine.mode || 'kh', vol: mine.vol || 500, sit: null,
@@ -375,7 +375,7 @@ function drawNa() {
   $('naMeta').textContent = n ? mdw(n.date) + (n.by ? ' · ' + n.by : '') : '아직 없어요';
   const hist = ((S.data && S.data.nas) || []).slice(1);
   $('naHistBox').hidden = !hist.length;
-  $('naHist').replaceChildren(...hist.map(x => h('li', null, h('b', { text: md(x.date) }), 'KH ' + show(x.kh) + ' · GH ' + show(x.gh) + ' · TDS ' + show(x.tds) + (x.by ? ' · ' + x.by : ''))));
+  $('naHist').replaceChildren(...hist.map(x => h('li', null, h('b', { text: md(x.date) }), 'TDS ' + show(x.tds) + ' · KH ' + show(x.kh) + ' · GH ' + show(x.gh) + (x.by ? ' · ' + x.by : ''))));
 }
 
 /* ── 저장 ── */
@@ -417,9 +417,9 @@ function naModal() {
     h('p', { class: 'lead', text: '저장하면 매장 모두의 계산에 바로 쓰여요. 전 값은 지난 측정에 남아요.' }),
     h('label', { class: 'k', text: '잰 날' }), f.date,
     h('div', { class: 'row4 big', style: 'grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px' },
+      h('div', null, h('label', { class: 'k', text: 'TDS' }), f.tds),
       h('div', null, h('label', { class: 'k', text: 'KH' }), f.kh),
-      h('div', null, h('label', { class: 'k', text: 'GH' }), f.gh),
-      h('div', null, h('label', { class: 'k', text: 'TDS' }), f.tds)),
+      h('div', null, h('label', { class: 'k', text: 'GH' }), f.gh)),
     h('div', { class: 'mrow' }, h('button', { type: 'button', text: '취소', onclick: closeModal }), save)));
 }
 

@@ -59,9 +59,13 @@ textarea{min-height:84px;line-height:1.5}
 .water input{text-align:center;font-size:20px;font-weight:800;padding:8px 4px;height:52px;font-variant-numeric:tabular-nums}
 .filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--press);border-radius:999px;padding:3px;gap:2px;grid-column:1/-1}
-.seg button{height:42px;color:var(--ink-2);background:transparent;border-radius:999px}
+.seg button{white-space:nowrap;padding:0 4px;height:42px;color:var(--ink-2);background:transparent;border-radius:999px}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(32,28,26,.08)}
 .dial[hidden]{display:none}
+.wnote{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:13px;color:var(--ink-3)}
+.wnote[hidden],.wnote [hidden]{display:none}
+.wnote.diff{color:var(--soon)}
+.wnote button{font-size:13px;padding:5px 12px;border-radius:999px}
 .calc{display:inline-flex;align-items:center;margin-top:12px;font-size:14px;color:var(--ink-2);text-decoration:none;font-weight:700;min-height:32px}
 .check{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:8px}
 .check input{width:20px;height:20px;accent-color:var(--brick)}
@@ -127,11 +131,12 @@ textarea{min-height:84px;line-height:1.5}
     <div><label class="k" for="kh">kh</label><input id="kh" type="text" inputmode="decimal"></div>
     <div><label class="k" for="gh">gh</label><input id="gh" type="text" inputmode="decimal"></div>
   </div>
+  <div class="wnote" id="waterNote" hidden><span id="waterNoteT"></span><button type="button" id="waterUse" hidden>계산기 값으로 바꾸기</button></div>
   <div class="filter">
     <div class="seg" role="group" aria-label="필터">
       <button type="button" id="fH" aria-pressed="true">수소</button>
       <button type="button" id="fC" aria-pressed="false">카본</button>
-      <button type="button" id="fCH" aria-pressed="false">카본 + 수소</button>
+      <button type="button" id="fCH" aria-pressed="false">카본+수소</button>
     </div>
     <div class="dial" id="dialBox" hidden><label class="k" for="dial">수소 다이얼</label>
       <select id="dial"><option>10%</option><option>20%</option><option selected>30%</option><option>40%</option><option>50%</option><option>60%</option><option>70%</option></select></div>
@@ -184,6 +189,33 @@ function bullets(text) {
 /* ── 매장 픽업: 보고 날짜 다음 날 예정 픽업 ── */
 const API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec';
 let picks = null;
+/* ── 배합수 계산기에 저장된 그날 시드워터 → 3. 필터 칸에 자동으로 ── */
+let seeds = null, hadDraft = false;
+const WATER_KEYS = ['ph', 'tds', 'kh', 'gh'];
+const ymdKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function loadWater() {
+  fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'getWater', args: [] }) })
+    .then(r => r.json())
+    .then(res => { if (res && res.ok) { seeds = (res.result && res.result.seeds) || []; fillWater(); } })
+    .catch(() => {});
+}
+function seedOfDay() { return seeds ? seeds.find(x => x.date === ymdKey(day)) : null; }
+function fillWater() {
+  const s = seedOfDay(), note = $('waterNote');
+  if (!s) { note.hidden = true; return; }
+  let filled = 0;
+  WATER_KEYS.forEach(k => { if (!$(k).value.trim() && s[k] != null) { $(k).value = String(s[k]); filled++; } });
+  if (!hadDraft && s.dial && filt !== 'C' && [...$('dial').options].some(o => o.value === s.dial)) $('dial').value = s.dial;
+  const diff = WATER_KEYS.filter(k => s[k] != null && $(k).value.trim() !== String(s[k]));
+  note.hidden = false;
+  note.classList.toggle('diff', diff.length > 0);
+  $('waterNoteT').textContent = diff.length
+    ? '계산기에 저장된 값은 ' + diff.map(k => k + ' ' + s[k]).join(' / ') + '예요'
+    : '배합수 계산기에 ' + (s.by ? s.by + '님이 ' : '') + '저장한 값이에요';
+  $('waterUse').hidden = !diff.length;
+  if (filled) { render(); save(); }
+}
+
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 function nextDay() { const d = new Date(day); d.setDate(d.getDate() + 1); return d; }
 function nextPicks() {
@@ -269,7 +301,9 @@ function load() {
   $('dial').value = o && o.dial ? o.dial : store.get('lastDial', store.get('lastHydro', '') || '30%');
   edited = o && typeof o.edited === 'string' ? o.edited : null;
   if (edited !== null) $('preview').value = edited;
+  hadDraft = !!o;
   render();
+  fillWater();
 }
 function changed() { edited = null; render(); save(); }
 
@@ -305,8 +339,13 @@ $('share').onclick = () => {
   else copyText(text);
 };
 
+$('waterUse').onclick = () => { const s = seedOfDay(); if (!s) return; WATER_KEYS.forEach(k => { if (s[k] != null) $(k).value = String(s[k]); }); changed(); fillWater(); };
+WATER_KEYS.forEach(k => $(k).addEventListener('change', fillWater));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadWater(); });
+
 load();
 loadPicks();
+loadWater();
 </script>
 </body>
 </html>
