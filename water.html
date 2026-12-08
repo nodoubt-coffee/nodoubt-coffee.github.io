@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F2F0">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+<title>배합수 계산기 · 노다웃</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+/* 배합수 계산기만의 색: 두 물 — 수소필터 물(파랑), 나트륨필터 물(오리가미 핑크) */
+:root{--seed:#2F62C6;--seed-tint:#E6EDFA;--na:#D9486E;--na-tint:#FBE6EC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--wall);color:var(--ink)}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px;
+  transition:transform 120ms ease-out,background-color 120ms ease-out}
+button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--wall);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--brick);background:var(--paper)}
+input::placeholder{color:var(--ink-3)}
+.back{display:flex;width:max-content;align-items:center;min-height:40px;margin-left:-6px;padding:0 6px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.brand-logo-img{display:block;width:min(200px,54vw);height:auto;margin:4px auto 0}
+
+.wrap{max-width:560px;margin:0 auto;padding:0 20px calc(110px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 0}
+.titlebar{display:flex;align-items:center;gap:8px;margin:18px 0 2px}
+h1{font-size:22px;line-height:30px;font-weight:800;letter-spacing:-.4px;margin:0;flex:1}
+#who{border-radius:999px;font-size:14px;padding:7px 14px;background:var(--paper)}
+.lead{margin:0 0 16px;color:var(--ink-2);font-size:14px}
+.card{background:var(--paper);border-radius:24px;padding:18px 20px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px}
+.head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.head .meta{margin-left:auto;font-size:13px;font-weight:600;color:var(--ink-3);text-align:right}
+.meta.old{color:var(--soon)}
+.meta.err{color:var(--now)}
+.hint{font-size:13px;color:var(--ink-3);margin:10px 0 0}
+label.k{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.big input{text-align:center;font-size:20px;font-weight:800;padding:8px 4px;height:52px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 오늘 할 일 */
+.todo{background:var(--latte)}
+.sits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.sits button{display:grid;place-items:center;gap:0;min-height:54px;padding:6px 2px;background:rgba(255,255,255,.55);color:var(--ink-2);font-size:12px;line-height:1.25;border-radius:16px;position:relative}
+.sits button b{font-size:17px;font-weight:800;color:var(--ink)}
+.sits button.on{background:var(--ink);color:#fff}
+.sits button.on b{color:#fff}
+.sits button .auto{position:absolute;top:-7px;right:-2px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--brick);color:#fff}
+.tag{font-size:14px;font-weight:800}
+.tag.a,.tag.b{color:var(--soon)}.tag.c{color:var(--plan)}.tag.d{color:var(--done)}.tag.x{color:var(--ink-3)}
+.todo-t{display:block;font-size:22px;line-height:30px;font-weight:800;letter-spacing:-.4px;margin-top:2px}
+.todo-d{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+.go{margin-top:12px;background:var(--paper);border-radius:999px;font-size:14px;padding:8px 14px}
+.go[hidden]{display:none}
+
+/* 다이얼 */
+.dialrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dialrow label{font-size:14px;font-weight:700;flex:1}
+.dialrow select{width:120px;font-weight:800;text-align:center}
+
+/* 배합 */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--press);border-radius:999px;padding:3px;gap:2px}
+.seg button{height:40px;padding:0 4px;color:var(--ink-2);background:transparent;border-radius:999px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(32,28,26,.08)}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin-top:12px}
+.step button{height:52px;font-size:22px;padding:0;border-radius:999px}
+.step input{text-align:center;font-size:22px;font-weight:800;height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border-radius:999px;font-size:14px;padding:7px 14px;background:var(--wall);color:var(--ink-2)}
+.chips button.on{background:var(--seed-tint);color:var(--seed);font-weight:800}
+.vol{margin-top:12px}
+.pane[hidden]{display:none}
+.result{display:grid;grid-template-columns:118px minmax(0,1fr);gap:18px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.beaker{width:100%;height:auto;display:block}
+.pour{display:grid;gap:14px}
+.pour .k{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--ink-2)}
+.dot{width:11px;height:11px;border-radius:4px;flex:none}
+.pour .v{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-1.5px;white-space:nowrap}
+.pour .v small{font-size:18px;font-weight:700;margin-left:2px;letter-spacing:0}
+.pour .x{font-size:12px;color:var(--ink-3)}
+.seedc .v{color:var(--seed)}.nac .v{color:var(--na)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+.stats div{background:var(--wall);border-radius:14px;padding:8px 4px;text-align:center}
+.stats span{display:block;font-size:12px;font-weight:600;color:var(--ink-3)}
+.stats b{font-size:18px;font-weight:800;white-space:nowrap}
+.msg{margin-top:12px;font-size:14px;padding:10px 14px;border-radius:14px;background:var(--soon-tint);color:var(--soon);font-weight:600}
+.msg[hidden]{display:none}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink-2);min-height:36px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";margin-left:6px;transition:transform .15s}
+details[open] summary::after{transform:rotate(90deg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--ink-3);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.cur td{font-weight:800;background:var(--seed-tint)}
+.scroll{overflow-x:auto}
+
+/* 나트륨 물 */
+.na-now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.na-now div{background:var(--na-tint);border-radius:14px;padding:10px 4px;text-align:center}
+.na-now span{display:block;font-size:12px;font-weight:700;color:var(--na)}
+.na-now b{font-size:22px;font-weight:800}
+.wide{width:100%;margin-top:12px;min-height:46px;border-radius:14px}
+.hist{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.hist li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.hist li:last-child{border-bottom:0}
+.hist li b{color:var(--ink);font-weight:700;width:64px;flex:none}
+.rec{font-size:15px;font-weight:700;margin:12px 0 0}
+.rec b{color:var(--seed);font-size:20px}
+
+/* 아래 고정 줄 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 20px calc(10px + env(safe-area-inset-bottom));
+  background:var(--ink);color:#fff;display:none}
+.bar.show{display:block}
+.bar div{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:15px}
+.bar i{font-style:normal;white-space:nowrap}
+
+/* 시트 · 알림 */
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:16px;
+  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;white-space:nowrap}
+#toast.show{opacity:1}
+#toast.err{background:var(--now)}
+.modal-bg{position:fixed;inset:0;background:rgba(32,28,26,.38);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--paper);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow:auto;box-shadow:0 -8px 32px rgba(32,28,26,.12)}
+.modal h3{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.4px}
+.modal .lead{margin-bottom:14px}
+.staff{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.staff button{min-height:44px;padding:0;font-size:15px}
+.staff button.on{background:var(--ink);color:#fff;font-weight:800}
+.mrow{display:flex;gap:8px;margin-top:16px}
+.mrow button{flex:1;min-height:50px;border-radius:16px;font-size:16px}
+.primary{background:var(--brick);color:#fff;font-weight:800}
+.primary:active{background:var(--brick-press)}
+@media (max-width:380px){.result{grid-template-columns:92px minmax(0,1fr);gap:12px}.pour .v{font-size:38px}.stats b{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="./">‹ 매장 도구</a>
+  <img class="brand-logo-img" alt="No Doubt Coffee Roasters" src="data:image/png;base64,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">
+</header>
+<div class="titlebar"><h1>배합수 계산기</h1><button type="button" id="who">이름</button></div>
+<p class="lead">오늘 시드워터 수치를 넣으면 할 일과 배합량이 나와요. 수치·다이얼·나트륨 물은 매장 모두와 같이 저장돼요.</p>
+
+<section class="card todo" id="todoCard">
+  <div class="sits" id="sits" role="group" aria-label="상황 고르기">
+    <button type="button" data-s="a"><b>A</b>KH 높음</button>
+    <button type="button" data-s="b"><b>B</b>GH 높음</button>
+    <button type="button" data-s="c"><b>C</b>KH 낮음</button>
+    <button type="button" data-s="d"><b>D</b>적정</button>
+  </div>
+  <span class="tag" id="todoTag">-</span>
+  <strong class="todo-t" id="todoT">-</strong>
+  <p class="todo-d" id="todoD"></p>
+  <button type="button" class="go" id="todoGo" hidden></button>
+</section>
+
+<section class="card" id="seedCard">
+  <div class="head"><h2>오늘 시드워터</h2><span class="meta" id="seedMeta">불러오는 중</span></div>
+  <div class="row4 big">
+    <div><label class="k" for="sPH">pH</label><input id="sPH" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sKH">KH</label><input id="sKH" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sGH">GH</label><input id="sGH" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sTDS">TDS</label><input id="sTDS" type="text" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <div class="dialrow"><label for="dNow">지금 수소필터 다이얼</label><select id="dNow"></select></div>
+  <p class="hint">한 명이 넣으면 다른 사람 폰에도 같은 값이 떠요. 다이얼은 바꾸기 전까지 그대로 이어져요.</p>
+</section>
+
+<section class="card" id="mixCard">
+  <div class="head"><h2>배합</h2><span class="meta">각자 폰에서만 바뀌어요</span></div>
+  <div class="seg" role="group" aria-label="계산 기준">
+    <button type="button" id="mKH" aria-pressed="true">목표 KH</button>
+    <button type="button" id="mM" aria-pressed="false">직접 입력</button>
+    <button type="button" id="mR" aria-pressed="false">KH:GH 비율</button>
+  </div>
+  <div class="pane" id="boxKH">
+    <div class="step"><button type="button" id="kMinus" aria-label="목표 KH 0.5 내리기">−</button><input id="tKH" type="text" inputmode="decimal" aria-label="목표 KH"><button type="button" id="kPlus" aria-label="목표 KH 0.5 올리기">+</button></div>
+    <div class="chips" id="kChips"></div>
+  </div>
+  <div class="pane" id="boxM" hidden>
+    <div class="step"><button type="button" id="nMinus" aria-label="나트륨 물 5ml 줄이기">−</button><input id="tNa" type="text" inputmode="decimal" aria-label="나트륨 물 ml"><button type="button" id="nPlus" aria-label="나트륨 물 5ml 늘리기">+</button></div>
+    <p class="hint">원두별로 정한 나트륨 물 양만 넣으면 나머지는 <span class="hn">수소필터 물</span>로 채워요.</p>
+  </div>
+  <div class="pane" id="boxR" hidden>
+    <div class="step"><button type="button" id="rMinus" aria-label="비율 0.1 내리기">−</button><input id="tR" type="text" inputmode="decimal" aria-label="KH 1 대 GH"><button type="button" id="rPlus" aria-label="비율 0.1 올리기">+</button></div>
+    <div class="chips" id="rChips"></div>
+  </div>
+  <div class="seg vol" role="group" aria-label="총량">
+    <button type="button" id="v500" aria-pressed="true">500ml</button>
+    <button type="button" id="v1000" aria-pressed="false">1L</button>
+  </div>
+
+  <div class="result">
+    <svg class="beaker" viewBox="0 0 120 170" aria-hidden="true">
+      <defs><clipPath id="cup"><path d="M14 18 L106 18 L100 160 Q99 166 93 166 L27 166 Q21 166 20 160 Z"/></clipPath></defs>
+      <g clip-path="url(#cup)">
+        <rect x="0" y="0" width="120" height="170" fill="var(--wall)"/>
+        <rect id="lSeed" x="0" width="120" fill="var(--seed)"/>
+        <rect id="lNa" x="0" width="120" fill="var(--na)"/>
+        <rect id="lHi" x="24" width="7" rx="3.5" fill="#fff" opacity=".25"/>
+      </g>
+      <path d="M8 12 L112 12 M14 18 L106 18 L100 160 Q99 166 93 166 L27 166 Q21 166 20 160 Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <g stroke="var(--ink-3)" stroke-width="1.5" stroke-linecap="round"><path d="M92 50h9M94 85h7M96 120h5"/></g>
+    </svg>
+    <div class="pour" id="pour">
+      <div class="seedc"><div class="k"><span class="dot" style="background:var(--seed)"></span><span class="hn">수소필터 물</span></div><div class="v"><span id="oSeed">0</span><small>ml</small></div><div class="x" id="xSeed"></div></div>
+      <div class="nac"><div class="k"><span class="dot" style="background:var(--na)"></span>나트륨필터 물</div><div class="v"><span id="oNa">0</span><small>ml</small></div><div class="x" id="xNa"></div></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div><span>예상 KH</span><b id="oKH">-</b></div>
+    <div><span>예상 GH</span><b id="oGH">-</b></div>
+    <div><span>예상 TDS</span><b id="oTDS">-</b></div>
+    <div><span>KH:GH</span><b id="oR">-</b></div>
+  </div>
+  <p class="msg" id="msg" hidden></p>
+  <p class="hint">pH는 계산이 안 돼서 섞은 뒤 직접 재주세요.</p>
+  <details>
+    <summary id="tblTitle">근처 선택지</summary>
+    <div class="scroll"><table><thead id="tHead"></thead><tbody id="tBody"></tbody></table></div>
+    <p class="hint">나트륨 물 비율 = (목표 KH − 시드 KH) ÷ (나트륨 KH − 시드 KH). GH·TDS는 두 물을 그 비율로 섞은 평균이에요.</p>
+  </details>
+</section>
+
+<section class="card" id="naCard">
+  <div class="head"><h2>나트륨필터 물</h2><span class="meta" id="naMeta"></span></div>
+  <div class="na-now">
+    <div><span>KH</span><b id="naKH">-</b></div>
+    <div><span>GH</span><b id="naGH">-</b></div>
+    <div><span>TDS</span><b id="naTDS">-</b></div>
+  </div>
+  <button type="button" class="wide" id="naNew">새로 쟀어요</button>
+  <details id="naHistBox" hidden><summary>지난 측정</summary><ul class="hist" id="naHist"></ul></details>
+  <p class="hint">C500 Finest 물이에요. 배합 계산과 다이얼 예측에 같이 쓰여요.</p>
+</section>
+
+<section class="card" id="dialCard">
+  <div class="head"><h2>다이얼 예측</h2></div>
+  <label class="k" for="dT">기본 목표 KH (시드워터)</label>
+  <input id="dT" type="text" inputmode="decimal" placeholder="정해지면 적어주세요" autocomplete="off">
+  <p class="rec" id="dRec"></p>
+  <div class="scroll"><table><thead><tr><th>다이얼</th><th>예상 시드워터 KH</th></tr></thead><tbody id="dBody"></tbody></table></div>
+  <p class="hint" id="dNote"></p>
+</section>
+
+<section class="card" id="thCard">
+  <div class="head"><h2>판단 기준</h2><span class="meta">매장 공용</span></div>
+  <div class="row4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div><label class="k" for="thHi">KH 높음 (이상)</label><input id="thHi" type="text" inputmode="decimal" placeholder="-" autocomplete="off"></div>
+    <div><label class="k" for="thLo">KH 낮음 (미만)</label><input id="thLo" type="text" inputmode="decimal" placeholder="-" autocomplete="off"></div>
+    <div><label class="k" for="thGH">GH 높음 (이상)</label><input id="thGH" type="text" inputmode="decimal" placeholder="-" autocomplete="off"></div>
+  </div>
+  <p class="hint">매장 기준이 정해지면 적어주세요. 비어 있으면 위에서 상황(A~D)을 직접 골라요.</p>
+</section>
+</div>
+
+<div class="bar" id="bar"><div><span>배합</span><i id="barTxt"></i></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec';
+let STAFF = ['희수', '성운', '승우', '민지', '훈구'];
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nd_' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nd_' + k, v); } catch (e) {} },
+};
+const DIALS = ['안 씀', '0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%'];
+const STEPS = [0, 10, 20, 30, 40, 50, 60, 70];
+const SHARED = ['sPH', 'sKH', 'sGH', 'sTDS'];
+let mine = {};
+try { mine = JSON.parse(store.get('water_mine', '{}')) || {}; } catch (e) {}
+const S = { name: store.get('name', ''), data: null, mode: mine.mode || 'kh', vol: mine.vol || 500, sit: null,
+  seedTimer: null, seedState: '', confTimer: null };
+$('tKH').value = mine.tKH || '35'; $('tNa').value = mine.tNa || '60'; $('tR').value = mine.tR || '3';
+$('dNow').innerHTML = DIALS.map(d => '<option>' + d + '</option>').join('');
+$('dNow').value = '30%';
+
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v; else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const c = arguments[i];
+    if (c === null || c === undefined || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => x && el.append(x)); else el.append(c);
+  }
+  return el;
+}
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .catch(() => { throw new Error('인터넷 연결을 확인해 주세요.'); })
+    .then(r => { if (!r.ok) throw new Error('서버 응답 오류 (' + r.status + ')'); return r.json(); })
+    .then(res => { if (!res || !res.ok) throw new Error((res && res.error) || '처리하지 못했어요.'); return res.result; });
+}
+let tt;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', err ? 4000 : 2200); }
+function openModal(content) {
+  closeModal();
+  const bg = h('div', { class: 'modal-bg' }, h('div', { class: 'modal' }, content));
+  bg.addEventListener('click', e => { if (e.target === bg) closeModal(); });
+  document.body.append(bg);
+}
+function closeModal() { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); }
+
+/* ── 날짜 ── */
+const pad = n => (n < 10 ? '0' : '') + n;
+const W = '일월화수목금토';
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const md = s => { const p = s.split('-'); return (+p[1]) + '/' + (+p[2]); };
+const mdw = s => { const p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '월 ' + (+p[2]) + '일 (' + W[d.getDay()] + ')'; };
+const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+/* ── 이름 ── */
+function nameModal(next) {
+  const pick = n => { S.name = n; store.set('name', n); closeModal(); drawWho(); toast(n + '님으로 기록돼요'); if (next) next(); };
+  openModal(h('div', null, h('h3', { text: '누가 쓰고 있나요?' }),
+    h('p', { class: 'lead', text: '누가 잰 값인지 같이 남아요.' }),
+    h('div', { class: 'staff' }, STAFF.map(n => h('button', { type: 'button', class: n === S.name ? 'on' : null, onclick: () => pick(n) }, n)))));
+}
+function drawWho() { $('who').textContent = S.name || '이름'; }
+function needName(next) { if (S.name) next(); else nameModal(next); }
+
+/* ── 서버 값 채우기 ── */
+const show = v => (v === null || v === undefined || v === '') ? '' : String(v);
+const numOrNull = v => { const s = String(v).trim(); if (s === '') return null; const n = Number(s); return isNaN(n) ? null : n; };
+function fill(d) {
+  S.data = d;
+  if (Array.isArray(d.staff) && d.staff.length) STAFF = d.staff;
+  const typing = SHARED.concat(['dT', 'thHi', 'thLo', 'thGH']).includes(document.activeElement && document.activeElement.id);
+  if (!typing && !S.seedTimer) {
+    const s = d.seed || {};
+    $('sPH').value = show(s.ph); $('sKH').value = show(s.kh); $('sGH').value = show(s.gh); $('sTDS').value = show(s.tds);
+  }
+  const c = d.conf || {};
+  $('dNow').value = DIALS.includes(c.dial) ? c.dial : '30%';
+  if (!typing) { $('dT').value = show(c.target); $('thHi').value = show(c.hi); $('thLo').value = show(c.lo); $('thGH').value = show(c.gh); }
+  drawSeedMeta(); drawNa(); render();
+}
+function drawSeedMeta() {
+  const m = $('seedMeta'), s = S.data && S.data.seed;
+  m.className = 'meta';
+  if (S.seedState === 'saving') { m.textContent = '저장 중…'; return; }
+  if (S.seedState === 'err') { m.className = 'meta err'; m.textContent = '저장 못 했어요 · 다시 고치면 재시도'; return; }
+  if (!s) { m.textContent = '아직 기록이 없어요'; return; }
+  if (s.date === today()) { m.textContent = '오늘 ' + (s.by ? s.by + ' · ' : '') + (s.at ? hm(s.at) : ''); return; }
+  m.className = 'meta old'; m.textContent = md(s.date) + ' 값 · 오늘 재면 바꿔주세요';
+}
+function drawNa() {
+  const n = S.data && S.data.na;
+  $('naKH').textContent = n ? show(n.kh) || '-' : '-';
+  $('naGH').textContent = n ? show(n.gh) || '-' : '-';
+  $('naTDS').textContent = n ? show(n.tds) || '-' : '-';
+  $('naMeta').textContent = n ? mdw(n.date) + (n.by ? ' · ' + n.by : '') : '아직 없어요';
+  const hist = ((S.data && S.data.nas) || []).slice(1);
+  $('naHistBox').hidden = !hist.length;
+  $('naHist').replaceChildren(...hist.map(x => h('li', null, h('b', { text: md(x.date) }), 'KH ' + show(x.kh) + ' · GH ' + show(x.gh) + ' · TDS ' + show(x.tds) + (x.by ? ' · ' + x.by : ''))));
+}
+
+/* ── 저장 ── */
+function seedEdited() {
+  S.sit = null; render();
+  clearTimeout(S.seedTimer);
+  S.seedTimer = setTimeout(() => needName(saveSeedNow), 1500);
+}
+function saveSeedNow() {
+  S.seedTimer = null;
+  const o = { ph: numOrNull($('sPH').value), kh: numOrNull($('sKH').value), gh: numOrNull($('sGH').value), tds: numOrNull($('sTDS').value), dial: $('dNow').value };
+  S.seedState = 'saving'; drawSeedMeta();
+  api('saveSeed', o, S.name).then(r => {
+    S.seedState = ''; if (S.data) { S.data.seed = r; } cache(); drawSeedMeta();
+  }).catch(e => { S.seedState = 'err'; drawSeedMeta(); toast(e.message, true); });
+}
+function saveConf(o, okMsg) {
+  needName(() => api('saveWaterConf', o, S.name).then(c => {
+    if (S.data) S.data.conf = c; cache(); if (okMsg) toast(okMsg);
+  }).catch(e => toast(e.message, true)));
+}
+function naModal() {
+  const n = (S.data && S.data.na) || {};
+  const f = {
+    date: h('input', { type: 'date', value: today() }),
+    kh: h('input', { type: 'text', inputmode: 'decimal', value: show(n.kh) }),
+    gh: h('input', { type: 'text', inputmode: 'decimal', value: show(n.gh) }),
+    tds: h('input', { type: 'text', inputmode: 'decimal', value: show(n.tds) }),
+  };
+  const save = h('button', { type: 'button', class: 'primary', text: '저장' });
+  save.onclick = () => {
+    if (numOrNull(f.kh.value) === null) { toast('KH를 적어주세요', true); return; }
+    save.disabled = true; save.textContent = '저장 중…';
+    api('saveNa', { date: f.date.value, kh: numOrNull(f.kh.value), gh: numOrNull(f.gh.value), tds: numOrNull(f.tds.value) }, S.name)
+      .then(r => { closeModal(); toast('나트륨 물 값을 바꿨어요'); load(); if (S.data) { S.data.nas = [r].concat(S.data.nas || []); S.data.na = r; drawNa(); render(); } })
+      .catch(e => { save.disabled = false; save.textContent = '저장'; toast(e.message, true); });
+  };
+  openModal(h('div', null, h('h3', { text: '나트륨필터 물 새로 쟀어요' }),
+    h('p', { class: 'lead', text: '저장하면 매장 모두의 계산에 바로 쓰여요. 전 값은 지난 측정에 남아요.' }),
+    h('label', { class: 'k', text: '잰 날' }), f.date,
+    h('div', { class: 'row4 big', style: 'grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px' },
+      h('div', null, h('label', { class: 'k', text: 'KH' }), f.kh),
+      h('div', null, h('label', { class: 'k', text: 'GH' }), f.gh),
+      h('div', null, h('label', { class: 'k', text: 'TDS' }), f.tds)),
+    h('div', { class: 'mrow' }, h('button', { type: 'button', text: '취소', onclick: closeModal }), save)));
+}
+
+/* ── 계산 ── */
+const num = id => numOrNull($(id).value);
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const ratioOf = (kh, gh) => kh > 0 ? '1:' + (gh / kh).toFixed(2) : '-';
+function water() {
+  const n = (S.data && S.data.na) || {};
+  return { sK: num('sKH'), sG: num('sGH'), sT: num('sTDS'), nK: n.kh, nG: n.gh == null ? 0 : n.gh, nT: n.tds };
+}
+function mix(w, r) { return { kh: w.sK * (1 - r) + w.nK * r, gh: w.sG * (1 - r) + w.nG * r, tds: (w.sT == null || w.nT == null) ? NaN : w.sT * (1 - r) + w.nT * r }; }
+const rKH = (w, t) => (t - w.sK) / (w.nK - w.sK);
+const rRatio = (w, k) => (w.sG - k * w.sK) / ((w.sG - w.nG) + k * (w.nK - w.sK));
+function solve(w, r, V) {
+  let note = '';
+  if (!isFinite(r)) return { bad: true };
+  if (r < 0) { note = S.mode === 'kh' ? '목표 KH가 시드워터 KH보다 낮아서 나트륨 물을 섞을 필요가 없어요.' : '시드워터만으로 이미 이 비율보다 GH가 낮아요. 시드워터만 쓰면 돼요.'; r = 0; }
+  if (r > 1) { note = S.mode === 'kh' ? '목표 KH가 나트륨 물 KH보다 높아서 두 물로는 만들 수 없어요.' : '두 물로는 이 비율을 만들 수 없어요.'; r = 1; }
+  const na = Math.round(V * r), seed = V - na;
+  return { seed, na, exactSeed: V * (1 - r), exactNa: V * r, m: mix(w, na / V), note };
+}
+function rowsKH(w, V, t) {
+  const base = Math.round(t), out = [];
+  for (let d = -2; d <= 2; d++) { const T = base + d; if (T < w.sK || T > w.nK) continue; out.push(Object.assign({ T, cur: Math.abs(T - t) < .01 }, solve(w, rKH(w, T), V))); }
+  if (!out.some(o => o.cur)) { out.push(Object.assign({ T: t, cur: true }, solve(w, rKH(w, t), V))); out.sort((a, b) => a.T - b.T); }
+  return out.filter(o => !o.bad);
+}
+function rowsR(w, V, k) {
+  const set = [2.5, 2.75, 3, 3.25, 3.5]; if (!set.some(x => Math.abs(x - k) < .001)) set.push(k); set.sort((a, b) => a - b);
+  return set.map(K => Object.assign({ K, cur: Math.abs(K - k) < .001 }, solve(w, rRatio(w, K), V))).filter(o => !o.bad);
+}
+const press = (id, on) => $(id).setAttribute('aria-pressed', on);
+
+function render() {
+  const w = water(), V = S.vol, dial = $('dNow').value, hyd = dial !== '안 씀';
+  const hn = hyd ? '수소필터 물' : '필터 물', hs = hyd ? '수소' : '필터';
+  document.querySelectorAll('.hn').forEach(e => e.textContent = hn);
+  press('mKH', S.mode === 'kh'); press('mM', S.mode === 'man'); press('mR', S.mode === 'r');
+  press('v500', V === 500); press('v1000', V === 1000);
+  $('boxKH').hidden = S.mode !== 'kh'; $('boxM').hidden = S.mode !== 'man'; $('boxR').hidden = S.mode !== 'r';
+  const t = num('tKH'), k = num('tR');
+  $('kChips').replaceChildren(...[33, 35, 37].map(x => h('button', { type: 'button', class: t === x ? 'on' : null, onclick: () => { $('tKH').value = x; mineSave(); render(); } }, 'KH ' + x)));
+  $('rChips').replaceChildren(...[2.5, 3, 3.5].map(x => h('button', { type: 'button', class: k === x ? 'on' : null, onclick: () => { $('tR').value = x; mineSave(); render(); } }, '1:' + x)));
+
+  // 배합
+  const ready = w.sK != null && w.sG != null && w.nK != null;
+  let s = null;
+  if (ready) {
+    const r = S.mode === 'kh' ? rKH(w, t) : S.mode === 'man' ? Math.min(Math.max(num('tNa') || 0, 0), V) / V : rRatio(w, k);
+    s = solve(w, r, V); if (s.bad) s = null;
+  }
+  if (s) {
+    $('oSeed').textContent = s.seed; $('oNa').textContent = s.na;
+    $('xSeed').textContent = '정확값 ' + f1(s.exactSeed) + 'ml · ' + Math.round(s.seed / V * 100) + '%';
+    $('xNa').textContent = '정확값 ' + f1(s.exactNa) + 'ml · ' + Math.round(s.na / V * 100) + '%';
+    $('oKH').textContent = f1(s.m.kh); $('oGH').textContent = f1(s.m.gh);
+    $('oTDS').textContent = isNaN(s.m.tds) ? '-' : f1(s.m.tds); $('oR').textContent = ratioOf(s.m.kh, s.m.gh);
+    $('msg').textContent = s.note; $('msg').hidden = !s.note;
+    $('barTxt').textContent = hs + ' ' + s.seed + ' + 나트륨 ' + s.na + 'ml · KH ' + f1(s.m.kh);
+  } else {
+    ['oSeed', 'oNa'].forEach(id => $(id).textContent = '-');
+    ['xSeed', 'xNa'].forEach(id => $(id).textContent = '');
+    ['oKH', 'oGH', 'oTDS', 'oR'].forEach(id => $(id).textContent = '-');
+    $('msg').textContent = ready ? '목표 값을 확인해 주세요.' : '시드워터 KH·GH와 나트륨 물 KH가 있어야 계산돼요.'; $('msg').hidden = false;
+    $('barTxt').textContent = '-';
+  }
+  const top = 18, bot = 166, H = bot - top, fs = s ? s.seed / V : 0, fn = s ? s.na / V : 0, lvl = .9;
+  const ySeed = bot - H * lvl * fs, yNa = ySeed - H * lvl * fn;
+  $('lSeed').setAttribute('y', ySeed); $('lSeed').setAttribute('height', bot - ySeed + 4);
+  $('lNa').setAttribute('y', yNa); $('lNa').setAttribute('height', Math.max(0, ySeed - yNa));
+  $('lHi').setAttribute('y', yNa + 6); $('lHi').setAttribute('height', Math.max(0, bot - yNa - 16));
+  if (s && S.mode !== 'r') {
+    $('tblTitle').textContent = '근처 목표 KH 비교 (' + (V === 500 ? '500ml' : '1L') + ')';
+    $('tHead').innerHTML = '<tr><th>목표 KH</th><th>' + hs + '</th><th>나트륨</th><th>GH</th><th>KH:GH</th></tr>';
+    $('tBody').innerHTML = rowsKH(w, V, S.mode === 'man' ? Math.round(s.m.kh * 2) / 2 : t).map(o => '<tr class="' + (o.cur ? 'cur' : '') + '"><td>' + f1(o.T) + '</td><td>' + o.seed + 'ml</td><td>' + o.na + 'ml</td><td>' + f1(o.m.gh) + '</td><td>' + ratioOf(o.m.kh, o.m.gh) + '</td></tr>').join('');
+  } else if (s) {
+    $('tblTitle').textContent = '비율별 비교 (' + (V === 500 ? '500ml' : '1L') + ')';
+    $('tHead').innerHTML = '<tr><th>KH:GH</th><th>' + hs + '</th><th>나트륨</th><th>KH</th><th>GH</th></tr>';
+    $('tBody').innerHTML = rowsR(w, V, k).map(o => '<tr class="' + (o.cur ? 'cur' : '') + '"><td>1:' + o.K.toFixed(2) + '</td><td>' + o.seed + 'ml</td><td>' + o.na + 'ml</td><td>' + f1(o.m.kh) + '</td><td>' + f1(o.m.gh) + '</td></tr>').join('');
+  } else { $('tHead').innerHTML = ''; $('tBody').innerHTML = ''; }
+
+  // 다이얼 예측
+  const now = hyd ? parseInt(dial, 10) : null, d = hyd ? now / 100 : 0, dt = num('dT');
+  const canPred = w.sK != null && (!hyd || w.nK != null);
+  const res = hyd ? w.sK - w.nK * d : 0, raw = hyd ? w.nK : w.sK;
+  const pred = x => Math.max(0, res + raw * x / 100);
+  const pick = arr => (!canPred || dt == null || !arr.length) ? null : arr.reduce((a, x) => Math.abs(pred(x) - dt) < Math.abs(pred(a) - dt) ? x : a);
+  const best = pick(STEPS);
+  $('dRec').innerHTML = !canPred ? '' : dt == null ? '기본 목표 KH를 적으면 추천 다이얼이 나와요.' : '추천 다이얼 <b>' + best + '%</b> · 예상 KH ' + f1(pred(best));
+  $('dBody').innerHTML = canPred ? STEPS.map(x => '<tr class="' + (x === best ? 'cur' : '') + '"><td>' + x + '%' + (hyd && x === now ? ' (지금)' : '') + '</td><td>' + f1(pred(x)) + '</td></tr>').join('') : '<tr><td colspan="2">시드워터 KH를 넣으면 나와요</td></tr>';
+  $('dNote').textContent = hyd ? '다이얼 숫자가 클수록 수소필터를 덜 거쳐서 KH가 높아져요. 오늘 시드워터 KH와 나트륨 물 KH(원수 KH와 거의 같아요)로 계산해요. GH는 예측하지 않아요.'
+    : '지금은 수소필터를 안 쓰는 걸로 계산해요. 표는 수소필터를 연결했을 때 다이얼별 예상 KH예요.';
+
+  // 오늘 할 일
+  const hi = num('thHi'), lo = num('thLo'), gH = num('thGH');
+  let auto = null;
+  if (w.sK != null && (hi != null || lo != null || gH != null)) {
+    auto = hi != null && w.sK >= hi ? 'a' : lo != null && w.sK < lo ? 'c' : gH != null && w.sG != null && w.sG >= gH ? 'b' : 'd';
+  }
+  const c = S.sit || auto;
+  let tag, T, D, go = '';
+  const pr = x => '예상 시드워터 KH ' + f1(pred(x)) + ' (기본 목표 KH ' + dt + ' 기준)';
+  if (!c) {
+    tag = '상황 고르기'; T = w.sK == null ? '오늘 시드워터를 넣어주세요' : '위에서 오늘 상황을 골라주세요';
+    D = w.sK == null ? '수치를 넣으면 배합과 다이얼 예측이 바로 나와요.' : '판단 기준이 아직 비어 있어서 자동으로 고르지 않아요. 기준은 맨 아래에서 정할 수 있어요.';
+  } else if (c === 'a') {
+    tag = 'A · KH 높음'; go = '다이얼 예측 보기';
+    if (!hyd) { const x = pick(STEPS); T = x == null ? '수소필터 연결하기' : '수소필터 연결하기 (다이얼 ' + x + '%)'; D = (x == null ? '기본 목표 KH를 적으면 몇 %로 할지 추천해요.' : pr(x) + '.') + ' 나트륨 물은 섞지 않아요.'; }
+    else {
+      const lower = STEPS.filter(v => v < now), x = pick(lower);
+      if (!lower.length) { T = '다이얼이 이미 가장 낮아요'; D = '원수 KH가 너무 높은 날이에요. 나트륨 물은 섞지 마세요.'; }
+      else if (x == null) { T = '다이얼 ' + now + '%보다 내리기'; D = '기본 목표 KH를 적으면 몇 %로 할지 추천해요. 나트륨 물은 섞지 않아요.'; }
+      else { T = '다이얼 ' + now + '% → ' + x + '%로 내리기'; D = pr(x) + '. 나트륨 물은 섞지 않아요.'; }
+    }
+  } else if (c === 'c') {
+    tag = 'C · KH 낮음';
+    if (!hyd) { go = '배합 정하기'; T = '나트륨 물 섞어 KH 올리기'; D = '수소필터를 안 쓰고 있어서 다이얼로는 못 올려요. 배합으로 KH를 보충하세요.'; }
+    else {
+      const higher = STEPS.filter(v => v > now), x = pick(higher); go = '다이얼 예측 보기';
+      if (!higher.length) { go = '배합 정하기'; T = '나트륨 물 섞어 KH 올리기'; D = '다이얼로는 더 못 올려요. 배합으로 KH를 보충하세요.'; }
+      else if (x == null) { T = '다이얼 ' + now + '%보다 올리기'; D = '기본 목표 KH를 적으면 몇 %로 할지 추천해요. 오늘 쓸 물은 나트륨 물을 섞어 보충해도 돼요.'; }
+      else { T = '다이얼 ' + now + '% → ' + x + '%로 올리기'; D = pr(x) + '. 오늘 쓸 물은 나트륨 물을 섞어 보충해도 돼요.'; }
+    }
+  } else if (c === 'b') {
+    tag = 'B · GH 높음'; go = '배합 정하기'; T = '나트륨 물 섞기';
+    D = s ? '원두별 비율로 배합을 정하세요. 지금 설정이면 GH ' + f1(s.m.gh) + ', KH ' + f1(s.m.kh) + '.' : '원두별 비율로 배합을 정하세요.';
+  } else {
+    tag = 'D · 적정'; T = '시드워터 그대로 쓰면 돼요'; D = 'KH ' + show(w.sK) + ' · GH ' + show(w.sG) + ' 모두 기준 안이에요.';
+  }
+  if (S.sit && auto && S.sit !== auto) D += ' (오늘 수치로는 ' + auto.toUpperCase() + ' 상황이에요)';
+  document.querySelectorAll('#sits button').forEach(b => {
+    b.classList.toggle('on', b.dataset.s === c); b.setAttribute('aria-pressed', b.dataset.s === c);
+    const a = b.querySelector('.auto'); if (a) a.remove();
+    if (b.dataset.s === auto) b.append(h('span', { class: 'auto', text: '오늘' }));
+  });
+  $('todoTag').className = 'tag ' + (c || 'x'); $('todoTag').textContent = tag;
+  $('todoT').textContent = T; $('todoD').textContent = D;
+  $('todoGo').hidden = !go; $('todoGo').textContent = go ? go + ' ↓' : ''; $('todoGo').dataset.to = go === '배합 정하기' ? 'mixCard' : 'dialCard';
+}
+
+/* ── 이 폰에만 남는 것 ── */
+function mineSave() { store.set('water_mine', JSON.stringify({ mode: S.mode, vol: S.vol, tKH: $('tKH').value, tNa: $('tNa').value, tR: $('tR').value })); }
+function cache() { if (S.data) store.set('water_cache', JSON.stringify(S.data)); }
+
+/* ── 연결 ── */
+SHARED.forEach(id => $(id).addEventListener('input', seedEdited));
+$('dNow').addEventListener('change', () => {
+  render(); saveConf({ dial: $('dNow').value }, '다이얼 ' + $('dNow').value + '로 바꿨어요');
+  if (S.data && S.data.seed && S.data.seed.date === today()) needName(saveSeedNow);
+});
+['dT', 'thHi', 'thLo', 'thGH'].forEach(id => {
+  $(id).addEventListener('input', render);
+  $(id).addEventListener('change', () => saveConf({ target: num('dT'), hi: num('thHi'), lo: num('thLo'), gh: num('thGH') }, '기준을 저장했어요'));
+});
+['tKH', 'tNa', 'tR'].forEach(id => $(id).addEventListener('input', () => { mineSave(); render(); }));
+const bump = (id, d, dec) => { const v = (num(id) || 0) + d; $(id).value = String(+v.toFixed(dec)); mineSave(); render(); };
+$('kMinus').onclick = () => bump('tKH', -.5, 1); $('kPlus').onclick = () => bump('tKH', .5, 1);
+$('nMinus').onclick = () => bump('tNa', -5, 0); $('nPlus').onclick = () => bump('tNa', 5, 0);
+$('rMinus').onclick = () => bump('tR', -.1, 2); $('rPlus').onclick = () => bump('tR', .1, 2);
+$('mKH').onclick = () => { S.mode = 'kh'; mineSave(); render(); };
+$('mM').onclick = () => { S.mode = 'man'; mineSave(); render(); };
+$('mR').onclick = () => { S.mode = 'r'; mineSave(); render(); };
+$('v500').onclick = () => { S.vol = 500; mineSave(); render(); };
+$('v1000').onclick = () => { S.vol = 1000; mineSave(); render(); };
+$('sits').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.sit = S.sit === b.dataset.s ? null : b.dataset.s; render(); };
+$('todoGo').onclick = () => { const el = $($('todoGo').dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('naNew').onclick = () => needName(naModal);
+$('who').onclick = () => nameModal();
+new IntersectionObserver(es => es.forEach(en => $('bar').classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0))).observe($('pour'));
+
+function load() {
+  return api('getWater').then(fill).catch(e => {
+    if (!S.data) { $('seedMeta').className = 'meta err'; $('seedMeta').textContent = '불러오지 못했어요'; }
+    toast(e.message, true);
+  });
+}
+drawWho();
+try { const c = JSON.parse(store.get('water_cache', 'null')); if (c) fill(c); else render(); } catch (e) { render(); }
+load();
+</script>
+</body>
+</html>

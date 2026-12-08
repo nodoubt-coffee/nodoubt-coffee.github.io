@@ -58,7 +58,7 @@ textarea{min-height:84px;line-height:1.5}
 .water{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .water input{text-align:center;font-size:20px;font-weight:800;padding:8px 4px;height:52px;font-variant-numeric:tabular-nums}
 .filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--press);border-radius:999px;padding:3px;gap:2px;grid-column:1/-1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--press);border-radius:999px;padding:3px;gap:2px;grid-column:1/-1}
 .seg button{height:42px;color:var(--ink-2);background:transparent;border-radius:999px}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(32,28,26,.08)}
 .dial[hidden]{display:none}
@@ -129,13 +129,14 @@ textarea{min-height:84px;line-height:1.5}
   </div>
   <div class="filter">
     <div class="seg" role="group" aria-label="필터">
-      <button type="button" id="fC" aria-pressed="true">카본만</button>
-      <button type="button" id="fH" aria-pressed="false">카본 + 수소</button>
+      <button type="button" id="fH" aria-pressed="true">수소</button>
+      <button type="button" id="fC" aria-pressed="false">카본</button>
+      <button type="button" id="fCH" aria-pressed="false">카본 + 수소</button>
     </div>
     <div class="dial" id="dialBox" hidden><label class="k" for="dial">수소 다이얼</label>
       <select id="dial"><option>10%</option><option>20%</option><option selected>30%</option><option>40%</option><option>50%</option><option>60%</option><option>70%</option></select></div>
   </div>
-  <a class="calc" href="https://claude.ai/artifact/6Rfc8F1c7M3mYZKaCZKs65">배합수 계산기 열기 ›</a>
+  <a class="calc" href="water.html">배합수 계산기 열기 ›</a>
   <label class="k" for="s3" style="margin-top:12px">추출 메모</label>
   <textarea id="s3" rows="2"></textarea>
 </section>
@@ -167,7 +168,8 @@ const store = {
 };
 const FIELDS = ['s1', 's2', 'ph', 'tds', 'kh', 'gh', 's3'];
 let day = new Date(); day.setHours(12, 0, 0, 0);
-let hydro = false, edited = null;
+let filt = 'H', edited = null;   // H 수소 · C 카본 · CH 카본+수소
+const FILT_TEXT = { H: '수소', C: '카본', CH: '카본+수소' };
 
 const pad = n => (n < 10 ? '0' : '') + n;
 const W = '일월화수목금토';
@@ -239,7 +241,7 @@ function build() {
     '2. 에스프레소', '', bullets(v('s2')), '', '',
     '3. 필터'];
   const nums = ['ph', 'tds', 'kh', 'gh'].map(k => k + ' ' + (v(k) || '-')).join(' / ');
-  out.push(nums + (hydro ? '\n카본+수소(' + $('dial').value + ')' : ''), '');
+  out.push(nums + '\n' + FILT_TEXT[filt] + (filt === 'C' ? '' : '(' + $('dial').value + ')'), '');
   const tail = v('s3');
   out.push(tail ? bullets(tail) : '• ' + EMPTY_LINE);
   return out.join('\n');
@@ -247,23 +249,24 @@ function build() {
 function render() {
   drawPicks();
   $('dateOut').innerHTML = dLabel(day) + '<small>' + (dKey(day) === dKey(new Date()) ? '오늘' : (day.getMonth() + 1) + '월 ' + day.getDate() + '일') + '</small>';
-  $('fH').setAttribute('aria-pressed', hydro); $('fC').setAttribute('aria-pressed', !hydro);
-  $('dialBox').hidden = !hydro;
+  ['H', 'C', 'CH'].forEach(f => $('f' + f).setAttribute('aria-pressed', filt === f));
+  $('dialBox').hidden = filt === 'C';
   if (edited === null) $('preview').value = build();
 }
 function save() {
-  const o = { hydro, dial: $('dial').value, edited };
+  const o = { filt, dial: $('dial').value, edited };
   FIELDS.forEach(k => o[k] = $(k).value);
   store.set('d' + dKey(day), JSON.stringify(o));
-  store.set('lastHydro', hydro ? $('dial').value : '');
+  store.set('lastFilter', filt); store.set('lastDial', $('dial').value);
 }
 function load() {
   let o = null;
   try { o = JSON.parse(store.get('d' + dKey(day), 'null')); } catch (e) {}
   FIELDS.forEach(k => $(k).value = o ? (o[k] || '') : (k === 's3' ? DEFAULT_S3 : ''));
-  const last = store.get('lastHydro', '');
-  hydro = o ? !!o.hydro : !!last;
-  $('dial').value = o && o.dial ? o.dial : (last || '30%');
+  // 예전 저장본(hydro: true/false)도 읽어요. 처음엔 수소 30%
+  filt = o ? (o.filt || (o.hydro ? 'CH' : 'C')) : store.get('lastFilter', 'H');
+  if (!FILT_TEXT[filt]) filt = 'H';
+  $('dial').value = o && o.dial ? o.dial : store.get('lastDial', store.get('lastHydro', '') || '30%');
   edited = o && typeof o.edited === 'string' ? o.edited : null;
   if (edited !== null) $('preview').value = edited;
   render();
@@ -274,8 +277,7 @@ FIELDS.forEach(k => $(k).addEventListener('input', changed));
 $('dial').addEventListener('change', changed);
 $('pickOn').addEventListener('change', changed);
 $('lateOn').addEventListener('change', changed);
-$('fC').onclick = () => { hydro = false; changed(); };
-$('fH').onclick = () => { hydro = true; changed(); };
+['H', 'C', 'CH'].forEach(f => { $('f' + f).onclick = () => { filt = f; changed(); }; });
 $('preview').addEventListener('input', () => { edited = $('preview').value; save(); });
 $('prev').onclick = () => { save(); day.setDate(day.getDate() - 1); load(); };
 $('next').onclick = () => { save(); day.setDate(day.getDate() + 1); load(); };
