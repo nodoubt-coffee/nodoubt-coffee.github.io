@@ -1035,29 +1035,42 @@ function itemModal(it, defTab) {
 
 /* ── 발주 탭 ── */
 function groupText(g, picks) {
-  const lines = ['*' + g];
-  picks.forEach(it => {
+  const line = it => {
     const q = (S.qtyText[it.id] || '').trim();
-    if (it.unit === MEMO) { lines.push(fullName(it) + (it.memo ? ' (' + it.memo + ')' : '')); return; }
-    if (isPinned(it)) { lines.push(fullName(it) + ' 재고 ' + qtyLabel(it) + (itemState(it) === 'red' ? ' 🚨' : '')); return; }
-    lines.push(fullName(it) + (q ? ' ' + q : '') + (itemState(it) === 'red' ? ' 🚨' : ''));
-  });
+    if (it.unit === MEMO) return fullName(it) + (it.memo ? ' (' + it.memo + ')' : '');
+    if (isPinned(it)) return fullName(it) + ' 재고 ' + qtyLabel(it) + (itemState(it) === 'red' ? ' 🚨' : '');
+    return fullName(it) + (q ? ' ' + q : '') + (itemState(it) === 'red' ? ' 🚨' : '');
+  };
+  // *발주 아래에 *드립백 · *캡슐을 이어서 (예: *발주 / 크래프트지 … / *드립백 / 라벨지 DW …)
+  const lines = [];
+  const sec = (title, list) => {
+    if (!list.length) return;
+    if (lines.length) lines.push('');
+    lines.push('*' + title);
+    list.forEach(it => lines.push(line(it)));
+  };
+  sec(g, picks.filter(it => (it.tab || '재고') === '재고'));
+  SUB_TABS.forEach(t => sec(t, picks.filter(it => it.tab === t)));
+  if (!lines.length) lines.push('*' + g);
   const memo = (S.memo[g] || '').trim();
   if (memo) lines.push('', memo);
   return lines.join('\n');
 }
 const STATUS_LOCS = ['디저트']; // 발주 대신 개수 현황만 보내는 위치
-function inOrder(it) { return (it.tab || '재고') === '재고' && STATUS_LOCS.indexOf(it.loc) < 0; }
+// 재고·드립백·캡슐 모두 발주에 들어가요 (디저트만 개수 현황으로 따로)
+function inOrder(it) { return (it.tab || '재고') !== '재고' || STATUS_LOCS.indexOf(it.loc) < 0; }
+const SUB_TABS = ['드립백', '캡슐'];
 const PINNED = ['우유'];        // 유제품 발주 맨 위에 항상 뜨는 품목
 let MILK_DAYS = [2, 4, 0];      // 화·목·일 = 우유 발주일 (시트 '설정' 탭 D열이 있으면 그걸 써요)
 const DAY_CHARS = '일월화수목금토';
 function milkText() { return MILK_DAYS.map(i => DAY_CHARS[i]).join('·'); }
 function isPinned(it) { return PINNED.indexOf(it.name) >= 0 && (it.tab || '재고') === '재고'; }
 function isMilkDay() { return MILK_DAYS.indexOf(new Date().getDay()) >= 0; }
+const tabRank = it => ['재고'].concat(SUB_TABS).indexOf(it.tab || '재고');
 function candsFor(g) {
   return sortedItems(it => inOrder(it) && it.group === g && !it.status &&
     (isPinned(it) || itemState(it) === 'red' || itemState(it) === 'orange'))
-    .sort((a, b) => (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0));
+    .sort((a, b) => tabRank(a) - tabRank(b) || (isPinned(b) ? 1 : 0) - (isPinned(a) ? 1 : 0));
 }
 function picksFor(g) { return candsFor(g).filter(it => isPicked(it)); }
 function isPicked(it) {
@@ -1105,7 +1118,10 @@ function viewOrder() {
       hasPin && isMilkDay() ? h('span', { class: 'badge orange', text: '오늘 우유 발주일' })
         : h('span', { text: cands.length ? '발주 후보 ' + cands.length : '' })));
     if (!cands.length) card.append(h('div', { class: 'empty', text: '지금 발주할 품목이 없어요' + okIcon() }));
+    let lastTab = '재고';
     cands.forEach(it => {
+      const tab = it.tab || '재고';
+      if (tab !== lastTab) { lastTab = tab; card.append(h('div', { class: 'label sub-tab', text: tab })); }
       const st = itemState(it);
       const cb = h('input', { type: 'checkbox', checked: isPicked(it), 'aria-label': fullName(it) + ' 발주에 넣기' });
       cb.addEventListener('change', () => { S.sel[it.id] = cb.checked; delete S.previewEdit[g]; render(); });
@@ -1128,7 +1144,7 @@ function viewOrder() {
       const memo = h('textarea', { rows: 2, placeholder: '메모 (예: 로스팅룸에 원두카드 확인 부탁드려요)' });
       memo.value = S.memo[g] || '';
       memo.addEventListener('input', () => { S.memo[g] = memo.value; delete S.previewEdit[g]; updatePreview(g); });
-      const prev = h('textarea', { class: 'preview', rows: 5, 'data-preview': g });
+      const prev = h('textarea', { class: 'preview', rows: Math.min(14, Math.max(5, previewValue(g).split('\n').length + 1)), 'data-preview': g });
       prev.value = previewValue(g);
       prev.addEventListener('input', () => { S.previewEdit[g] = prev.value; });
       card.append(h('div', { class: 'label', text: '메모' }), memo,
