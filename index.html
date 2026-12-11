@@ -72,6 +72,12 @@ header{position:relative;padding:calc(28px + env(safe-area-inset-top)) var(--s5)
 .card-lab::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
 .card-big{margin-top:auto;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-sub{font-size:14px;line-height:20px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 픽업 카드: 큰 숫자 옆에 시간, 품목은 두 줄까지, 맨 아래 결제 상태 */
+.card-big small{margin-left:6px;font-size:15px;font-weight:800;letter-spacing:0}
+.card-sub.wrap{white-space:normal;word-break:break-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.card-pay{margin-top:4px;font-size:12px;line-height:16px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.card-pay.unpaid{color:var(--now)}
+.card-pay.paid{color:var(--done)}
 .card.now .card-big{color:var(--now)} .card.now .card-lab::before{background:var(--now)}
 .card.soon .card-big{color:var(--soon)} .card.soon .card-lab::before{background:var(--soon)}
 .card.plan .card-big{color:var(--plan)} .card.plan .card-lab::before{background:var(--plan)}
@@ -276,11 +282,17 @@ function card(cls, href, lab, big, sub) {
   return '<a class="card tap ' + cls + '" href="' + href + '"><span class="card-lab">' + esc(lab) + '</span>' +
     '<span class="card-big">' + esc(big) + '</span><span class="card-sub">' + esc(sub) + '</span></a>';
 }
-function pickCard(cls, lab, arr) {
-  const first = arr.find(p => p.time) || arr[0];
-  const big = first.time ? first.time : arr.length + '건';
-  const sub = first.item + (arr.length > 1 ? ' 외 ' + (arr.length - 1) + '건' : '');
-  return card(cls, 'pickup.html', lab, big, sub);
+// 픽업 카드: '1건 15:00' / 품목(두 줄까지) / 결제 상태 · 외 n건
+function pickCard(cls, lab, arr, showDate) {
+  const first = arr[0];   // 서버가 날짜·시간순으로 보내줘요 (시간 없는 건 뒤로)
+  const when = showDate ? (+first.date.slice(5, 7)) + '/' + (+first.date.slice(8, 10)) : first.time;
+  const pay = first.pay || '';
+  const payCls = pay === '미결제' ? 'unpaid' : pay === '결제완료' ? 'paid' : '';
+  const foot = [pay, arr.length > 1 ? '외 ' + (arr.length - 1) + '건' : ''].filter(Boolean).join(' · ');
+  return '<a class="card tap ' + cls + '" href="pickup.html"><span class="card-lab">' + esc(lab) + '</span>' +
+    '<span class="card-big">' + arr.length + '건' + (when ? '<small>' + esc(when) + '</small>' : '') + '</span>' +
+    '<span class="card-sub wrap">' + esc(first.item) + '</span>' +
+    (foot ? '<span class="card-pay ' + payCls + '">' + esc(foot) + '</span>' : '') + '</a>';
 }
 function showToday() {
   const list = (S.inv && S.inv.pickups) || [];
@@ -289,7 +301,7 @@ function showToday() {
   const c = S.cup || {};
   const live = (c.live || [])[0], plan = (c.plan || [])[0];
   const cards = [];
-  if (late.length) cards.push(card('now', 'pickup.html', '지난 픽업', late.length + '건', late[0].item + (late.length > 1 ? ' 외 ' + (late.length - 1) + '건' : '')));
+  if (late.length) cards.push(pickCard('now', '지난 픽업', late, true));
   if (tday.length) cards.push(pickCard('soon', '오늘 픽업', tday));
   const milk = S.inv && Array.isArray(S.inv.milkDays) ? S.inv.milkDays.map(x => DAYS.indexOf(x)).filter(i => i >= 0) : MILK_DAYS;
   if (milk.indexOf(NOW.getDay()) >= 0) cards.push(card('soon', 'stock.html', '우유 발주일', DAYS[NOW.getDay()] + '요일', milk.map(d => DAYS[d]).join(' · ')));
