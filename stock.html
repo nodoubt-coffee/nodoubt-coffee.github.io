@@ -29,14 +29,13 @@ html,body{margin:0;background:var(--wall);color:var(--ink);
 
 /* 버튼: 기본은 회색 알약, 화면의 결론 하나만 벽돌색 */
 button{font:inherit;font-weight:600;color:var(--ink);background:var(--press);border:0;border-radius:14px;
-  padding:9px 14px;cursor:pointer;transition:transform 120ms ease-out,background-color 120ms ease-out}
-button:active{transform:scale(.97);background:#E5E2DE}
+  padding:9px 14px;cursor:pointer}
+button:active{background:#E5E2DE}
 button.primary{background:var(--brick);color:#fff}
 button.primary:active{background:var(--brick-press)}
 button.ghost{background:transparent}
 button.small{font-size:13px;padding:7px 12px;border-radius:999px}
 button[disabled]{opacity:.6}
-@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--wall);border:1.5px solid transparent;
   border-radius:12px;padding:10px 12px;width:100%}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brick);background:var(--paper)}
@@ -1632,5 +1631,6 @@ setHH(); window.addEventListener('resize', setHH);
 S.name = who(store.get('name', ''));
 load(true).then(() => { if (!S.name) nameModal(true); });
 </script>
+<script src="motion.js" defer></script>
 </body>
 </html>

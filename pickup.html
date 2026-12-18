@@ -16,10 +16,7 @@ html,body{margin:0;background:var(--wall);color:var(--ink)}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
   font-size:16px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--brick);outline-offset:2px}
-button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px;
-  transition:transform 120ms ease-out,background-color 120ms ease-out}
-button:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px;}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--wall);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brick);background:var(--paper)}
 textarea{resize:vertical}
@@ -618,5 +615,6 @@ $('who').addEventListener('click', () => nameModal(null));
 render();
 load(true);
 </script>
+<script src="motion.js" defer></script>
 </body>
 </html>

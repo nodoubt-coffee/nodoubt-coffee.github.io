@@ -29,3 +29,38 @@ input::placeholder,textarea::placeholder{font-family:inherit}
   --done:#2C6E50; --done-tint:#E3F1E9;   /* 됐음 (컵 민트) */
   --plan:#23408E; --plan-tint:#E8EDF8;   /* 예정 (블루리본) */
 }
+
+/* ───────── 움직임 (2026-12-18) ─────────
+   1. 누르면 0.94로 살짝 작아졌다가 놓으면 톡 튕기며 돌아옴
+   2. 탭·필터: 고른 표시가 미끄러지듯 따라감 (motion.js)
+   3. 접힌 칸: 누른 자리에서 높이가 부드럽게 커짐 (motion.js)
+   '동작 줄이기'를 켠 폰에선 모두 꺼져요. */
+:root{
+  --spring:cubic-bezier(.34,1.56,.64,1);  /* 살짝 넘쳤다 돌아오는 곡선 */
+  --glide:cubic-bezier(.22,1,.36,1);      /* 빠르게 출발해 부드럽게 멈춤 */
+}
+button,.tap{transition:transform .42s var(--spring),background-color .2s ease,color .2s ease,box-shadow .2s ease}
+button:active,.tap:active{transform:scale(var(--press-s,.94));
+  transition:transform 90ms ease-out,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+button:disabled:active{transform:none}
+/* 큰 판은 조금만 */
+.hero,.summary,.stalebar,.later{--press-s:.98}
+.card.tap,.bar button,.btns button,.menu button,.wide,.danger{--press-s:.96}
+
+/* 미끄러지는 표시 (motion.js가 붙임) */
+.slide-ind{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;
+  background:var(--paper);box-shadow:0 1px 2px rgba(32,28,26,.08);
+  transition:transform .34s var(--glide),width .34s var(--glide),height .34s var(--glide)}
+.slide-ind.still{transition:none}
+.has-slide>button{position:relative;z-index:1}
+.has-slide.has-slide>button:is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:transparent;box-shadow:none}
+#nav>.slide-ind{background:var(--wall);border-radius:14px;box-shadow:none}
+
+/* 펼쳐지는 칸 */
+details.anim{overflow:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  button,.tap,button:active,.tap:active{transition:none}
+  button:active,.tap:active{transform:none}
+  .slide-ind{transition:none}
+}
