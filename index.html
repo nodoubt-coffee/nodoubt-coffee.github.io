@@ -116,11 +116,13 @@ details dd{margin:2px 0 0}
    버건디 화면에 로고 글자가 한 자씩 올라오고, 화면이 위로 걷히면서
    로고가 흰색 → 버건디로 물들며 맨 위 로고 자리에 내려앉아요. */
 #intro{display:none}
-/* 아이폰 사파리는 화면 맨 위에 붙은 고정 요소 색으로 상단바를 칠해요.
+/* 아이폰 사파리는 화면 맨 위·아래에 붙은 고정 요소 색으로 상단바·하단 주소창을 칠해요.
    인트로 동안엔 버건디, 끝나면 벽색으로 돌려놓는 띠 */
-#tint{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),12px);z-index:90;background:var(--wall);pointer-events:none;transition:background-color .35s ease}
-html.intro #tint{background:var(--brick)}
-html.intro #tint.done{background:var(--wall)}
+#tint,#tint2{position:fixed;left:0;right:0;z-index:90;background:var(--wall);pointer-events:none;transition:background-color .35s ease}
+#tint{top:0;height:max(env(safe-area-inset-top),12px)}
+#tint2{bottom:0;height:max(env(safe-area-inset-bottom),12px)}
+html.intro #tint,html.intro #tint2{background:var(--brick)}
+html.intro #tint.done,html.intro #tint2.done{background:var(--wall)}
 html.intro{overflow:hidden}
 html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none}
 #intro .curtain{position:absolute;inset:0;background:var(--brick);box-shadow:0 24px 48px rgba(32,28,26,.16)}
@@ -138,7 +140,7 @@ try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduce
 </head>
 <body>
 <div id="intro" aria-hidden="true"><div class="curtain"></div></div>
-<div id="tint" aria-hidden="true"></div>
+<div id="tint" aria-hidden="true"></div><div id="tint2" aria-hidden="true"></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
 <header>
@@ -454,6 +456,7 @@ applyWinter();
   setTimeout(() => {
     if (!box.isConnected) return;
     document.getElementById('tint').classList.add('done');
+    document.getElementById('tint2').classList.add('done');
     const r = w.getBoundingClientRect(), t = logo.getBoundingClientRect();
     const th = t.width * H / W;
     const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + th / 2 - (r.top + r.height / 2), s = t.width / r.width;
