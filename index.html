@@ -111,9 +111,28 @@ details dl{margin:0 4px 8px;font-size:14px;color:var(--ink-2)}
 details dt{font-weight:700;color:var(--ink);margin-top:8px}
 details dd{margin:2px 0 0}
 .sign{margin:var(--s6) 0 0;text-align:center;font-size:13px;color:var(--ink-3)}
+
+/* ───────── 첫화면 인트로 (2026-12-20) ─────────
+   버건디 화면에 로고 글자가 한 자씩 올라오고, 화면이 위로 걷히면서
+   로고가 흰색 → 버건디로 물들며 맨 위 로고 자리에 내려앉아요. */
+#intro{display:none}
+html.intro{overflow:hidden}
+html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none}
+#intro .curtain{position:absolute;inset:0;background:var(--brick);box-shadow:0 24px 48px rgba(32,28,26,.16)}
+#intro .iw{position:relative;z-index:1;width:min(260px,68vw);aspect-ratio:421/134}
+#intro .iw i{position:absolute;top:0;height:54%;overflow:hidden}
+#intro .iw b,#intro .iw .rs{display:block;background:#fff;-webkit-mask:var(--logo) no-repeat;mask:var(--logo) no-repeat}
+#intro .iw b{width:100%;height:100%}
+#intro .iw .rs{position:absolute;left:0;right:0;bottom:0;height:22%;-webkit-mask-position:0 100%;mask-position:0 100%;-webkit-mask-size:100% auto;mask-size:100% auto}
 </style>
+<script>
+/* 첫화면 인트로: 이 탭에서 처음 열 때만, '동작 줄이기'면 생략 */
+try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('intro'); sessionStorage.setItem('ndhub_intro', '1'); } } catch (e) {}
+</script>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="curtain"></div></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
 <header>
@@ -389,6 +408,56 @@ function startSnow(run) {
 }
 $('snowBtn').addEventListener('click', () => { store.set('winter', isWinter() ? '0' : '1'); applyWinter(); });
 applyWinter();
+</script>
+<script>
+/* ───────── 첫화면 인트로 ───────── */
+(function () {
+  'use strict';
+  const SLOW = 3;   // 빠르기: 1이면 약 1.2초, 3이면 약 3.6초 (지금은 '느리게')
+  const root = document.documentElement, box = document.getElementById('intro');
+  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro'); return; }
+  const app = document.querySelector('.wrap'), logo = app.querySelector('.logo');
+  const LETTERS = [[4, 71], [79, 121], [158, 220], [230, 271], [280, 329], [337, 379], [389, 416]];  // 로고 그림(421×134) 속 글자 자리
+  const W = 421, H = 134, BRICK = '#893224';
+  const anims = [];
+  const go = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); a.playbackRate = 1 / SLOW; anims.push(a); return a; };
+  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; root.classList.remove('intro'); box.remove(); }
+
+  box.style.setProperty('--logo', 'url("' + logo.src + '")');
+  const curtain = box.firstElementChild;
+  const w = document.createElement('div');
+  w.className = 'iw';
+  box.appendChild(w);
+  const ww = w.getBoundingClientRect().width, k = ww / W, paint = [];
+  LETTERS.forEach(([a, b], i) => {
+    const c = document.createElement('i');
+    c.style.left = (a - 2) * k + 'px'; c.style.width = (b - a + 5) * k + 'px';
+    const g = document.createElement('b');
+    g.style.webkitMaskSize = g.style.maskSize = ww + 'px ' + H * k + 'px';
+    g.style.webkitMaskPosition = g.style.maskPosition = -(a - 2) * k + 'px 0';
+    c.appendChild(g); w.appendChild(c); paint.push(g);
+    go(g, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { delay: 60 + i * 40, duration: 400, easing: 'cubic-bezier(.2,.9,.25,1)' });
+  });
+  const rs = document.createElement('span');
+  rs.className = 'rs'; w.appendChild(rs); paint.push(rs);
+  go(rs, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { delay: 380, duration: 300 });
+  logo.style.opacity = '0';
+
+  // 화면이 걷히는 순간, 맨 위 로고 자리를 재서 그리로 날아가요
+  const at = 640, dur = 520;
+  setTimeout(() => {
+    if (!box.isConnected) return;
+    const r = w.getBoundingClientRect(), t = logo.getBoundingClientRect();
+    const th = t.width * H / W;
+    const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + th / 2 - (r.top + r.height / 2), s = t.width / r.width;
+    go(w, [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }], { duration: dur, easing: 'cubic-bezier(.65,0,.25,1)' });
+    paint.forEach(el => go(el, [{ backgroundColor: '#fff' }, { backgroundColor: BRICK }], { delay: 60, duration: dur - 60, easing: 'ease-in-out', fill: 'forwards' }));
+    go(curtain, [{ transform: 'none', borderRadius: '0 0 0 0' }, { transform: 'translateY(-104%)', borderRadius: '0 0 36px 36px' }], { duration: 460, easing: 'cubic-bezier(.76,0,.24,1)' });
+    const last = go(app, [{ transform: 'translateY(28px)', opacity: .4 }, { transform: 'none', opacity: 1 }], { delay: 80, duration: dur - 40, fill: 'backwards' });
+    last.finished.then(end, end);
+  }, at * SLOW);
+  setTimeout(end, (at + dur) * SLOW + 1500);   // 혹시 멈춰도 본화면은 꼭 보이게
+})();
 </script>
 <script src="motion.js" defer></script>
 </body>
