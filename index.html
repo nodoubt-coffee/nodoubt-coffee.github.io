@@ -113,7 +113,7 @@ details dd{margin:2px 0 0}
 .sign{margin:var(--s6) 0 0;text-align:center;font-size:13px;color:var(--ink-3)}
 
 /* ───────── 첫화면 인트로 (2026-12-20) ─────────
-   버건디 화면에 No Doubt가 올라오고, 원두가 궤적을 그리며 지나간 뒤 COFFEE ROASTERS,
+   버건디 화면에 No Doubt가 올라오고, 원두가 글자 위를 퉁퉁 튀며 지나간 뒤 COFFEE ROASTERS,
    화면이 걷히면서 로고가 버건디로 물들며 맨 위 로고 자리에 내려앉아요. */
 #intro{display:none}
 /* 아이폰 사파리는 화면 맨 위·아래에 붙은 고정 요소 색으로 상단바·하단 주소창을 칠해요.
@@ -128,8 +128,7 @@ html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:ce
 #intro .curtain{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 55%,#9A3B2B 0%,#893224 45%,#5E1F15 100%);box-shadow:0 24px 48px rgba(32,28,26,.16)}
 #intro .iw{position:relative;z-index:1;width:min(260px,68vw);aspect-ratio:421/134}
 #intro .iw i{position:absolute;top:0;height:54%;overflow:hidden}
-#intro .arc{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,255,255,.7))}
-#intro .bean{position:absolute;left:-11px;top:-11px;width:22px;height:22px;opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
+#intro .bean{position:absolute;left:-11px;top:-11px;width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
 #intro .bean svg{display:block}
 #intro .iw b,#intro .iw .rs{display:block;background:#fff;-webkit-mask:var(--logo) no-repeat;mask:var(--logo) no-repeat}
 #intro .iw b{width:100%;height:100%}
@@ -422,11 +421,11 @@ applyWinter();
 </script>
 <script>
 /* ───────── 첫화면 인트로 ─────────
-   버건디 → No Doubt 한 자씩 → 원두가 궤적을 그리며 로고 위를 슥 → COFFEE ROASTERS 슬며시
-   → 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 (약 3.5초) */
+   버건디 → No Doubt 한 자씩 → 원두가 떨어져 글자 위를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 → COFFEE ROASTERS 슬며시
+   → 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 (약 4.5초) */
 (function () {
   'use strict';
-  const SLOW = 1;   // 빠르기: 1이면 약 3초, 2면 두 배 느리게
+  const SLOW = 1;   // 빠르기: 1이면 약 4.5초, 2면 두 배 느리게
   const root = document.documentElement, box = document.getElementById('intro');
   if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro'); return; }
   const app = document.querySelector('.wrap'), logo = app.querySelector('.logo');
@@ -453,34 +452,34 @@ applyWinter();
     c.appendChild(g); w.appendChild(c); paint.push(g);
     go(g, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { delay: 220 + i * 45, duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' });
   });
-  // 2) 원두가 그리는 궤적
-  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  sv.setAttribute('viewBox', '0 0 421 134'); sv.setAttribute('class', 'arc');
-  sv.innerHTML = '<defs><linearGradient id="introTrail" gradientUnits="userSpaceOnUse" x1="-50" y1="0" x2="450" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M-50 78C10-40 330-62 452-14" fill="none" stroke="url(#introTrail)" stroke-width="2.8" stroke-linecap="round"/>';
-  w.appendChild(sv);
-  const path = sv.querySelector('path'), L = path.getTotalLength();
-  path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
-  const fly0 = 900, flyD = 900, flyE = 'cubic-bezier(.45,.05,.35,1)';
-  go(path, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { delay: fly0, duration: flyD, easing: flyE });
+  // 2) 원두가 떨어져 글자 꼭대기를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 (No는 크게, Doubt는 잘게)
+  const TOPS = [9, 30, 9, 30, 30, 4, 18];   // 글자마다 꼭대기 높이
   const bean = document.createElement('div');
   bean.className = 'bean';
   bean.innerHTML = '<svg viewBox="-12 -12 24 24" width="22" height="22"><ellipse rx="10" ry="7" fill="#fff"/><path d="M-8.5 1.5C-4-2.5 3 3.5 8.5-1.5" stroke="#893224" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
   w.appendChild(bean);
-  const kf = [];
-  for (let i = 0; i <= 40; i++) {
-    const d = L * i / 40, p = path.getPointAtLength(d), n = path.getPointAtLength(Math.min(L, d + 1)), q = path.getPointAtLength(Math.max(0, d - 1));
-    kf.push({ transform: 'translate(' + p.x * k + 'px,' + p.y * k + 'px) rotate(' + Math.atan2(n.y - q.y, n.x - q.x) * 180 / Math.PI + 'deg)', opacity: i < 3 ? i / 3 : 1 });
-  }
-  go(bean, kf, { delay: fly0, duration: flyD, easing: flyE });
+  const r0 = w.getBoundingClientRect();
+  const pts = LETTERS.map(([a, b], i) => [(a + b) / 2 * k, TOPS[i] * k - 8]);
+  const fall = 420, hops = [720, 410, 250, 225, 200, 140], hs = [108, 68, 26, 22, 18, 10];
+  const total = fall + hops.reduce((x, y) => x + y, 0) + 260, kf = [];
+  let tt = 0, rot = 0;
+  const at_ = (x, y, ro, e) => kf.push({ offset: tt / total, transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + ro + 'deg)', easing: e || 'linear' });
+  at_(pts[0][0], -(r0.top + 40), -40, 'cubic-bezier(.55,0,1,.45)'); tt += fall;
+  at_(pts[0][0], pts[0][1], 0);
+  hops.forEach((d, i) => {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], h = hs[i];
+    for (let j = 1; j <= 8; j++) { const u = j / 8; tt += d / 8; rot += 90 / 8; at_(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u - 4 * h * u * (1 - u), rot); }
+  });
+  tt += 260; at_(pts[6][0] + 10 * k, pts[6][1] + 2, rot + 40);
+  go(bean, kf, { delay: 760, duration: total, easing: 'linear' });
   // 3) COFFEE ROASTERS: 제자리에서 아주 살짝 아래서 슬며시
   const rs = document.createElement('span');
   rs.className = 'rs'; w.appendChild(rs); paint.push(rs);
-  go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 1650, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
+  go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 2880, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
   logo.style.opacity = '0';
 
   // 4) 화면이 걷히며 로고가 맨 위 로고 자리로
-  const at = 2450, dur = 560;
-  go(sv, [{ opacity: 1 }, { opacity: 0 }], { delay: at - 150, duration: 300, easing: 'ease-out', fill: 'forwards' });
+  const at = 3480, dur = 560;
   go(bean, [{ opacity: 1 }, { opacity: 0 }], { delay: at - 150, duration: 300, easing: 'ease-out', fill: 'forwards' });
   setTimeout(() => {
     if (!box.isConnected) return;
