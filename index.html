@@ -113,7 +113,7 @@ details dd{margin:2px 0 0}
 .sign{margin:var(--s6) 0 0;text-align:center;font-size:13px;color:var(--ink-3)}
 
 /* ───────── 첫화면 인트로 (2026-12-20) ─────────
-   버건디 화면에 No Doubt가 올라오고, 원두가 글자 위를 퉁퉁 튀며 지나간 뒤 COFFEE ROASTERS,
+   버건디 화면에 No Doubt가 올라오고, 원두가 글자 위를 퉁퉁 튀며 지나간 뒤 COFFEE ROASTERS (12월엔 겨울밤 로켓 썰매),
    화면이 걷히면서 로고가 버건디로 물들며 맨 위 로고 자리에 내려앉아요. */
 #intro{display:none}
 /* 아이폰 사파리는 화면 맨 위·아래에 붙은 고정 요소 색으로 상단바·하단 주소창을 칠해요.
@@ -130,6 +130,12 @@ html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:ce
 #intro .iw i{position:absolute;top:0;height:54%;overflow:hidden}
 #intro .bean{position:absolute;left:-11px;top:-11px;width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
 #intro .bean svg{display:block}
+#intro .layer{position:absolute;inset:0}
+#intro .layer svg{display:block}
+#intro .rocket,#intro .bn,#intro .puff{position:absolute;left:0;top:0}
+#intro .rocket svg,#intro .bn svg{display:block}
+#intro .bn{opacity:0}
+#intro .puff{border-radius:50%;background:#E9ECF0;opacity:0}
 #intro .iw b,#intro .iw .rs{display:block;background:#fff;-webkit-mask:var(--logo) no-repeat;mask:var(--logo) no-repeat}
 #intro .iw b{width:100%;height:100%}
 #intro .iw .rs{position:absolute;left:0;right:0;bottom:0;height:22%;-webkit-mask-position:0 100%;mask-position:0 100%;-webkit-mask-size:100% auto;mask-size:100% auto}
@@ -421,77 +427,167 @@ applyWinter();
 </script>
 <script>
 /* ───────── 첫화면 인트로 ─────────
-   버건디 → No Doubt 한 자씩 → 원두가 떨어져 글자 위를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 → COFFEE ROASTERS 슬며시
-   → 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 (약 4.5초) */
+   평소: 버건디 → No Doubt 한 자씩 → 원두가 글자 위를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 → COFFEE ROASTERS 슬며시
+   12월: 겨울밤 풍경(산·눈 비탈·눈사람·선물상자·오두막) 위로 로켓 썰매 산타가 원두를 뿌리며 지나가고,
+         지나간 자리에 No Doubt → COFFEE ROASTERS
+   끝은 같아요: 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 */
 (function () {
   'use strict';
-  const SLOW = 1;   // 빠르기: 1이면 약 4.5초, 2면 두 배 느리게
+  const SLOW = 1;              // 빠르기: 1이 기본, 2면 두 배 느리게
+  const XMAS_MONTHS = [12];    // 크리스마스 인트로가 나오는 달 (빈 칸 [] 이면 항상 평소 인트로)
   const root = document.documentElement, box = document.getElementById('intro');
   if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro'); return; }
   const app = document.querySelector('.wrap'), logo = app.querySelector('.logo');
   const LETTERS = [[4, 71], [79, 121], [158, 220], [230, 271], [280, 329], [337, 379], [389, 416]];  // 로고 그림(421×134) 속 글자 자리
   const W = 421, H = 134, BRICK = '#893224';
+  const XMAS = XMAS_MONTHS.indexOf(new Date().getMonth() + 1) >= 0;
   const anims = [];
   const go = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); a.playbackRate = 1 / SLOW; anims.push(a); return a; };
-  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; root.classList.remove('intro'); box.remove(); }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const tint = document.getElementById('tint'), tint2 = document.getElementById('tint2');
+  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; tint.style.background = tint2.style.background = ''; root.classList.remove('intro'); box.remove(); }
 
   box.style.setProperty('--logo', 'url("' + logo.src + '")');
   const curtain = box.firstElementChild;
-  go(curtain, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out', fill: 'backwards' });
+  go(curtain, [{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'backwards' });
   const w = document.createElement('div');
   w.className = 'iw';
   box.appendChild(w);
-  const ww = w.getBoundingClientRect().width, k = ww / W, paint = [];
-  // 1) No Doubt
-  LETTERS.forEach(([a, b], i) => {
+  const ww = w.getBoundingClientRect().width, k = ww / W, paint = [], glyphs = [];
+  LETTERS.forEach(([a, b]) => {
     const c = document.createElement('i');
     c.style.left = (a - 2) * k + 'px'; c.style.width = (b - a + 5) * k + 'px';
     const g = document.createElement('b');
     g.style.webkitMaskSize = g.style.maskSize = ww + 'px ' + H * k + 'px';
     g.style.webkitMaskPosition = g.style.maskPosition = -(a - 2) * k + 'px 0';
-    c.appendChild(g); w.appendChild(c); paint.push(g);
-    go(g, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { delay: 220 + i * 45, duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    c.appendChild(g); w.appendChild(c); paint.push(g); glyphs.push(g);
   });
-  // 2) 원두가 떨어져 글자 꼭대기를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 (No는 크게, Doubt는 잘게)
-  const TOPS = [9, 30, 9, 30, 30, 4, 18];   // 글자마다 꼭대기 높이
-  const bean = document.createElement('div');
-  bean.className = 'bean';
-  bean.innerHTML = '<svg viewBox="-12 -12 24 24" width="22" height="22"><ellipse rx="10" ry="7" fill="#fff"/><path d="M-8.5 1.5C-4-2.5 3 3.5 8.5-1.5" stroke="#893224" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
-  w.appendChild(bean);
-  const r0 = w.getBoundingClientRect();
-  const pts = LETTERS.map(([a, b], i) => [(a + b) / 2 * k, TOPS[i] * k - 8]);
-  const fall = 420, hops = [720, 410, 250, 225, 200, 140], hs = [108, 68, 26, 22, 18, 10];
-  const total = fall + hops.reduce((x, y) => x + y, 0) + 260, kf = [];
-  let tt = 0, rot = 0;
-  const at_ = (x, y, ro, e) => kf.push({ offset: tt / total, transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + ro + 'deg)', easing: e || 'linear' });
-  at_(pts[0][0], -(r0.top + 40), -40, 'cubic-bezier(.55,0,1,.45)'); tt += fall;
-  at_(pts[0][0], pts[0][1], 0);
-  hops.forEach((d, i) => {
-    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], h = hs[i];
-    for (let j = 1; j <= 8; j++) { const u = j / 8; tt += d / 8; rot += 90 / 8; at_(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u - 4 * h * u * (1 - u), rot); }
-  });
-  tt += 260; at_(pts[6][0] + 10 * k, pts[6][1] + 2, rot + 40);
-  go(bean, kf, { delay: 760, duration: total, easing: 'linear' });
-  // 3) COFFEE ROASTERS: 제자리에서 아주 살짝 아래서 슬며시
   const rs = document.createElement('span');
   rs.className = 'rs'; w.appendChild(rs); paint.push(rs);
-  go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 2880, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
+  const r0 = w.getBoundingClientRect();
   logo.style.opacity = '0';
+  const BEAN = (fill, line) => '<svg viewBox="-12 -12 24 24" width="100%" height="100%"><ellipse rx="10" ry="7" fill="' + fill + '"/><path d="M-8.5 1.5C-4-2.5 3 3.5 8.5-1.5" stroke="' + line + '" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  const add = (parent, html, cls) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent.appendChild(d); return d; };
 
-  // 4) 화면이 걷히며 로고가 맨 위 로고 자리로
-  const at = 3480, dur = 560;
-  go(bean, [{ opacity: 1 }, { opacity: 0 }], { delay: at - 150, duration: 300, easing: 'ease-out', fill: 'forwards' });
+  const at = XMAS ? xmas() : bounce();
+
+  /* 평소: 원두 퉁퉁퉁 */
+  function bounce() {
+    glyphs.forEach((g, i) => go(g, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { delay: 220 + i * 45, duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' }));
+    const TOPS = [9, 30, 9, 30, 30, 4, 18];   // 글자마다 꼭대기 높이
+    const bean = add(w, BEAN('#fff', BRICK), 'bean');
+    const pts = LETTERS.map(([a, b], i) => [(a + b) / 2 * k, TOPS[i] * k - 8]);
+    const fall = 420, hops = [720, 410, 250, 225, 200, 140], hs = [108, 68, 26, 22, 18, 10];
+    const total = fall + hops.reduce((x, y) => x + y, 0) + 260, kf = [];
+    let tt = 0, rot = 0;
+    const at_ = (x, y, ro, e) => kf.push({ offset: tt / total, transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + ro + 'deg)', easing: e || 'linear' });
+    at_(pts[0][0], -(r0.top + 40), -40, 'cubic-bezier(.55,0,1,.45)'); tt += fall;
+    at_(pts[0][0], pts[0][1], 0);
+    hops.forEach((d, i) => {
+      const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], h = hs[i];
+      for (let j = 1; j <= 8; j++) { const u = j / 8; tt += d / 8; rot += 90 / 8; at_(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u - 4 * h * u * (1 - u), rot); }
+    });
+    tt += 260; at_(pts[6][0] + 10 * k, pts[6][1] + 2, rot + 40);
+    go(bean, kf, { delay: 760, duration: total, easing: 'linear' });
+    go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 2880, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
+    go(bean, [{ opacity: 1 }, { opacity: 0 }], { delay: 3330, duration: 300, easing: 'ease-out', fill: 'forwards' });
+    return 3480;
+  }
+
+  /* 12월: 겨울밤 로켓 썰매 */
+  function xmas() {
+    const vw = innerWidth, vh = innerHeight, c = curtain;
+    c.style.background = '#1F2B45'; c.style.overflow = 'hidden';
+    tint.style.background = '#1B2640'; tint2.style.background = '#E9ECF0';
+    const gy = x => vh * (.60 + .10 * x / vw);            // 눈 비탈 윗선
+    const tree = (x, y, h) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 ' + -h + 'L' + -h * .26 + ' ' + -h * .35 + 'h' + h * .1 + 'L' + -h * .34 + ' 0H0z" fill="#E2E6EC"/><path d="M0 ' + -h + 'L' + h * .26 + ' ' + -h * .35 + 'h' + -h * .1 + 'L' + h * .34 + ' 0H0z" fill="#C7CED8"/></g>';
+    let stars = '';
+    for (let i = 0; i < 40; i++) stars += '<circle class="tw" cx="' + rnd(0, vw) + '" cy="' + rnd(0, vh * .38) + '" r="' + rnd(.7, 1.8) + '" fill="#fff"/>';
+    const vb = '<svg viewBox="0 0 ' + vw + ' ' + vh + '" width="100%" height="100%" overflow="visible">';
+    add(c, vb + '<defs><radialGradient id="ndMg"><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ndSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2640"/><stop offset="1" stop-color="#2C3A57"/></linearGradient></defs>' +
+      '<rect width="' + vw + '" height="' + vh + '" fill="url(#ndSky)"/>' + stars +
+      '<circle cx="' + vw * .82 + '" cy="' + vh * .11 + '" r="' + vw * .16 + '" fill="url(#ndMg)"/><circle cx="' + vw * .82 + '" cy="' + vh * .11 + '" r="' + vw * .085 + '" fill="#F7F7F4"/></svg>', 'layer');
+    const mtn = add(c, vb +
+      '<path d="M' + -vw * .3 + ' ' + vh * .62 + 'L' + vw * .3 + ' ' + vh * .3 + 'Q' + vw * .33 + ' ' + vh * .285 + ' ' + vw * .36 + ' ' + vh * .3 + 'L' + vw + ' ' + vh * .66 + 'z" fill="#42577A"/>' +
+      '<path d="M' + vw * .3 + ' ' + vh * .3 + 'Q' + vw * .315 + ' ' + vh * .29 + ' ' + vw * .33 + ' ' + vh * .292 + 'L' + vw * .22 + ' ' + vh * .5 + 'L' + -vw * .1 + ' ' + vh * .62 + 'L' + -vw * .3 + ' ' + vh * .62 + 'z" fill="#4C6387"/>' +
+      '<path d="M' + vw * .45 + ' ' + vh * .66 + 'L' + vw * .8 + ' ' + vh * .42 + 'Q' + vw * .83 + ' ' + vh * .405 + ' ' + vw * .86 + ' ' + vh * .42 + 'L' + vw * 1.4 + ' ' + vh * .7 + 'z" fill="#3A4D6E"/></svg>', 'layer');
+    const trees = add(c, vb + tree(vw * .06, gy(vw * .06) + 4, vh * .19) + tree(vw * .19, gy(vw * .19) + 4, vh * .13) + tree(vw * .8, gy(vw * .8) + 4, vh * .15) + '</svg>', 'layer');
+    let lumps = '';
+    [[.38, .78], [.55, .9], [.9, .72], [.3, .95]].forEach(([u, v]) => { const x = u * vw, y = v * vh; lumps += '<path d="M' + (x - 13) + ' ' + y + 'a13 7 0 0 1 26 0z" fill="#D6DBE2"/>'; });
+    const cx = vw * .6, cy = gy(vw * .6) + 2, sx = vw * .15, sy = gy(vw * .15) + vh * .17, bx = vw * .76, by = gy(vw * .76) + vh * .22;
+    const ground = add(c, vb + '<path d="M-60 ' + gy(-60) + 'L' + (vw + 60) + ' ' + gy(vw + 60) + 'V' + vh + 'H-60z" fill="#E9ECF0"/>' + lumps +
+      // 로스터리 오두막
+      '<g transform="translate(' + cx + ' ' + cy + ')"><rect x="10" y="-30" width="6" height="12" fill="#5A3E32"/><rect x="-17" y="-20" width="34" height="20" fill="#6E4A3A"/><path d="M-22 -18 0 -34 22 -18z" fill="#F4F6F8"/><path d="M-22 -18 0 -34 22 -18" fill="none" stroke="#4A3328" stroke-width="1.5"/><rect class="win" x="-11" y="-14" width="9" height="8" rx="1" fill="#F7C96B"/><rect class="win" x="3" y="-14" width="9" height="8" rx="1" fill="#F7C96B"/></g>' +
+      // 눈사람 (버건디 목도리)
+      '<g transform="translate(' + sx + ' ' + sy + ')"><ellipse cx="0" cy="2" rx="26" ry="5" fill="#D3D9E1"/><circle cx="0" cy="-20" r="22" fill="#F8F9FB"/><circle cx="0" cy="-54" r="15" fill="#F8F9FB"/><path d="M-18 -26a22 22 0 0 0 30 22" fill="none" stroke="#DDE3EA" stroke-width="4"/><path d="M-14 -42q14 6 28 0v6q-14 6-28 0z" fill="#893224"/><path d="M8 -40l6 16h-7l-4-15z" fill="#893224"/><circle cx="-5" cy="-57" r="1.8" fill="#2B2B33"/><circle cx="5" cy="-57" r="1.8" fill="#2B2B33"/><path d="M0 -53l11 3-11 1z" fill="#F08A3C"/><circle cx="0" cy="-26" r="1.8" fill="#2B2B33"/><circle cx="0" cy="-17" r="1.8" fill="#2B2B33"/><path d="M-20 -30-38 -42M-31 -37l-4-7M20 -30l17-10M30 -36l3-7" stroke="#6E4A3A" stroke-width="2.2" stroke-linecap="round"/></g>' +
+      // 선물상자
+      '<g transform="translate(' + bx + ' ' + by + ') scale(1.3)"><g class="gift"><rect x="-26" y="-26" width="28" height="26" fill="#F3E6CF"/><rect x="-15" y="-26" width="6" height="26" fill="#893224"/><rect x="-26" y="-16" width="28" height="6" fill="#893224"/><path d="M-12 -26q-10-10-12-2zM-12 -26q10-10 12-2z" fill="none" stroke="#893224" stroke-width="2.5"/></g><g class="gift"><rect x="6" y="-18" width="22" height="18" fill="#893224"/><rect x="14" y="-18" width="5" height="18" fill="#F3E6CF"/><rect x="6" y="-12" width="22" height="5" fill="#F3E6CF"/></g><path d="M-40 6q12-6 26-2 14-5 28-1 12-4 22 3v8h-76z" fill="#E9ECF0"/></g></svg>', 'layer');
+    c.querySelectorAll('.tw').forEach(st => go(st, [{ opacity: .25 }, { opacity: 1 }, { opacity: .35 }], { delay: rnd(0, 800), duration: rnd(1200, 2400), iterations: 2, easing: 'ease-in-out', fill: 'none' }));
+    c.querySelectorAll('.win').forEach(wn => go(wn, [{ opacity: 1 }, { opacity: .75 }, { opacity: 1 }], { duration: 900, iterations: 3, fill: 'none' }));
+    for (let i = 0; i < 6; i++) {   // 굴뚝 김
+      const puff = add(c, '', 'puff'), z = rnd(7, 11); puff.style.width = puff.style.height = z + 'px';
+      go(puff, [{ transform: 'translate(' + (cx + 13 - z / 2) + 'px,' + (cy - 32) + 'px) scale(.5)', opacity: 0 }, { opacity: .7, offset: .2 }, { transform: 'translate(' + (cx + 3 + rnd(-6, 6)) + 'px,' + (cy - 75) + 'px) scale(1.6)', opacity: 0 }], { delay: i * 500, duration: 1900, easing: 'ease-out', fill: 'none' });
+    }
+    go(mtn, [{ transform: 'translateX(0)' }, { transform: 'translateX(-14px)' }], { duration: 3300, easing: 'linear' });
+    go(trees, [{ transform: 'translateX(0)' }, { transform: 'translateX(-30px)' }], { duration: 3300, easing: 'linear' });
+    // 로켓 썰매 산타
+    const rk = add(c, '<svg viewBox="-4 -6 124 76" width="180" height="110" overflow="visible"><defs><linearGradient id="ndFl" x1="0" x2="1"><stop offset="0" stop-color="#F2C46B" stop-opacity="0"/><stop offset=".55" stop-color="#F2C46B"/><stop offset="1" stop-color="#E8873A"/></linearGradient></defs>' +
+      '<path class="flame" d="M38 41 0 45l10 3-10 3 38 4z" fill="url(#ndFl)" style="transform-origin:38px 48px"/><rect x="32" y="40" width="10" height="16" rx="2" fill="#2E3445"/>' +
+      '<path d="M72 28l-6-14M88 28l5-14" stroke="#B5432F" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="13" r="3" fill="#F7F1E6"/><circle cx="93" cy="13" r="3" fill="#F7F1E6"/>' +
+      '<ellipse cx="80" cy="34" rx="11" ry="12" fill="#B5432F"/><circle cx="81" cy="18" r="6.5" fill="#F2CDB4"/><path d="M74 19q7 12 14 0q-2 8-7 8t-7-8z" fill="#F7F1E6"/><path d="M74 15q6-12 15-2z" fill="#B5432F"/><circle cx="73" cy="14" r="2.6" fill="#F7F1E6"/><path d="M75 16h12" stroke="#F7F1E6" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M42 30q-2 26 12 26h42q8 0 10-10 2-8-6-10-4 8-12 6H56q-6 0-6-12 0-6-8-6z" fill="#8E3022"/><path d="M44 27q6-2 8 6v3q8 3 36 2 8 0 12-6" fill="none" stroke="#F3E6CF" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M46 64h58q10 0 8-8" fill="none" stroke="#D9B26A" stroke-width="3" stroke-linecap="round"/><path d="M58 56v8M92 56v8" stroke="#D9B26A" stroke-width="3"/></svg>', 'rocket');
+    go(rk.querySelector('.flame'), [{ transform: 'scaleX(1)' }, { transform: 'scaleX(1.25) scaleY(.9)' }, { transform: 'scaleX(.9)' }], { duration: 160, iterations: 14, fill: 'none' });
+    const y0 = r0.top - 130, T0 = 300, D = 1900, RW = 180, kf = [];
+    for (let i = 0; i <= 24; i++) { const u = i / 24; kf.push({ transform: 'translate(' + (-RW - 20 + u * (vw + RW + 60)) + 'px,' + (y0 + 5 * Math.sin(u * 20)) + 'px) rotate(' + (-3 + 2 * Math.sin(u * 14)) + 'deg)' }); }
+    go(rk, kf, { delay: T0, duration: D, easing: 'cubic-bezier(.3,.1,.7,.9)' });
+    // 원두 샤라라락 → 눈 비탈에 톡
+    const posAt = u => -RW - 20 + u * (vw + RW + 60);
+    for (let i = 0; i < 46; i++) {
+      const u = rnd(.05, .95), x0 = posAt(u) + 110, yy = y0 + 15, z = rnd(10, 15);
+      const vx = rnd(-90, 40), vy = rnd(-160, -40), g = 900, spin = rnd(-540, 540);
+      let sT = 0, xe = 0, ye = 0;
+      for (let s = 0; s < 3; s += .01) { const x = x0 + vx * s, y = yy + vy * s + g * s * s / 2; if (vy + g * s > 0 && y >= gy(x) + 12 + ((i * 37) % 130)) { sT = s; xe = x; ye = y; break; } }
+      if (!sT) continue;
+      const b = add(c, BEAN('#E8C9A0', '#7A4A2A'), 'bn'); b.style.width = b.style.height = z + 'px';
+      const fr = [];
+      for (let j = 0; j <= 12; j++) { const s = sT * j / 12; fr.push({ offset: .85 * j / 12, transform: 'translate(' + (x0 + vx * s - z / 2) + 'px,' + (yy + vy * s + g * s * s / 2 - z / 2) + 'px) rotate(' + spin * j / 12 + 'deg)', opacity: 1 }); }
+      fr.push({ offset: .93, transform: 'translate(' + (xe + vx * .02 - z / 2) + 'px,' + (ye - 3 - z / 2) + 'px) rotate(' + (spin + 20) + 'deg)', opacity: 1 });
+      fr.push({ offset: 1, transform: 'translate(' + (xe + vx * .03 - z / 2) + 'px,' + (ye - z / 2) + 'px) rotate(' + (spin + 25) + 'deg)', opacity: 1 });
+      go(b, fr, { delay: T0 + D * u, duration: sT * 1000 / .85, easing: 'linear', fill: 'forwards' });
+    }
+    // 선물상자 들썩, 눈사람 머리에 원두 톡
+    const pass = x => T0 + D * ((x - 110 + RW + 20) / (vw + RW + 60));
+    ground.querySelectorAll('.gift').forEach((gf, i) => { gf.style.transformBox = 'fill-box'; gf.style.transformOrigin = '50% 100%';
+      go(gf, [{ transform: 'none' }, { transform: 'translateY(-5px) rotate(' + (i ? 6 : -5) + 'deg)' }, { transform: 'none' }, { transform: 'translateY(-2px)' }, { transform: 'none' }], { delay: pass(bx) + 650 + i * 90, duration: 520, easing: 'ease-out', fill: 'none' }); });
+    for (let i = 0; i < 3; i++) {
+      const b = add(c, BEAN('#E8C9A0', '#7A4A2A'), 'bn'), z = 12; b.style.width = b.style.height = z + 'px';
+      const hx = sx + (i - 1) * 7, hy = sy - 69 - i * 3, x0 = hx + rnd(-40, -10);
+      go(b, [{ transform: 'translate(' + (x0 - z / 2) + 'px,' + (y0 - 10) + 'px)', opacity: 1 }, { offset: .85, transform: 'translate(' + (hx - z / 2) + 'px,' + (hy - z / 2) + 'px) rotate(' + rnd(200, 420) + 'deg)', opacity: 1, easing: 'ease-out' }, { offset: .93, transform: 'translate(' + (hx - z / 2) + 'px,' + (hy - 4 - z / 2) + 'px) rotate(440deg)', opacity: 1 }, { transform: 'translate(' + (hx - z / 2) + 'px,' + (hy - z / 2) + 'px) rotate(450deg)', opacity: 1 }], { delay: pass(sx) + 150 + i * 120, duration: 900, easing: 'cubic-bezier(.4,0,1,.6)', fill: 'forwards' });
+    }
+    // 지나간 자리에 로고
+    glyphs.forEach((g, i) => {
+      const [a, b] = LETTERS[i], x = r0.left + (a + b) / 2 * k;
+      go(g, [{ opacity: 0, transform: 'translateY(10px) scale(.85)' }, { opacity: 1, transform: 'none' }], { delay: T0 + D * ((x + RW + 20) / (vw + RW + 60)) + 80, duration: 560, easing: 'cubic-bezier(.2,1.2,.3,1)' });
+    });
+    go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 2500, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
+    w.style.filter = 'drop-shadow(0 2px 10px rgba(12,18,34,.55))';
+    go(w, [{ filter: 'drop-shadow(0 2px 10px rgba(12,18,34,.55))' }, { filter: 'drop-shadow(0 0 0 rgba(12,18,34,0))' }], { delay: 3400, duration: 400, fill: 'forwards' });
+    return 3400;
+  }
+
+  // 화면이 걷히며 로고가 맨 위 로고 자리로 + 본화면 촤라락
+  const dur = 560;
   setTimeout(() => {
     if (!box.isConnected) return;
-    document.getElementById('tint').classList.add('done');
-    document.getElementById('tint2').classList.add('done');
+    tint.style.background = tint2.style.background = '';
+    tint.classList.add('done'); tint2.classList.add('done');
     const r = w.getBoundingClientRect(), t = logo.getBoundingClientRect();
     const th = t.width * H / W;
     const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + th / 2 - (r.top + r.height / 2), s = t.width / r.width;
     go(w, [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }], { duration: dur, easing: 'cubic-bezier(.65,0,.25,1)' });
     paint.forEach(el => go(el, [{ backgroundColor: '#fff' }, { backgroundColor: BRICK }], { delay: 60, duration: dur - 60, easing: 'ease-in-out', fill: 'forwards' }));
-    go(curtain, [{ transform: 'none', borderRadius: '0 0 0 0' }, { transform: 'translateY(-104%)', borderRadius: '0 0 36px 36px' }], { duration: 480, easing: 'cubic-bezier(.76,0,.24,1)' });
-    // 본화면 조각들이 위에서부터 차례로 촤라락
+    go(curtain, [{ transform: 'none', borderRadius: '0 0 0 0' }, { transform: 'translateY(-104%)', borderRadius: '0 0 36px 36px' }], { duration: 520, easing: 'cubic-bezier(.76,0,.24,1)' });
     const parts = [app.querySelector('.date'), document.getElementById('notice'), app.querySelector('.hero'), app.querySelector('.today'), ...app.querySelectorAll('.tools .panel'), app.querySelector('footer')].filter(el => el && !el.hidden);
     let last;
     parts.forEach((el, i) => { last = go(el, [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: 160 + i * 110, duration: 800, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' }); });
