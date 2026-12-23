@@ -46,16 +46,25 @@ header{position:relative;padding:calc(28px + env(safe-area-inset-top)) var(--s5)
 .notice[hidden]{display:none}
 
 /* 재고 관리: 맨 위 큰 카드 */
-.hero{display:block;margin-top:var(--s4);background:var(--paper);border-radius:var(--r-l);padding:var(--s5)}
-.hero:active{background:#FAF9F7}
-.hero-top{display:flex;align-items:center;gap:var(--s3)}
+.hero{margin-top:var(--s4);background:var(--paper);border-radius:var(--r-l);padding:var(--s5)}
+.hero-top{display:flex;align-items:center;gap:var(--s3);--press-s:.98}
 .hero-name{flex:1;margin:0;font-size:22px;line-height:30px;font-weight:800;letter-spacing:-.4px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s5)}
-.stat{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s4)}
+.stat{min-width:0;padding:var(--s1) 0}
 .stat+.stat{border-left:1px solid var(--line);padding-left:var(--s3)}
 .num{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .num.r{color:var(--now)} .num.o{color:var(--soon)} .num.w{color:var(--plan)}
 .lab{margin-top:2px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+/* 발주할 품목 이름 */
+.need{display:block;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-m);background:var(--wall);--press-s:.98}
+.need[hidden]{display:none}
+.need-lab{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2)}
+.need-list{display:block;max-height:48px;overflow:hidden;margin-top:2px;font-size:16px;line-height:24px;font-weight:700}
+.need-list span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.need-list .more{color:var(--ink-2);font-weight:600}
+.need-list i{font-style:normal;color:var(--now);font-variant-numeric:tabular-nums}
+.count-go{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:var(--s3);border-radius:var(--r-m);background:var(--brick);color:#fff;font-size:17px;font-weight:700;--press-s:.96}
+.count-go:active{background:var(--brick-press)}
 .hero-note{margin:var(--s4) 0 0;font-size:14px;line-height:20px;color:var(--ink-2)}
 .hero-note:empty{display:none}
 .hero-note.ok{color:var(--done);font-weight:600}
@@ -162,19 +171,21 @@ try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduce
 
 <main>
   <div class="pad">
-    <a class="hero tap" href="stock.html" aria-describedby="invNote">
-      <div class="hero-top">
+    <section class="hero" aria-label="재고 관리">
+      <a class="hero-top tap" href="stock.html" aria-describedby="invNote">
         <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>
         <h2 class="hero-name">재고 관리</h2><span class="chev" aria-hidden="true">›</span>
-      </div>
+      </a>
       <div class="stats">
-        <div class="stat"><div class="num" id="nRed">–</div><div class="lab">발주 필요</div></div>
-        <div class="stat"><div class="num" id="nOrange">–</div><div class="lab">주의</div></div>
-        <div class="stat"><div class="num" id="nBean">–</div><div class="lab">원두 부족</div></div>
-        <div class="stat"><div class="num" id="nWait">–</div><div class="lab">입고 대기</div></div>
+        <a class="stat tap" href="stock.html#order"><div class="num" id="nRed">–</div><div class="lab">발주 필요</div></a>
+        <a class="stat tap" href="stock.html#low"><div class="num" id="nOrange">–</div><div class="lab">주의</div></a>
+        <a class="stat tap" href="stock.html#beans"><div class="num" id="nBean">–</div><div class="lab">원두 부족</div></a>
+        <a class="stat tap" href="stock.html#order"><div class="num" id="nWait">–</div><div class="lab">입고 대기</div></a>
       </div>
       <p class="hero-note" id="invNote"></p>
-    </a>
+      <a class="need tap" id="need" href="stock.html#order" hidden><span class="need-lab">지금 발주할 것</span><span class="need-list" id="needList"></span></a>
+      <a class="count-go tap" href="stock.html#count">재고 세기</a>
+    </section>
   </div>
 
   <section class="today" id="today" hidden>
@@ -254,7 +265,7 @@ $('date').textContent = (NOW.getMonth() + 1) + '월 ' + NOW.getDate() + '일 ' +
 if (NOTICE.trim()) { $('notice').innerHTML = '<b>공지</b>' + esc(NOTICE.trim()); $('notice').hidden = false; }
 
 /* 지금 알고 있는 것 */
-const S = { inv: null, cup: null };
+const S = { inv: null, cup: null, stock: null };
 
 /* 재고 카드 */
 function setNum(id, n, cls) {
@@ -275,6 +286,37 @@ function showInv() {
   else if (!s.red && !s.orange && !bean && !s.wait) { note.textContent = '모두 넉넉해요'; note.className = 'hero-note ok'; }
   else { note.textContent = ''; note.className = 'hero-note'; }
 }
+
+/* 발주할 품목 이름: 재고관리와 같은 기준으로 골라요 */
+function needItems() {
+  const d = S.stock;
+  if (!d || !Array.isArray(d.items)) return [];
+  return d.items.filter(it => {
+    if (it.status || it.needCount || ((it.tab || '재고') === '재고' && it.loc === '디저트')) return false;
+    if (it.unit === '메모') return !!it.memo;
+    if (it.unit === '대략') return it.qty <= 0;
+    if (it.cap > 0 && it.qty >= it.cap) return false;
+    return it.order != null && it.qty <= it.order;
+  });
+}
+function showNeed() {
+  const list = needItems();
+  const names = list.map(it => {
+    const name = it.tab && it.tab !== '재고' ? it.tab + ' ' + it.name.replace(it.tab + ' ', '') : it.name;
+    const left = it.unit === '메모' ? '' : it.unit === '대략' ? '없음' : Math.round(it.qty * 100) / 100 + (it.unit || '개');
+    return esc(name) + (left ? ' <i>' + esc(left) + '</i>' : '');
+  });
+  $('need').hidden = !list.length;
+  // 두 줄에 들어가는 만큼만 이름을 보여주고, 나머지는 '외 N개'로
+  const box = $('needList');
+  for (let n = names.length; n > 0; n--) {
+    const more = names.length - n;
+    box.innerHTML = names.slice(0, n).map((t, i) => '<span>' + t + (i < n - 1 ? ',' : '') + '</span>').join(' ') + (more ? ' <span class="more">외 ' + more + '개</span>' : '');
+    if (box.scrollHeight <= 49) break;
+  }
+}
+window.addEventListener('resize', showNeed);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => showNeed());
 
 /* 매장 픽업 줄 */
 function showPickRow() {
@@ -345,7 +387,7 @@ function showToday() {
   $('todayTitle').textContent = '오늘 챙길 게 ' + cards.length + '가지 있어요';
   $('today').hidden = !cards.length;
 }
-function render() { showInv(); showPickRow(); showCupRow(); showWaterRow(); showToday(); }
+function render() { showInv(); showNeed(); showPickRow(); showCupRow(); showWaterRow(); showToday(); }
 
 function getJSON(url) {
   return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -353,22 +395,38 @@ function getJSON(url) {
 // 지난번 값을 먼저 보여주고, 새 값이 오면 바꿔요
 try { S.inv = JSON.parse(store.get('inv', 'null')); } catch (e) {}
 try { S.cup = JSON.parse(store.get('cup', 'null')); } catch (e) {}
+/* 재고 목록도 미리 받아서 재고관리와 같은 곳(nd_cache)에 넣어둬요. 그래서 재고관리가 바로 열려요 */
+try { S.stock = JSON.parse(localStorage.getItem('nd_cache')).data; } catch (e) {}
 render();
-getJSON(INV_API).then(s => { if (s && s.ok) { store.set('inv', JSON.stringify(s)); S.inv = s; render(); } }).catch(() => {});
-Promise.all([
-  getJSON(CUP_API + '?action=sessions').catch(() => []),
-  getJSON(CUP_API + '?action=history'),
-]).then(([sessions, hist]) => {
-  const ss = Array.isArray(sessions) ? sessions : [];
-  const live = ss.filter(s => s.status === '진행중');
-  const codes = live.map(s => String(s.accessCode || '').toUpperCase());
-  S.cup = {
-    live: live,
-    plan: ss.filter(s => s.status === '예정'),
-    hist: (Array.isArray(hist) ? hist : []).filter(h => codes.indexOf(String(h.code || '').toUpperCase()) < 0),
-  };
-  store.set('cup', JSON.stringify(S.cup)); render();
-}).catch(() => {});
+let loadedAt = 0;
+function loadAll() {
+  loadedAt = Date.now();
+  const asked = Date.now();
+  fetch(INV_API.split('?')[0], { method: 'POST', body: JSON.stringify({ fn: 'getData', args: [] }) }).then(r => r.json()).then(r => {
+    if (!r || !r.ok || !r.result || !Array.isArray(r.result.items)) return;
+    S.stock = r.result; render();
+    localStorage.setItem('nd_cache', JSON.stringify({ at: asked, data: r.result }));
+  }).catch(() => {});
+  getJSON(INV_API).then(s => { if (s && s.ok) { store.set('inv', JSON.stringify(s)); S.inv = s; render(); } }).catch(() => {});
+  Promise.all([
+    getJSON(CUP_API + '?action=sessions').catch(() => []),
+    getJSON(CUP_API + '?action=history'),
+  ]).then(([sessions, hist]) => {
+    const ss = Array.isArray(sessions) ? sessions : [];
+    const live = ss.filter(s => s.status === '진행중');
+    const codes = live.map(s => String(s.accessCode || '').toUpperCase());
+    S.cup = {
+      live: live,
+      plan: ss.filter(s => s.status === '예정'),
+      hist: (Array.isArray(hist) ? hist : []).filter(h => codes.indexOf(String(h.code || '').toUpperCase()) < 0),
+    };
+    store.set('cup', JSON.stringify(S.cup)); render();
+  }).catch(() => {});
+}
+loadAll();
+// 홈 화면 앱을 다시 열었을 때: 1분 넘게 지났으면 새로 받아요
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - loadedAt > 60000) loadAll(); });
+window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
 
 /* ───────── 겨울: 눈 (12~2월) ───────── */
 function winterDefault() { const m = new Date().getMonth(); return m === 11 || m === 0 || m === 1; }
