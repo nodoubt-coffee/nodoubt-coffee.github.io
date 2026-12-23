@@ -59,7 +59,18 @@ button:disabled:active{transform:none}
 /* 펼쳐지는 칸 */
 details.anim{overflow:hidden}
 
+/* ───────── 불러오는 동안: 스켈레톤 (2026-12-23) ─────────
+   글자·숫자가 들어올 자리를 회색 조각(.sk)으로 먼저 보여줘요. 실제 화면과 같은 판·줄을 써서
+   내용이 도착해도 자리가 거의 안 움직여요. */
+.sk{display:block;flex:none;border-radius:7px;background:#E6E3DF;animation:sk 1.5s ease-in-out infinite}
+.sk.pill{border-radius:999px}
+@keyframes sk{0%,100%{opacity:1}50%{opacity:.45}}
+.skel{pointer-events:none;-webkit-user-select:none;user-select:none}
+.arrive{animation:arrive .3s ease-out}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+
 @media (prefers-reduced-motion:reduce){
+  .sk,.arrive{animation:none}
   button,.tap,button:active,.tap:active{transition:none}
   button:active,.tap:active{transform:none}
   .slide-ind{transition:none}

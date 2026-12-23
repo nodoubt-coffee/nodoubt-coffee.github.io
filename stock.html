@@ -215,6 +215,20 @@ button.summary:active{background:#FAF9F7}
 #toast .tbtn{background:transparent;color:#F0C48A;font-weight:800;padding:4px 6px;font-size:14px;border-radius:8px}
 #sync.warn{color:var(--now);background:var(--now-tint);font-weight:700;cursor:pointer;padding:5px 10px;border-radius:999px}
 
+/* 지난번 재고를 보여주는 동안: 기준 시각 알약 + 수정 칸 흐리게 */
+#stale{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:19;
+  display:none;align-items:center;gap:8px;white-space:nowrap;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600}
+.stale #stale{display:flex}
+#stale i{width:8px;height:8px;border-radius:50%;background:#F0C48A;animation:sk 1.2s ease-in-out infinite}
+#stale.off i{background:#FF8A7E;animation:none}
+#stale button{background:transparent;color:#F0C48A;font-size:14px;font-weight:800;padding:4px 6px;margin:-4px -8px -4px 0}
+#stale.nudge{animation:nudge .4s var(--glide)}
+@keyframes nudge{40%{transform:translateX(-50%) scale(1.07)}}
+.stale #main :is(.ctl button,.lot button,.newlot,.btns,.topbtns,.memo-in,.chk,.ord input,.waits button,.card textarea),.stale #editBtn{opacity:.45}
+.item.changed .ctl input,.item.changed .lv{animation:changed 1.8s ease-out}
+@keyframes changed{0%,50%{box-shadow:0 0 0 3px #F0C48A}100%{box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){#stale i,#stale.nudge{animation:none}}
+
 /* 아래에서 올라오는 시트 */
 .modal-bg{position:fixed;inset:0;background:rgba(32,28,26,.38);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--paper);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
@@ -267,12 +281,12 @@ button.summary:active{background:#FAF9F7}
 </div>
 <header>
   <h1>재고 관리</h1>
-  <span id="sync"></span>
+  <span id="sync" role="status"></span>
   <button id="snowBtn" class="small icon-btn" type="button" aria-label="겨울 눈 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg></button>
   <button id="who" class="small" type="button">이름</button>
   <button id="editBtn" class="small" type="button">편집</button>
 </header>
-<main id="main"><div class="loading">불러오는 중…</div></main>
+<main id="main"></main>
 <nav id="nav">
   <button data-tab="stock" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>재고</button>
   <button data-tab="drip" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12v13H6z"/><path d="M9 7V4h6v3M6 11h12"/></svg></span>드립백</button>
@@ -281,6 +295,7 @@ button.summary:active{background:#FAF9F7}
   <button data-tab="order" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>발주</button>
   <button data-tab="log" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>기록</button>
 </nav>
+<div id="stale" role="status"></div>
 <div id="toast"></div>
 
 <script>
@@ -422,12 +437,14 @@ function beanById(id) { return S.data.beans.find(x => x.id === id); }
 
 /* ───────── 동기화 ───────── */
 function setSync() {
+  saveCache();
   const el = document.getElementById('sync');
   const nUn = Object.keys(S.unsaved).length;
   el.classList.toggle('warn', nUn > 0 && !S.saving);
   if (nUn && !S.saving) el.textContent = '저장 안 됨 ' + nUn;
   else if (S.saving > 0 || Object.keys(S.pending).length) el.textContent = '저장 중…';
-  else if (S.offline) el.textContent = '⚠︎ 연결 확인';
+  else if (S.offline && !S.stale) el.textContent = '⚠︎ 연결 확인';
+  else if (!S.data && !S.failed) el.textContent = '로딩 중…';
   else if (S.lastSync) el.textContent = '✓ ' + rel(S.lastSync);
   else el.textContent = '';
 }
@@ -436,11 +453,76 @@ function isBusy() {
   const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
   return S.saving > 0 || Object.keys(S.pending).length > 0 || typing || S.modal;
 }
-function load(first) {
+/* 서버에서 받은 것이든 폰에 기억해 둔 것이든, 화면 상태에 얹기 */
+function applyData(d) {
+  S.data = d;
+  if (Array.isArray(d.staff) && d.staff.length) STAFF = d.staff;
+  if (Array.isArray(d.milkDays)) MILK_DAYS = d.milkDays.map(x => DAY_CHARS.indexOf(x)).filter(i => i >= 0);
+  if (!S.loc || (S.loc !== '__all' && d.locations.indexOf(S.loc) < 0)) {
+    const saved = store.get('loc', '');
+    S.loc = d.locations.indexOf(saved) >= 0 ? saved : (d.locations[0] || '__all');
+  }
+}
+
+/* ───────── 지난번 재고 먼저 보여주기 ─────────
+   마지막으로 본 재고를 이 폰에 기억해 뒀다가 들어오자마자 보여주고, 뒤에서 최신 재고를 받아 바꿔 끼워요.
+   최신 재고가 올 때까지(S.stale)는 보기·찾기만 되고, 수정·발주·복사는 막아요. */
+const CACHE_DAYS = 7;      // 이보다 오래된 건 안 보여주고 스켈레톤으로
+let cacheTimer;
+function saveCache() {
+  clearTimeout(cacheTimer);
+  if (!S.data || S.stale || S.saving || Object.keys(S.pending).length || Object.keys(S.unsaved).length) return;
+  cacheTimer = setTimeout(() => store.set('cache', JSON.stringify({ at: S.lastSync, data: S.data })), 300);
+}
+function showCache() {
+  try {
+    const c = JSON.parse(store.get('cache', 'null')), d = c && c.data, age = c ? Date.now() - c.at : -1;
+    if (!d || !(age >= 0 && age < CACHE_DAYS * 86400000)) return;
+    if (![d.items, d.beans, d.locations, d.groups].every(Array.isArray)) return;
+    applyData(d); S.stale = c.at;
+    render();
+  } catch (e) { S.data = null; S.stale = 0; }   // 기억해 둔 게 이상하면 버리고 스켈레톤으로
+  setStale();
+}
+function staleWhen(ts) {
+  const d = new Date(ts), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+  const hh = d.getHours();
+  const day = d.toDateString() === now.toDateString() ? '' : d.toDateString() === y.toDateString() ? '어제 ' : md(d) + ' ';
+  return day + (hh < 12 ? '오전 ' : '오후 ') + (hh % 12 || 12) + ':' + pad2(d.getMinutes());
+}
+function setStale() {
+  document.documentElement.classList.toggle('stale', !!S.stale);
+  const el = document.getElementById('stale');
+  el.classList.toggle('off', S.offline);
+  if (S.stale) el.replaceChildren(h('i'), h('span', { text: staleWhen(S.stale) + ' 기준 · ' + (S.offline ? '연결 안 됨' : '새로 확인 중') }),
+    S.offline ? h('button', { type: 'button', onclick: () => { S.offline = false; setSync(); setStale(); load(); } }, '다시 확인') : '');
+  else el.replaceChildren();
+}
+/* 막아 둔 곳을 누르면 안내 알약이 톡 튀어요 */
+function staleGuard(e) {
+  if (!S.stale || S.tab === 'log' || !(e.target instanceof Element)) return;
+  if (!e.target.closest('button,input,textarea,select,label') || e.target.closest('.chip,.search,.summary,.stalebar,.look')) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.type === 'focusin') e.target.blur();
+  const el = document.getElementById('stale');
+  el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+}
+['click', 'focusin'].forEach(t => document.getElementById('main').addEventListener(t, staleGuard, true));
+/* 지난번과 수량이 달라진 줄을 잠깐 물들여요 */
+function flashChanged(before) {
+  const old = {};
+  before.items.forEach(it => { old[it.id] = qtyLabel(it); });
+  document.querySelectorAll('#main .item[data-id]').forEach(row => {
+    const it = itemById(row.dataset.id);
+    if (it && old[it.id] !== qtyLabel(it)) row.classList.add('changed');
+  });
+}
+
+function load() {
   return api('getData').then(d => {
-    S.data = d; S.offline = false; S.lastSync = Date.now();
-    if (Array.isArray(d.staff) && d.staff.length) STAFF = d.staff;
-    if (Array.isArray(d.milkDays)) MILK_DAYS = d.milkDays.map(x => DAY_CHARS.indexOf(x)).filter(i => i >= 0);
+    const before = S.stale ? S.data : null;      // 지난번 재고를 보여주던 중이었으면 바뀐 곳을 표시하려고
+    applyData(d); S.stale = 0; S.failed = false; S.offline = false; S.lastSync = Date.now();
+    setStale();
     // 저장 못 한 수량은 서버 값 위에 다시 얹고, 아래에서 다시 보내요
     Object.keys(S.unsaved).forEach(id => {
       const it = itemById(id), u = S.unsaved[id];
@@ -448,24 +530,26 @@ function load(first) {
       it.qty = u.qty; S.base[id] = u.base;
     });
     saveUnsaved();
-    if (!S.loc || (S.loc !== '__all' && d.locations.indexOf(S.loc) < 0)) {
-      const saved = store.get('loc', '');
-      S.loc = d.locations.indexOf(saved) >= 0 ? saved : (d.locations[0] || '__all');
-    }
+    const main = document.getElementById('main'), wasSkel = !!main.querySelector('.skel');
+    const a = document.activeElement, caret = a && a.id === 'q' ? a.selectionStart : null;
     render(); setSync();
+    if (caret !== null) { const q = document.getElementById('q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(caret, caret); } }
+    if (before) flashChanged(before);
+    if (wasSkel && main.firstElementChild) main.firstElementChild.classList.add('arrive');
     Object.keys(S.unsaved).forEach(id => sendQty(id));
   }).catch(e => {
-    S.offline = true; setSync();
-    if (first || !S.data) {
+    S.offline = true; setSync(); setStale();
+    if (!S.data) {
+      S.failed = true;
       const m = document.getElementById('main');
       m.replaceChildren(h('div', { class: 'loading' },
         h('p', { text: '불러오지 못했어요.' }),
         h('p', { class: 'hint', text: errMsg(e) }),
-        h('button', { type: 'button', onclick: () => { m.replaceChildren(h('div', { class: 'loading', text: '불러오는 중…' })); load(true); } }, '다시 시도')));
+        h('button', { type: 'button', onclick: () => { S.failed = false; S.offline = false; render(); setSync(); load(); } }, '다시 시도')));
     }
   });
 }
-function refresh() { if (!isBusy() && document.visibilityState === 'visible') load(false); }
+function refresh() { if (!isBusy() && document.visibilityState === 'visible') load(); }
 setInterval(refresh, 20000);
 setInterval(setSync, 30000);
 document.addEventListener('visibilitychange', () => {
@@ -530,21 +614,20 @@ function conflictModal(it, mine) {
 }
 document.getElementById('sync').addEventListener('click', () => {
   if (!Object.keys(S.unsaved).length) return;
-  load(false);
+  load();
 });
 function flushAll() { Object.keys(S.pending).forEach(id => sendQty(id)); }
 
 /* ───────── 화면 ───────── */
 function render() {
-  if (!S.data) return;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  const c = counts();
   updateNavBadge();
   document.getElementById('editBtn').classList.toggle('on', S.edit);
   document.getElementById('editBtn').textContent = S.edit ? '완료' : '편집';
   const whoBtn = document.getElementById('who');
   whoBtn.replaceChildren(isXmas() ? svgEl(SVG.santaFace, 'face') : '', who(S.name) || '이름');
   const main = document.getElementById('main');
+  if (!S.data) { if (!S.failed) main.replaceChildren(skeleton(S.tab)); return; }   // 아직 불러오는 중
   const y = window.scrollY;
   const view = S.tab === 'order' ? viewOrder() : S.tab === 'beans' ? viewBeans() : S.tab === 'log' ? viewLog()
     : S.tab === 'drip' || S.tab === 'cap' ? viewSub(TAB_OF[S.tab]) : viewStock();
@@ -562,6 +645,47 @@ function render() {
   const need = target + window.innerHeight - document.documentElement.scrollHeight;
   if (need > 0) main.style.minHeight = (main.offsetHeight + need) + 'px';
   window.scrollTo(0, target);
+}
+/* ── 불러오는 동안 보이는 스켈레톤: 탭마다 실제 화면과 같은 모양 ── */
+function sk(w, ht, cls) { return h('span', { class: 'sk' + (cls ? ' ' + cls : ''), style: 'width:' + w + (typeof w === 'number' ? 'px' : '') + ';height:' + ht + 'px' }); }
+function skText(w, ht, line) { return h('div', { style: 'height:' + line + 'px;display:flex;align-items:center' }, sk(w, ht)); }   // 글자 한 줄 자리
+const SK_W = [96, 132, 78, 116, 150, 88, 124];
+function skRow(i, ctl) {
+  return h('div', { class: 'item' },
+    h('div', { class: 'info' }, skText(SK_W[i % 7], 15, 23), h('div', { class: 'meta' }, skText(SK_W[(i + 3) % 7] * .8 + 20, 11, 18), ctl ? null : skText(52, 11, 18))),
+    ctl || h('div', { class: 'ctl' }, sk(40, 40, 'pill'), sk(56, 40), sk(40, 40, 'pill')));
+}
+function skRows(n, ctl) { return Array.from({ length: n }, (_, i) => skRow(i, ctl && ctl())); }
+function skSummary(labels, cls) {
+  return h('div', { class: 'summary ' + cls }, labels.map(t => h('div', null, skText(34, 24, 34), h('span', { text: t }))));
+}
+function skTop(n) { return h('div', { class: 'topbtns' }, Array.from({ length: n || 2 }).map(() => h('div', { style: 'flex:1' }, sk('100%', 46)))); }
+function skeleton(tab) {
+  const wrap = h('div', { class: 'skel', 'aria-hidden': 'true' });
+  if (tab === 'stock') {
+    const bars = 1, rows = 6;
+    wrap.append(skSummary(['발주 필요', '주의', '입고 대기'], 'main'));
+    for (let i = 0; i < bars; i++) wrap.append(h('div', { class: 'stalebar' }, skText(150, 14, 22)));
+    wrap.append(h('div', { class: 'search' }, h('div', { style: 'height:42px;border-radius:999px;background:var(--paper);display:flex;align-items:center;padding:0 16px' }, sk(140, 13))),
+      h('div', { class: 'chips', style: 'overflow:hidden' }, [30, 44, 58, 44, 58, 44].map(w => h('div', { class: 'chip', style: 'flex:none' }, skText(w, 13, 20)))),
+      h('div', { class: 'card' }, skRows(rows)));
+  } else if (tab === 'drip' || tab === 'cap') {
+    wrap.append(skTop(), skSummary(['없음·발주', '부족·주의'], 'two'),
+      h('div', { class: 'sec' }, skText(64, 13, 20)), h('div', { class: 'card' }, skRows(6)));
+  } else if (tab === 'beans') {
+    wrap.append(skTop(), ...[0, 1, 2].map(i => h('div', { class: 'bean' },
+      h('div', { class: 'bean-h' }, skText(28, 16, 29), h('div', { style: 'flex:1' }, sk(SK_W[i], 14)), sk(58, 18)),
+      h('div', { class: 'lot' }, sk(78, 44), h('div', { style: 'flex:1' }, sk('100%', 44)), sk(40, 40, 'pill')),
+      h('div', { class: 'lot newlot' }, sk(78, 44), h('div', { style: 'flex:1' }, sk('100%', 44)), sk(56, 40)))));
+  } else if (tab === 'order') {
+    wrap.append(skTop(), h('p', { class: 'hint', style: 'margin:-4px 2px 12px' }, skText('92%', 12, 20), skText('40%', 12, 19)), ...[3, 2].map(n => h('div', { class: 'card pad' },
+      h('div', { class: 'sec-title' }, skText(90, 17, 26), sk(58, 12)), skRows(n, () => sk(22, 22)))));
+  } else wrap.append(skTop(1), skLog());
+  return wrap;
+}
+function skLog() {
+  return h('div', { class: 'skel', 'aria-hidden': 'true' }, h('div', { class: 'logday' }, skText(40, 13, 20)),
+    h('div', { class: 'card' }, SK_W.map((w, i) => h('div', { class: 'log' }, skText(w + 60, 14, 20), h('div', { class: 't' }, skText(SK_W[(i + 2) % 7], 11, 17))))));
 }
 function go(tab) {
   if (S.tab === tab) return;
@@ -606,7 +730,7 @@ function viewStale() {
     list.length ? h('button', { type: 'button', class: 'small', onclick: () => {
       if (confirm(list.length + '개 품목이 지금 수량 그대로 맞다고 표시할까요?')) checkItems(list);
     } }, '모두 맞아요') : null,
-    h('button', { type: 'button', class: 'small', onclick: () => { S.staleOnly = false; window.scrollTo(0, 0); render(); } }, '닫기')));
+    h('button', { type: 'button', class: 'small look', onclick: () => { S.staleOnly = false; window.scrollTo(0, 0); render(); } }, '닫기')));
   wrap.append(h('p', { class: 'hint', style: 'margin:-4px 2px 12px', text: recount
     ? '입고는 됐는데 수량을 아직 안 맞춘 품목이에요. 세어 보고 수량을 고치거나, 그대로면 ✓ 맞아요를 눌러주세요. 그전까지는 발주 목록에 안 떠요.'
     : STALE_DAYS + '일 넘게 수량이 안 바뀐 품목이에요. 세어 보고 그대로면 ✓ 확인, 달라졌으면 수량을 고쳐주세요.' }));
@@ -1467,7 +1591,7 @@ function loadLog() {
 function viewLog() {
   const wrap = h('div');
   wrap.append(h('div', { class: 'topbtns' }, h('button', { type: 'button', onclick: loadLog }, '새로고침')));
-  if (S.log === null) { wrap.append(h('div', { class: 'loading', text: '불러오는 중…' })); return wrap; }
+  if (S.log === null) { wrap.append(skLog()); return wrap; }
   if (!S.log.length) { wrap.append(h('div', { class: 'empty', text: '아직 기록이 없어요.' })); return wrap; }
   let day = null, card = null;
   S.log.forEach(l => {
@@ -1517,7 +1641,7 @@ function nameModal(force) {
 
 /* ───────── 시작 ───────── */
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
-document.getElementById('editBtn').addEventListener('click', () => { S.edit = !S.edit; render(); });
+document.getElementById('editBtn').addEventListener('click', e => { if (S.stale) { staleGuard(e); return; } S.edit = !S.edit; render(); });
 document.getElementById('who').addEventListener('click', () => nameModal(false));
 
 const TRUCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
@@ -1629,7 +1753,10 @@ applyWinter();
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
 setHH(); window.addEventListener('resize', setHH);
 S.name = who(store.get('name', ''));
-load(true).then(() => { if (!S.name) nameModal(true); });
+showCache();
+if (!S.data) render();
+setSync();
+load().then(() => { if (!S.name) nameModal(true); });
 </script>
 <script src="motion.js" defer></script>
 </body>
