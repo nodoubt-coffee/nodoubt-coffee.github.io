@@ -131,7 +131,11 @@ details dd{margin:2px 0 0}
 #tint{top:0;height:max(env(safe-area-inset-top),12px)}
 #tint2{bottom:0;height:max(env(safe-area-inset-bottom),12px)}
 html.intro #tint,html.intro #tint2{background:var(--brick)}
-html.intro #tint.done,html.intro #tint2.done{background:var(--wall)}
+/* 12월: 첫 순간부터 밤하늘색. 아이폰은 처음 본 색으로 상단바를 칠하고 안 바꾸는 때가 있어요 */
+html.intro.xmas-intro #tint{background:#1B2640}
+html.intro.xmas-intro #tint2{background:#E9ECF0}
+html.intro.xmas-intro #intro .curtain{background:#1F2B45}
+html.intro #tint.done.done,html.intro #tint2.done.done{background:var(--wall)}
 html.intro{overflow:hidden}
 html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none}
 #intro .curtain{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 55%,#9A3B2B 0%,#893224 45%,#5E1F15 100%);box-shadow:0 24px 48px rgba(32,28,26,.16)}
@@ -150,9 +154,13 @@ html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:ce
 #intro .iw .rs{position:absolute;left:0;right:0;bottom:0;height:22%;-webkit-mask-position:0 100%;mask-position:0 100%;-webkit-mask-size:100% auto;mask-size:100% auto}
 </style>
 <script>
+const XMAS_MONTHS = [12];    // 크리스마스 인트로가 나오는 달 (빈 칸 [] 이면 항상 평소 인트로)
 /* 첫화면 인트로: 이 탭에서 처음 열 때만, '동작 줄이기'면 생략 */
 try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.documentElement.classList.add('intro'); sessionStorage.setItem('ndhub_intro', '1'); } } catch (e) {}
+  document.documentElement.classList.add('intro'); sessionStorage.setItem('ndhub_intro', '1');
+  const night = XMAS_MONTHS.indexOf(new Date().getMonth() + 1) >= 0;
+  if (night) document.documentElement.classList.add('xmas-intro');
+  document.querySelector('meta[name=theme-color]').content = night ? '#1B2640' : '#893224'; } } catch (e) {}
 </script>
 </head>
 <body>
@@ -492,18 +500,18 @@ applyWinter();
 (function () {
   'use strict';
   const SLOW = 1;              // 빠르기: 1이 기본, 2면 두 배 느리게
-  const XMAS_MONTHS = [12];    // 크리스마스 인트로가 나오는 달 (빈 칸 [] 이면 항상 평소 인트로)
   const root = document.documentElement, box = document.getElementById('intro');
-  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro'); return; }
+  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro', 'xmas-intro'); document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; return; }
   const app = document.querySelector('.wrap'), logo = app.querySelector('.logo');
   const LETTERS = [[4, 71], [79, 121], [158, 220], [230, 271], [280, 329], [337, 379], [389, 416]];  // 로고 그림(421×134) 속 글자 자리
   const W = 421, H = 134, BRICK = '#893224';
-  const XMAS = XMAS_MONTHS.indexOf(new Date().getMonth() + 1) >= 0;
+  const XMAS = root.classList.contains('xmas-intro');
+  const barWall = () => { document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; };
   const anims = [];
   const go = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); a.playbackRate = 1 / SLOW; anims.push(a); return a; };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const tint = document.getElementById('tint'), tint2 = document.getElementById('tint2');
-  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; tint.style.background = tint2.style.background = ''; root.classList.remove('intro'); box.remove(); }
+  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; barWall(); root.classList.remove('intro', 'xmas-intro'); box.remove(); }
 
   box.style.setProperty('--logo', 'url("' + logo.src + '")');
   const curtain = box.firstElementChild;
@@ -556,7 +564,6 @@ applyWinter();
   function xmas() {
     const vw = innerWidth, vh = innerHeight, c = curtain;
     c.style.background = '#1F2B45'; c.style.overflow = 'hidden';
-    tint.style.background = '#1B2640'; tint2.style.background = '#E9ECF0';
     const gy = x => vh * (.60 + .10 * x / vw);            // 눈 비탈 윗선
     const tree = (x, y, h) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 ' + -h + 'L' + -h * .26 + ' ' + -h * .35 + 'h' + h * .1 + 'L' + -h * .34 + ' 0H0z" fill="#E2E6EC"/><path d="M0 ' + -h + 'L' + h * .26 + ' ' + -h * .35 + 'h' + -h * .1 + 'L' + h * .34 + ' 0H0z" fill="#C7CED8"/></g>';
     let stars = '';
@@ -638,7 +645,7 @@ applyWinter();
   const dur = 560;
   setTimeout(() => {
     if (!box.isConnected) return;
-    tint.style.background = tint2.style.background = '';
+    barWall();
     tint.classList.add('done'); tint2.classList.add('done');
     const r = w.getBoundingClientRect(), t = logo.getBoundingClientRect();
     const th = t.width * H / W;
