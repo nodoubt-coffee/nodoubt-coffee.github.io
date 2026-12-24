@@ -238,6 +238,10 @@ button.summary:active{background:#FAF9F7}
 .lot .g{flex:1;text-align:right;font-weight:800;font-size:17px;padding:8px 12px}
 .lot .u{color:var(--ink-2);font-size:14px}
 .lot button{width:40px;height:40px;padding:0;flex:none;border-radius:999px}
+.bean .badge{flex:none}
+.badge.last{background:var(--ink);color:#fff}
+.bean-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.bean-foot .check{margin-top:0;min-height:44px;font-size:14px;font-weight:600}
 .newlot{padding-top:10px;border-top:1px solid var(--line)}
 .lot .g::placeholder{font-weight:500;color:var(--ink-3)}
 .newlot button{height:40px;width:auto;border-radius:14px}
@@ -460,6 +464,19 @@ function beanState(b) {
   if (b.warn !== null && t < b.warn) return 'orange';
   if (b.red === null && b.warn === null) return 'none';
   return 'ok';
+}
+/* 마지막 배치 표시: 맨 끝 배치의 날짜 뒤에 '마지막'을 붙여 시트에 같이 적어요. 예) 200g(12/20 마지막)
+   서버(Code.gs)를 고치지 않아도 되고, 그 원두를 다 쓰면 표시도 같이 사라져요. */
+const LAST_RE = /\s*마지막(\s*배치)?\s*$/;
+function canMarkLast(b) { return b.mode !== '대략' && /^[1-7]$/.test(b.no); }
+function isLastBatch(b) { return canMarkLast(b) && b.lots.some(l => LAST_RE.test(l.d)); }
+function lotDate(b, l) { return canMarkLast(b) ? l.d.replace(LAST_RE, '') : l.d; }
+function markLast(b, lots, on) {
+  if (!canMarkLast(b)) return lots;
+  return lots.map((l, i) => {
+    const d = lotDate(b, l);
+    return { g: l.g, d: on && i === lots.length - 1 ? (d.slice(0, 12) + ' 마지막').trim() : d };   // 서버가 날짜를 16자까지만 받아요
+  });
 }
 function counts() {
   const c = { red: 0, orange: 0, wait: 0 };
@@ -1409,8 +1426,8 @@ function beanReport() {
     const st = beanState(b);
     const mark = st === 'red' ? ' 🚨' : st === 'orange' ? ' ⚠️' : '';
     if (b.mode === '대략') { lines.push(label + ' ' + b.level + mark); return; }
-    lines.push(label + ' 총 ' + beanTotal(b) + 'g' + mark);
-    if (b.lots.length) lines.push('└ ' + b.lots.map(l => l.g + 'g' + (l.d ? '(' + l.d + ')' : '')).join(' · '));
+    lines.push(label + ' 총 ' + beanTotal(b) + 'g' + mark + (isLastBatch(b) ? ' (마지막 배치)' : ''));
+    if (b.lots.length) lines.push('└ ' + b.lots.map(l => { const d = lotDate(b, l); return l.g + 'g' + (d ? '(' + d + ')' : ''); }).join(' · '));
   });
   return lines.join('\n');
 }
@@ -1529,7 +1546,7 @@ function beanOrderCard() {
     const st = beanState(b);
     card.append(h('div', { class: 'ord' }, h('span', { class: 'dot ' + st }),
       h('div', { class: 'info' }, h('div', { class: 'name', text: b.no + (b.name ? ' ' + b.name : '') }),
-        h('div', { class: 'meta', text: '남은 ' + beanTotal(b) + 'g' }))));
+        h('div', { class: 'meta', text: '남은 ' + beanTotal(b) + 'g' + (isLastBatch(b) ? ' · 마지막 배치' : '') }))));
   });
   card.append(h('div', { class: 'btns' },
     h('button', { type: 'button', onclick: () => go('beans') }, '원두 탭 열기'),
@@ -1692,7 +1709,7 @@ function beanCard(b) {
       h('label', { class: 'check', style: 'margin-top:8px;font-size:14px' }, rep, '원두 재고 카톡 복사에 넣기'),
       h('div', { class: 'label', text: '세는 방법' }), mode);
   } else {
-    head.append(h('span', { class: 'bean-name', text: b.name }), h('span', { class: 'bean-total', text: b.mode === '대략' ? b.level : beanTotal(b) + 'g' }));
+    head.append(h('span', { class: 'bean-name', text: b.name }), isLastBatch(b) ? h('span', { class: 'badge last', text: '마지막' }) : '', h('span', { class: 'bean-total', text: b.mode === '대략' ? b.level : beanTotal(b) + 'g' }));
     card.append(head);
   }
   if (b.mode === '대략') {
@@ -1706,7 +1723,7 @@ function beanCard(b) {
     return card;
   }
   b.lots.forEach((l, i) => {
-    const d = h('input', { type: 'text', class: 'd', value: l.d, placeholder: '날짜', 'aria-label': '로스팅 날짜' });
+    const d = h('input', { type: 'text', class: 'd', value: lotDate(b, l), placeholder: '날짜', 'aria-label': '로스팅 날짜' });
     const g = h('input', { type: 'text', class: 'g', inputmode: 'numeric', value: String(l.g), 'aria-label': '남은 g' });
     g.addEventListener('focus', () => setTimeout(() => g.select(), 0));
     [d, g].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') x.blur(); }));
@@ -1719,7 +1736,7 @@ function beanCard(b) {
     d.addEventListener('change', commit); g.addEventListener('change', commit);
     card.append(h('div', { class: 'lot' }, d, g, h('span', { class: 'u', text: 'g' }),
       h('button', { type: 'button', 'aria-label': '이 날짜 지우기', onclick: () => {
-        if (!confirm(b.no + '번 ' + l.g + 'g(' + l.d + ') 을 지울까요?')) return;
+        if (!confirm(b.no + '번 ' + l.g + 'g(' + lotDate(b, l) + ') 을 지울까요?')) return;
         saveLots(b, b.lots.filter((x, j) => j !== i));
       } }, '✕')));
   });
@@ -1728,14 +1745,23 @@ function beanCard(b) {
   const addLot = () => {
     const n = parseNum(ng.value);
     if (n === null || n <= 0) { toast('g을 숫자로 적어주세요', true); ng.focus(); return; }
+    const wasLast = isLastBatch(b);
     ng.value = ''; ng.blur();
-    saveLots(b, b.lots.concat([{ g: Math.round(n), d: nd.value.trim() }]));
+    saveLots(b, b.lots.concat([{ g: Math.round(n), d: nd.value.trim() }]), false);   // 새 배치가 왔으니 '마지막' 표시는 꺼요
+    if (wasLast) toast('마지막 배치 표시를 껐어요', false, { label: '다시 켜기', fn: () => saveLots(b, b.lots, true) });
   };
   ng.addEventListener('keydown', e => { if (e.key === 'Enter') addLot(); });
   if (!b.lots.length) card.append(h('div', { class: 'hint', style: 'margin-top:8px', text: '로스팅 날짜와 남은 g을 적고 추가를 눌러요.' }));
   card.append(h('div', { class: 'lot newlot' }, nd, ng, h('span', { class: 'u', text: 'g' }),
     h('button', { type: 'button', style: 'width:auto;padding:0 14px', onclick: addLot }, '추가')));
-  if (b.updAt) card.append(h('div', { class: 'meta', style: 'margin-top:6px;text-align:right', text: (who(b.updBy) || '누군가') + ' · ' + rel(b.updAt) }));
+  const upd = b.updAt ? h('div', { class: 'meta', style: 'margin-left:auto;text-align:right', text: (who(b.updBy) || '누군가') + ' · ' + rel(b.updAt) }) : '';
+  let lastBox = '';
+  if (canMarkLast(b) && b.lots.length) {
+    const cb = h('input', { type: 'checkbox', checked: isLastBatch(b) });
+    cb.addEventListener('change', () => { cb.blur(); saveLots(b, b.lots, cb.checked); });
+    lastBox = h('label', { class: 'check' }, cb, '마지막 배치');
+  }
+  if (upd || lastBox) card.append(h('div', { class: 'bean-foot' }, lastBox, upd));
   return card;
 }
 function saveBeanLevel(b, level) {
@@ -1749,9 +1775,11 @@ function saveBeanLevel(b, level) {
     .catch(e => { b.level = prev; repaint(); toast('저장 못 했어요: ' + errMsg(e), true); })
     .finally(() => { S.saving--; setSync(); });
 }
-function saveLots(b, lots) {
+function saveLots(b, lots, last = isLastBatch(b)) {
   const prev = b.lots;
-  b.lots = lots.filter(l => l.g > 0);
+  b.lots = markLast(b, lots.filter(l => l.g > 0), last);
+  const f = document.activeElement;
+  if (f && f.tagName === 'BUTTON') f.blur();   // 방금 누른 ✕·추가 버튼 때문에 카드가 안 바뀌는 일이 없게
   const repaint = () => {
     const old = document.querySelector('[data-bean="' + CSS.escape(b.id) + '"]');
     if (old && !old.contains(document.activeElement)) old.replaceWith(beanCard(b));
