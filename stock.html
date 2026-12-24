@@ -131,6 +131,51 @@ button.summary:active{background:#FAF9F7}
 .q-count{font-size:13px;font-weight:600;color:var(--ink-2);margin:2px 4px 8px}
 .q-count:empty{display:none}
 
+/* 재고 세기 · 안 센 품목: 한 줄에 나란히 */
+.acts{display:flex;gap:8px;margin:0 0 12px}
+.acts .primary{flex:1;min-height:50px;border-radius:20px;font-size:16px;font-weight:700;white-space:nowrap}
+.acts .stalebar{flex:1.25;margin:0;padding:0 16px;gap:6px;white-space:nowrap}
+.acts .stalebar .go{font-size:18px}
+
+/* 남은 양 막대: 눈금 두 개가 발주·주의 기준 */
+.gauge{position:relative;height:6px;margin:8px 0 5px;max-width:150px;border-radius:3px;background:var(--press)}
+.gauge i{display:block;height:100%;min-width:6px;border-radius:3px;background:var(--ink-3);transition:width .34s var(--glide)}
+.item.red .gauge i{background:var(--now)} .item.orange .gauge i{background:var(--soon)}
+.gauge u{position:absolute;top:0;width:2px;height:100%;margin-left:-1px;background:var(--paper)}
+
+/* 재고 세기: 한 화면에 한 품목 */
+.count{position:fixed;inset:0;z-index:25;background:var(--wall);display:flex;flex-direction:column;overflow:hidden auto;
+  padding:calc(10px + env(safe-area-inset-top)) max(20px,calc(50vw - 240px)) calc(16px + env(safe-area-inset-bottom))}
+.count-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:700}
+.count-top button{min-height:44px;margin:0 -10px 0 0;background:transparent;color:var(--ink-2)}
+.count-top span{font-variant-numeric:tabular-nums}
+.count-bar{flex:none;height:6px;margin-top:4px;border-radius:3px;background:var(--line2);overflow:hidden}
+.count-bar i{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .34s var(--glide)}
+.count-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 0}
+.count-body h2{margin:0;font-size:32px;line-height:40px;font-weight:800;letter-spacing:-.8px}
+.count-body p{margin:6px 0 0;font-size:15px;color:var(--ink-2)}
+.count-num{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:36px}
+.count-num button{flex:none;width:72px;height:72px;padding:0;border-radius:50%;background:var(--paper);font-size:34px;font-weight:500;line-height:1}
+.count-num input{flex:1;min-width:0;max-width:170px;height:104px;padding:0;background:transparent;text-align:center;font-size:80px;line-height:1;font-weight:800;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.count-num input.long{font-size:52px;letter-spacing:-1.5px}
+.count-num input.red{color:var(--now)} .count-num input.orange{color:var(--soon)}
+.count-state{min-height:24px;margin-top:8px;font-size:15px;font-weight:700;color:var(--ink-2)}
+.count-state.red{color:var(--now)} .count-state.orange{color:var(--soon)}
+.count-lv{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:32px}
+.count-lv button{min-height:72px;border-radius:20px;background:var(--paper);font-size:20px;font-weight:700}
+.count-lv button.on{background:var(--ink);color:#fff}
+.count-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.count-foot .primary{grid-column:1/-1;min-height:60px;border-radius:20px;font-size:19px;font-weight:700}
+.count-foot button{min-height:48px}
+.count-foot button:not(.primary){background:transparent;color:var(--ink-2)}
+.count-done{align-self:stretch;margin-top:24px;text-align:left}
+.count-done .item b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.count-done .item s{color:var(--ink-3);font-weight:600;text-decoration:none}
+.pick{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:0 4px;border-radius:0;background:transparent;border-bottom:1px solid var(--line);text-align:left;font-size:17px;font-weight:700}
+.pick:active{background:var(--wall)}
+.pick span{margin-left:auto;font-size:14px;font-weight:600;color:var(--ink-2)}
+.pick:last-of-type{border-bottom:0}
+
 /* 위치 칩 */
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 20px 10px;margin:-8px -20px 4px;scrollbar-width:none;
   position:sticky;top:var(--hh,54px);z-index:4;background:rgba(243,242,240,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -336,10 +381,12 @@ function h(tag, attrs) {
 const API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec';
 function api(fn) {
   const args = Array.prototype.slice.call(arguments, 1);
+  const touch = () => { if (!/^get/.test(fn)) S.touched = Date.now(); };   // 마지막으로 무언가 저장한 때
+  touch();
   return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
     .catch(() => { throw new Error('인터넷 연결을 확인해 주세요.'); })
     .then(r => { if (!r.ok) throw new Error('서버 응답 오류 (' + r.status + ')'); return r.json(); })
-    .then(res => { if (!res || !res.ok) throw new Error((res && res.error) || '처리하지 못했어요.'); return norm(res.result); });
+    .then(res => { if (!res || !res.ok) throw new Error((res && res.error) || '처리하지 못했어요.'); touch(); return norm(res.result); });
 }
 /* 구글이 null 값을 빼고 보내는 경우가 있어서, 빠진 칸을 null 로 채워요 (주의 NaN 방지) */
 const NULLABLE = ['warn', 'order', 'red', 'orderAt', 'updAt', 'level', 't', 'cap', 'checkAt', 'needCount'];
@@ -451,14 +498,14 @@ function setSync() {
 function isBusy() {
   const a = document.activeElement;
   const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
-  return S.saving > 0 || Object.keys(S.pending).length > 0 || typing || S.modal;
+  return S.saving > 0 || Object.keys(S.pending).length > 0 || typing || S.modal || !!S.count;
 }
 /* 서버에서 받은 것이든 폰에 기억해 둔 것이든, 화면 상태에 얹기 */
 function applyData(d) {
   S.data = d;
   if (Array.isArray(d.staff) && d.staff.length) STAFF = d.staff;
   if (Array.isArray(d.milkDays)) MILK_DAYS = d.milkDays.map(x => DAY_CHARS.indexOf(x)).filter(i => i >= 0);
-  if (!S.loc || (S.loc !== '__all' && d.locations.indexOf(S.loc) < 0)) {
+  if (!S.loc || (S.loc.slice(0, 2) !== '__' && d.locations.indexOf(S.loc) < 0)) {
     const saved = store.get('loc', '');
     S.loc = d.locations.indexOf(saved) >= 0 ? saved : (d.locations[0] || '__all');
   }
@@ -468,6 +515,7 @@ function applyData(d) {
    마지막으로 본 재고를 이 폰에 기억해 뒀다가 들어오자마자 보여주고, 뒤에서 최신 재고를 받아 바꿔 끼워요.
    최신 재고가 올 때까지(S.stale)는 보기·찾기만 되고, 수정·발주·복사는 막아요. */
 const CACHE_DAYS = 7;      // 이보다 오래된 건 안 보여주고 스켈레톤으로
+const FRESH_MS = 20000;    // 허브가 방금 받아둔 재고(20초 안)는 최신으로 보고 잠그지 않아요. 이 화면이 새로고침하는 간격과 같아요
 let cacheTimer;
 function saveCache() {
   clearTimeout(cacheTimer);
@@ -479,7 +527,8 @@ function showCache() {
     const c = JSON.parse(store.get('cache', 'null')), d = c && c.data, age = c ? Date.now() - c.at : -1;
     if (!d || !(age >= 0 && age < CACHE_DAYS * 86400000)) return;
     if (![d.items, d.beans, d.locations, d.groups].every(Array.isArray)) return;
-    applyData(d); S.stale = c.at;
+    applyData(d);
+    if (age < FRESH_MS && !Object.keys(S.unsaved).length) S.lastSync = c.at; else S.stale = c.at;
     render();
   } catch (e) { S.data = null; S.stale = 0; }   // 기억해 둔 게 이상하면 버리고 스켈레톤으로
   setStale();
@@ -519,7 +568,10 @@ function flashChanged(before) {
 }
 
 function load() {
+  const asked = Date.now();
   return api('getData').then(d => {
+    // 받아오는 사이에 여기서 수량을 고쳤으면, 옛 숫자로 덮지 않게 이번 건 버려요 (다음 새로고침 때 다시 받아요)
+    if (S.data && !S.stale && !Object.keys(S.unsaved).length && (isBusy() || S.touched >= asked)) { S.offline = false; setSync(); return; }
     const before = S.stale ? S.data : null;      // 지난번 재고를 보여주던 중이었으면 바뀐 곳을 표시하려고
     applyData(d); S.stale = 0; S.failed = false; S.offline = false; S.lastSync = Date.now();
     setStale();
@@ -553,7 +605,7 @@ function refresh() { if (!isBusy() && document.visibilityState === 'visible') lo
 setInterval(refresh, 20000);
 setInterval(setSync, 30000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') flushAll();
+  if (document.visibilityState === 'hidden') { flushAll(); countFlush(); }
   else refresh();
 });
 
@@ -694,6 +746,9 @@ function go(tab) {
 }
 
 /* ── 재고 탭 ── */
+/* 부족한 것만: 위쪽 '발주 필요 + 주의' 숫자와 같은 품목 (드립백·캡슐 포함) */
+function isLow(it) { return inOrder(it) && !it.status && (itemState(it) === 'red' || itemState(it) === 'orange'); }
+function lowItems() { return S.data.items.filter(isLow); }
 function stockItems() { return S.data.items.filter(it => (it.tab || '재고') === '재고'); }
 /* ── 오래 안 센 품목: 7일 동안 수량이 안 바뀌고 '확인'도 안 누른 것 ── */
 const STALE_DAYS = 7;
@@ -762,22 +817,24 @@ function viewStock() {
     onclick: () => { S.staleOnly = 'recount'; window.scrollTo(0, 0); render(); } },
     h('span', { text: '입고 후 수량 확인' }), h('b', { text: nRe + '개' }), h('span', { class: 'go', text: '모아보기 ›' })));
   const nStale = staleStock().length;
-  if (nStale) wrap.append(h('button', { type: 'button', class: 'stalebar', id: 'staleBar',
-    onclick: () => { S.staleOnly = true; window.scrollTo(0, 0); render(); } },
-    h('span', { text: STALE_DAYS + '일 넘게 안 센 품목' }), h('b', { text: nStale + '개' }), h('span', { class: 'go', text: '모아보기 ›' })));
+  wrap.append(h('div', { class: 'acts' },
+    h('button', { type: 'button', class: 'primary', onclick: countPick }, '재고 세기'),
+    nStale ? h('button', { type: 'button', class: 'stalebar', id: 'staleBar', 'aria-label': STALE_DAYS + '일 넘게 안 센 품목 모아보기',
+      onclick: () => { S.staleOnly = true; window.scrollTo(0, 0); render(); } },
+      h('span', { text: '오래 안 센 것' }), h('b', { text: nStale + '개' }), h('span', { class: 'go', text: '›' })) : null));
 
   wrap.append(searchBox());
   const chips = h('div', { class: 'chips', id: 'locChips', hidden: !!S.q });
   const locs = S.data.locations.slice();
   const all = stockItems();
   const others = all.some(it => locs.indexOf(it.loc) < 0);
-  const allLocs = ['__all'].concat(locs, others ? ['__etc'] : []);
+  const allLocs = ['__low', '__all'].concat(locs, others ? ['__etc'] : []);
   allLocs.forEach(l => {
-    const label = l === '__all' ? '전체' : l === '__etc' ? '위치 없음' : l;
+    const label = l === '__low' ? '부족 ' + lowItems().length : l === '__all' ? '전체' : l === '__etc' ? '위치 없음' : l;
     const inLoc = all.filter(it => l === '__all' || (l === '__etc' ? locs.indexOf(it.loc) < 0 : it.loc === l));
     const worst = inLoc.some(it => !it.status && itemState(it) === 'red') ? 'var(--red)'
       : inLoc.some(it => !it.status && itemState(it) === 'orange') ? 'var(--orange)' : null;
-    const chip = h('button', { type: 'button', class: 'chip' + (S.loc === l ? ' on' : ''),
+    const chip = h('button', { type: 'button', 'data-loc': l, class: 'chip' + (S.loc === l ? ' on' : ''),
       onclick: () => { S.loc = l; store.set('loc', l); S.chipCenter = true; S.keepChips = true; render(); } }, label);
     if (worst && l !== '__all') chip.append(h('span', { class: 'd', style: 'background:' + worst }));
     chips.append(chip);
@@ -860,6 +917,16 @@ function stockList() {
     frag.append(card);
     return frag;
   }
+  if (S.loc === '__low') {
+    const low = sortedItems(isLow);
+    if (!low.length) card.append(h('div', { class: 'empty', text: '부족한 품목이 없어요' + okIcon() }));
+    [['red', '발주 필요'], ['orange', '주의']].forEach(([st, label]) => {
+      const part = low.filter(it => itemState(it) === st);
+      if (part.length) card.append(h('div', { class: 'label', text: label + ' ' + part.length }), ...part.map(it => itemRow(it)));
+    });
+    frag.append(card);
+    return frag;
+  }
   const locs = S.data.locations;
   const list = sortedItems(it => (it.tab || '재고') === '재고' &&
     (S.loc === '__all' || (S.loc === '__etc' ? locs.indexOf(it.loc) < 0 : it.loc === S.loc)));
@@ -923,6 +990,14 @@ function viewSub(tab) {
   return wrap;
 }
 
+/* 남은 양 막대: 꽉 찬 끝은 '많음' 기준, 없으면 주의 기준의 두 배 */
+function gauge(it) {
+  if (it.warn === null || !(it.warn > 0)) return null;
+  const max = it.cap > 0 ? it.cap : it.warn * 2, pct = v => Math.min(100, v / max * 100) + '%';
+  return h('div', { class: 'gauge', role: 'img', 'aria-label': [it.order !== null ? '발주 기준 ' + fmtNum(it.order) : '', '주의 기준 ' + fmtNum(it.warn)].filter(Boolean).join(', ') },
+    h('i', { style: 'width:' + pct(it.qty) }),
+    it.order !== null ? h('u', { style: 'left:' + pct(it.order) }) : null, h('u', { style: 'left:' + pct(it.warn) }));
+}
 function itemRow(it) {
   const st = itemState(it);
   const isMemo = it.unit === MEMO, isLevel = it.unit === LEVEL;
@@ -930,21 +1005,25 @@ function itemRow(it) {
   const metaParts = [];
   if (isMemo) metaParts.push('발주 때 적어서 보내요');
   else if (isLevel) metaParts.push('대략');
-  else {
+  else if (!S.edit && it.warn !== null && !it.status) {   // 기준 숫자는 막대 눈금으로 보여주고, 편집을 켜면 글로도 나와요
+    if (it.unit && it.unit !== '개') metaParts.push(it.unit + ' 단위');
+  } else {
     if (it.unit && it.unit !== '개') metaParts.push(it.unit + ' 단위');
     if (it.cap) metaParts.push(fmtNum(it.cap) + (it.unit && it.unit !== '개' ? it.unit : '개') + '↑ 많음');
     if (it.warn !== null) metaParts.push('주의 ' + fmtNum(it.warn));
     if (it.order !== null) metaParts.push('발주 ' + fmtNum(it.order));
   }
   if (it.updAt) metaParts.push((who(it.updBy) || '누군가') + ' ' + rel(it.updAt));
-  const nameEl = h('div', { class: 'name' }, h('span', { class: 'dot ' + st }), h('span', { text: it.name }));
+  const bar = isMemo || isLevel || S.edit || it.status ? null : gauge(it);
+  if (S.tab === 'stock' && S.loc === '__low' && !S.q && !S.staleOnly) metaParts.unshift((it.tab || '재고') === '재고' ? it.loc : it.tab);
+  const nameEl = h('div', { class: 'name' }, bar ? null : h('span', { class: 'dot ' + st }), h('span', { text: it.name }));
   if (it.status) nameEl.append(h('span', { class: 'badge wait', text: '입고 대기' }));
   if (it.needCount && !S.edit) nameEl.append(h('span', { class: 'badge recount', text: '입고 · 수량 확인' }),
     h('button', { type: 'button', class: 'chk', 'aria-label': it.name + ' 수량 그대로 맞아요', onclick: () => checkItems([it]) }, '✓ 맞아요'));
   const sd = staleDays(it);
   if (sd && !S.edit) nameEl.append(h('span', { class: 'badge stale', text: sd < 0 ? '확인 필요' : sd + '일째' }),
     h('button', { type: 'button', class: 'chk', 'aria-label': it.name + ' 확인함 (수량 그대로)', onclick: () => checkItems([it]) }, '✓ 확인'));
-  row.append(h('div', { class: 'info' }, nameEl, it.note ? h('div', { class: 'note', text: it.note }) : null,
+  row.append(h('div', { class: 'info' }, nameEl, it.note ? h('div', { class: 'note', text: it.note }) : null, bar,
     h('div', { class: 'meta', text: metaParts.join(' · ') })));
 
   if (isMemo) {
@@ -1015,6 +1094,8 @@ function refreshItemViews(it) {
     if (rb) rb.textContent = recountStock().length + '개';
     const bar = document.querySelector('#staleBar b');
     if (bar) bar.textContent = staleStock().length + '개';
+    const lowChip = document.querySelector('.chip[data-loc=__low]');
+    if (lowChip) lowChip.textContent = '부족 ' + lowItems().length;
     const c = counts();
     const sum = document.querySelectorAll('.summary b');
     if (sum.length === 3) { setNumB(sum[0], c.red); setNumB(sum[1], c.orange); setNumB(sum[2], c.wait); }
@@ -1033,6 +1114,125 @@ function updateNavBadge() {
   const ordBtn = document.querySelector('#nav [data-tab=order]');
   const cnt = ordBtn.querySelector('.cnt'); if (cnt) cnt.remove();
   if (c.red) ordBtn.append(h('span', { class: 'cnt', text: String(c.red) }));
+}
+
+/* ───────── 재고 세기 ─────────
+   고른 위치의 품목을 한 화면에 하나씩 보여줘요. 숫자가 그대로면 '맞아요'(확인 표시), 달라졌으면 고쳐서 저장.
+   저장은 목록에서 누를 때와 같은 길(setQty·checkItems)을 써요. */
+function countList(loc) {
+  return sortedItems(it => (it.tab || '재고') === '재고' && it.unit !== MEMO &&
+    (loc === '__stale' ? staleDays(it) !== 0 : loc === '__all' || it.loc === loc));
+}
+function ro(t) { const k = (t.charCodeAt(t.length - 1) - 0xAC00) % 28; return k > 0 && k !== 8 ? '으로' : '로'; }   // 줄로 · 팩으로
+function countLabel(loc) { return loc === '__stale' ? '오래 안 센 것' : loc === '__all' ? '전체' : loc; }
+function countPick() {
+  const pick = loc => {
+    const n = countList(loc).length;
+    return n ? h('button', { type: 'button', class: 'pick', onclick: () => { closeModal(); countStart(loc); } }, countLabel(loc), h('span', { text: n + '개' })) : null;
+  };
+  openModal(h('div', null, h('h3', { text: '어디를 셀까요?' }),
+    ['__stale'].concat(S.data.locations, '__all').map(pick),
+    h('div', { class: 'btns' }, h('button', { type: 'button', onclick: closeModal }, '닫기'))));
+}
+function countStart(loc) {
+  const ids = countList(loc).map(it => it.id);
+  if (!ids.length) return;
+  countClose(true);
+  const el = h('div', { class: 'count', role: 'dialog', 'aria-modal': 'true', 'aria-label': '재고 세기' });
+  S.count = { loc, ids, i: 0, same: {}, sent: {}, seen: {}, from: {}, el };
+  document.body.append(el);
+  document.documentElement.style.overflow = 'hidden';
+  countDraw(0);
+}
+/* 그대로인 품목은 모아뒀다가 한 번에 '확인'으로 보내요 */
+function countFlush() {
+  const c = S.count; if (!c) return;
+  const list = Object.keys(c.same).filter(id => !c.sent[id]).map(itemById).filter(Boolean);
+  list.forEach(it => { c.sent[it.id] = 1; });
+  if (list.length) checkItems(list);
+}
+function countClose(quiet) {
+  if (!S.count) return;
+  countFlush();
+  S.count.el.remove(); S.count = null;
+  document.documentElement.style.overflow = '';
+  if (!quiet) render();
+}
+function countDraw(dir) {
+  const c = S.count, n = c.ids.length;
+  if (c.i >= n) { countFlush(); countDone(); return; }
+  const it = itemById(c.ids[c.i]);
+  if (!it) { c.ids.splice(c.i, 1); countDraw(dir); return; }
+  const isLevel = it.unit === LEVEL, unit = it.unit && !isLevel ? it.unit : '개', start = it.qty;
+  let val = isLevel ? Math.round(it.qty) : it.qty;
+  const start0 = val;
+  const as = v => Object.assign({}, it, { qty: v, needCount: null });
+  const okBtn = h('button', { type: 'button', class: 'primary', onclick: () => {
+    if (input && parseNum(input.value) === null) { input.value = fmtNum(val); input.focus(); return; }
+    if (!(it.id in c.from)) c.from[it.id] = start;
+    c.seen[it.id] = 1;
+    if (val !== start0) { delete c.same[it.id]; setLocalQty(it, val); } else c.same[it.id] = 1;
+    c.i++; countDraw(1);
+  } });
+  const state = h('div', { class: 'count-state', role: 'status' });
+  let input = null, levels = null;
+  const paint = () => {
+    const st = itemState(as(val));
+    okBtn.textContent = (isLevel ? levelName(val) : fmtNum(val) + unit) + (val === start0 ? ', 맞아요' : ro(isLevel ? levelName(val) : unit) + ' 저장');
+    state.className = 'count-state ' + st;
+    state.textContent = st === 'red' ? '발주 필요' : st === 'orange' ? '주의' : '';
+    if (input) input.className = st + (input.value.length > 3 ? ' long' : '');
+    if (levels) levels.querySelectorAll('button').forEach(b => { const on = +b.dataset.v === val; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  };
+  let control;
+  if (isLevel) {
+    control = levels = h('div', { class: 'count-lv', role: 'group', 'aria-label': it.name + ' 상태' },
+      LEVELS.map(([v, label]) => h('button', { type: 'button', 'data-v': String(v), onclick: () => { val = v; paint(); } }, label)));
+  } else {
+    input = h('input', { type: 'text', inputmode: 'decimal', value: fmtNum(val), 'aria-label': it.name + ' 수량' });
+    const set = v => { val = Math.max(0, Math.round(v * 100) / 100); input.value = fmtNum(val); paint(); };
+    input.addEventListener('focus', () => setTimeout(() => input.select(), 0));
+    input.addEventListener('input', () => { const v = parseNum(input.value); if (v !== null) val = v; paint(); });
+    input.addEventListener('blur', () => { input.value = fmtNum(val); paint(); });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { input.blur(); okBtn.click(); } });
+    control = h('div', { class: 'count-num' },
+      h('button', { type: 'button', 'aria-label': '하나 빼기', onclick: () => set(val - 1) }, '−'), input,
+      h('button', { type: 'button', 'aria-label': '하나 더하기', onclick: () => set(val + 1) }, '+'));
+  }
+  const body = h('div', { class: 'count-body' }, h('h2', { text: it.name }), it.note ? h('p', { text: it.note }) : null,
+    h('p', { text: '지난번 ' + qtyLabel(it) + (it.updAt ? ' · ' + (who(it.updBy) || '누군가') + ' ' + rel(it.updAt) : '') + (it.status ? ' · 입고 대기' : '') }), control, state);
+  c.el.replaceChildren(
+    h('div', { class: 'count-top' }, h('span', { text: (c.loc === '__stale' || c.loc === '__all' ? it.loc : c.loc) + ' ' + (c.i + 1) + '/' + n }), h('button', { type: 'button', onclick: () => countClose() }, '그만하기')),
+    h('div', { class: 'count-bar' }, h('i', { style: 'width:' + c.i / n * 100 + '%' })), body,
+    h('div', { class: 'count-foot' }, okBtn,
+      h('button', { type: 'button', disabled: !c.i, onclick: () => { c.i--; delete c.same[c.ids[c.i]]; countDraw(-1); } }, '이전'),
+      h('button', { type: 'button', onclick: () => { c.i++; countDraw(1); } }, '건너뛰기')));
+  paint();
+  countSlide(body, dir);
+  okBtn.focus({ preventScroll: true });
+}
+function countSlide(el, dir) {
+  if (!dir || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.animate({ opacity: [0, 1], transform: ['translateX(' + dir * 36 + 'px)', 'none'] }, { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+function countDone() {
+  const c = S.count, seen = Object.keys(c.seen).map(itemById).filter(Boolean);
+  const changed = seen.filter(it => c.from[it.id] !== it.qty), red = seen.filter(it => inOrder(it) && !it.status && itemState(it) === 'red').length;
+  const locs = S.data.locations, k = locs.indexOf(c.loc), next = k < 0 ? null : locs.slice(k + 1).find(l => countList(l).length);
+  const body = h('div', { class: 'count-body' }, h('h2', { text: seen.length ? seen.length + '개 셌어요' : '모두 건너뛰었어요' }),
+    seen.length ? h('p', { text: [changed.length ? '달라진 것 ' + changed.length + '개' : '모두 그대로예요', red ? '발주 필요 ' + red + '개' : ''].filter(Boolean).join(' · ') }) : null,
+    changed.length ? h('div', { class: 'card count-done' }, changed.map(it => h('div', { class: 'item' },
+      h('div', { class: 'info' }, h('div', { class: 'name', text: it.name })),
+      h('b', null, h('s', { text: qtyLabel(Object.assign({}, it, { qty: c.from[it.id] })) + ' → ' }), qtyLabel(it))))) : null);
+  const toOrder = () => { countClose(true); if (S.tab === 'order') render(); else go('order'); };
+  const main = next ? h('button', { type: 'button', class: 'primary', onclick: () => countStart(next) }, next + ' 이어서 세기')
+    : h('button', { type: 'button', class: 'primary', onclick: red ? toOrder : () => countClose() }, red ? '발주 목록 보기' : '끝내기');
+  c.el.replaceChildren(h('div', { class: 'count-top' }, h('span', { text: countLabel(c.loc) })),
+    h('div', { class: 'count-bar' }, h('i', { style: 'width:100%' })), body,
+    h('div', { class: 'count-foot' }, main,
+      h('button', { type: 'button', onclick: toOrder }, '발주 목록'), h('button', { type: 'button', onclick: () => countClose() }, '재고로 돌아가기')));
+  countSlide(body, 1);
+  main.focus({ preventScroll: true });
 }
 
 /* ── 품목 편집 창 ── */
@@ -1753,10 +1953,20 @@ applyWinter();
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
 setHH(); window.addEventListener('resize', setHH);
 S.name = who(store.get('name', ''));
+/* 허브에서 바로 들어오는 길: #order 발주, #beans 원두, #low 부족한 것만, #count 재고 세기 */
+let want = location.hash.slice(1);
+if (want) history.replaceState(null, '', location.pathname + location.search);
+if (want === 'order' || want === 'beans') S.tab = want;
+if (want === 'low') S.loc = '__low';
+function openWanted() {   // 세기는 최신 재고가 있어야 시작해요
+  if (want !== 'count' || !S.data || S.stale || !S.name) return;
+  want = ''; countPick();
+}
 showCache();
 if (!S.data) render();
 setSync();
-load().then(() => { if (!S.name) nameModal(true); });
+openWanted();
+load().then(() => { if (!S.name) nameModal(true); else openWanted(); });
 </script>
 <script src="motion.js" defer></script>
 </body>
