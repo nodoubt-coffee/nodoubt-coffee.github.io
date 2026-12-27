@@ -262,6 +262,46 @@ button.summary:active{background:#FAF9F7}
 #toast.err{background:var(--now)}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
 #toast .tbtn{background:transparent;color:#F0C48A;font-weight:800;padding:4px 6px;font-size:14px;border-radius:8px}
+/* 되돌리기: 수량을 바꾸면 바로 올라오고, 아래 가는 줄이 남은 시간이에요 */
+#undo{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:4px;
+  max-width:calc(100vw - 32px);min-height:52px;padding:0 6px 0 18px;border-radius:18px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;
+  white-space:nowrap;overflow:hidden;visibility:hidden;opacity:0;transform:translate(-50%,28px) scale(.94);
+  transition:transform .26s var(--glide),opacity .18s ease,visibility 0s .26s}
+#undo.show{visibility:visible;opacity:1;transform:translate(-50%,0);transition:transform .42s var(--spring),opacity .16s ease,visibility 0s}
+#undo .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#undo .qt2{flex:none;margin-left:4px;font-variant-numeric:tabular-nums}
+#undo .qt2 s{text-decoration:none;color:#B9B2AB}
+#undo button{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;background:transparent;color:#F0C48A;font-size:15px;font-weight:800}
+#undo svg{width:20px;height:20px;display:block}
+#undo .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#F0C48A;transform-origin:left;animation:undoleft 6s linear forwards}
+@keyframes undoleft{to{transform:scaleX(0)}}
+#undo.done{padding-right:18px}
+#undo.done svg{margin-right:4px;color:#F0C48A;animation:undospin .55s var(--glide)}
+@keyframes undospin{from{transform:rotate(360deg)}}
+.undoing #toast{bottom:calc(144px + env(safe-area-inset-bottom))}
+
+/* 또르르 구르는 숫자: 진짜 숫자 위에 잠깐 덮었다가 사라져요 */
+.ctl,.count-num,.summary div{position:relative}
+.roll,.roll em{font-style:normal}
+.roll{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;z-index:1}
+.roll .col{height:1.3em;line-height:1.3;overflow:hidden}
+.roll .col i{display:block;font-style:normal;white-space:pre}
+.roll .col em{display:block;text-align:center}
+.rolling{-webkit-text-fill-color:transparent}
+
+/* 자리를 옮기는 줄 */
+#stockList{position:relative}
+.item.moving{position:relative;z-index:1;background:var(--paper)}
+.item.moving.lift{z-index:2;border-radius:6px;box-shadow:0 0 0 10px var(--paper),0 8px 22px 8px rgba(32,28,26,.18)}
+.item.leaving{position:absolute;pointer-events:none;border-bottom:0}
+.sortbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.sortbar[hidden]{display:none}
+.sortbar button{display:flex;align-items:center;gap:5px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;font-size:14px;background:transparent;color:var(--ink-2)}
+.sortbar button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sortbar svg{width:18px;height:18px}
+.sortbar path{transition:transform .34s var(--glide)}
+.sortbar [aria-pressed=true] .a{transform:translateY(-1.5px)} .sortbar [aria-pressed=true] .b{transform:translateY(1.5px)}
+@media (prefers-reduced-motion:reduce){#undo,#undo.show,.sortbar path{transition:none}#undo .bar{display:none}#undo.done svg{animation:none}}
 #sync.warn{color:var(--now);background:var(--now-tint);font-weight:700;cursor:pointer;padding:5px 10px;border-radius:999px}
 
 /* 지난번 재고를 보여주는 동안: 기준 시각 알약 + 수정 칸 흐리게 */
@@ -346,6 +386,7 @@ button.summary:active{background:#FAF9F7}
 </nav>
 <div id="stale" role="status"></div>
 <div id="toast"></div>
+<div id="undo" role="status"></div>
 
 <script>
 'use strict';
@@ -354,6 +395,7 @@ const BEAN_GROUP = '잔커피';
 const S = {
   data: null, tab: 'stock', loc: null, edit: false, name: '',
   pending: {}, saving: 0, lastSync: null, offline: false, base: {}, unsaved: {},
+  was: {}, flying: {}, again: {}, undo: null, urgent: false,
   sel: {}, qtyText: {}, memo: {}, previewEdit: {}, log: null, modal: false, q: '',
 };
 const store = {
@@ -412,6 +454,147 @@ function toast(msg, isErr, action) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.className = ''; }, action ? 5000 : isErr ? 4000 : 2200);
 }
+const STILL = matchMedia('(prefers-reduced-motion: reduce)');
+const GLIDE = 'cubic-bezier(.22,1,.36,1)';
+
+/* ───────── 되돌리기 ─────────
+   수량을 바꾸는 순간 바로 떠요. 아직 저장 전이면 저장 자체를 취소하고, 저장된 뒤면 원래 숫자로 다시 저장해요. */
+const UNDO_MS = 6000;
+const UNDO_ICON = '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>';
+let undoTimer;
+function undoHide() {
+  clearTimeout(undoTimer); S.undo = null;
+  document.getElementById('undo').classList.remove('show');
+  document.documentElement.classList.remove('undoing');
+}
+function undoPut(done, ms, ...kids) {
+  const el = document.getElementById('undo');
+  el.replaceChildren(...kids);
+  el.className = 'show' + (done ? ' done' : '');
+  document.documentElement.classList.add('undoing');
+  clearTimeout(undoTimer); undoTimer = setTimeout(undoHide, ms);
+}
+function undoShow(it) {
+  if (S.count) return;                                        // 재고 세기엔 '이전' 버튼이 있어요
+  const from = S.base[it.id];
+  if (from === undefined || from === it.qty) { undoHide(); return; }
+  S.undo = { id: it.id, from, to: it.qty };
+  undoPut(false, UNDO_MS, h('span', { class: 'nm', text: fullName(it) }),
+    h('span', { class: 'qt2' }, h('s', { text: qtyLabel(Object.assign({}, it, { qty: from })) + ' → ' }), qtyLabel(it)),
+    h('button', { type: 'button', onclick: undoRun }, svgIcon(UNDO_ICON), '되돌리기'), h('i', { class: 'bar' }));
+}
+function undoRun() {
+  const u = S.undo, it = u && itemById(u.id);
+  if (!it) { undoHide(); return; }
+  const id = u.id;
+  if (S.pending[id] && !S.flying[id] && !S.unsaved[id] && S.base[id] === u.from) {   // 아직 안 보냈으면 없던 일로
+    clearTimeout(S.pending[id]); delete S.pending[id]; delete S.base[id];
+    Object.assign(it, S.was[id], { qty: u.from });
+    refreshItemViews(it); setSync();
+  } else { setLocalQty(it, u.from); sendQty(id); }
+  S.undo = null;
+  undoPut(true, 1600, svgIcon(UNDO_ICON), h('span', { class: 'nm', text: fullName(it) }), h('span', { class: 'qt2', text: qtyLabel(it) + ro(qtyLabel(it)) + ' 되돌렸어요' }));
+  if (S.tab === 'order') render();
+  settleList(id);
+  const row = document.querySelector('.item[data-id="' + CSS.escape(id) + '"]');
+  if (row) row.classList.add('changed');
+}
+
+/* ───────── 숫자 또르르 ─────────
+   el(숫자 칸이나 글자) 위에 자릿수마다 구르는 띠를 덮어요. 커지면 위로, 작아지면 아래로 굴러요. */
+function roll(el, from, to) {
+  if (el._roll) el._roll();
+  if (from === to || STILL.matches || !el.animate || !el.offsetWidth) return;
+  const cs = getComputedStyle(el), num = /^\d+$/.test(from) && /^\d+$/.test(to), up = !num || +to > +from;
+  const box = h('em', { class: 'roll', 'aria-hidden': 'true' });
+  Object.assign(box.style, { left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
+    fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing, fontVariantNumeric: 'tabular-nums', color: cs.color, justifyContent: el.tagName === 'INPUT' ? 'center' : 'flex-start' });
+  const cols = num ? Array.from(to).map((c, i) => [from[from.length - to.length + i] || ' ', c]) : [[from, to]];
+  const strips = [];
+  cols.forEach(([a, b]) => {
+    const seq = [a];
+    if (a !== b) {
+      if (num && a !== ' ') for (let d = +a; d !== +b;) { d = (d + (up ? 1 : 9)) % 10; seq.push(String(d)); }
+      else seq.push(b);
+    }
+    if (!up) seq.reverse();
+    const strip = h('i', null, seq.map(t => h('em', { text: t })));
+    box.append(h('em', { class: 'col' }, strip));
+    if (seq.length > 1) strips.push([strip, seq.length]);
+  });
+  const clear = () => { box.remove(); el.classList.remove('rolling'); el.removeEventListener('focus', clear); if (el._roll === clear) el._roll = null; };
+  el._roll = clear;
+  el.addEventListener('focus', clear);
+  el.classList.add('rolling');
+  el.parentElement.append(box);
+  let longest = null, most = 0;
+  strips.forEach(([s, n]) => {
+    const far = 'translateY(' + -(n - 1) / n * 100 + '%)', ms = Math.min(640, 280 + 45 * (n - 1));
+    const a = s.animate({ transform: up ? ['none', far] : [far, 'none'] }, { duration: ms, easing: GLIDE, fill: 'both' });
+    if (ms > most) { most = ms; longest = a; }
+  });
+  if (longest) longest.onfinish = clear; else clear();
+}
+
+/* ───────── 줄이 미끄러지며 자리 옮기기 ─────────
+   바꾸기 전 자리를 재 두고(snapRows), 바꾼 뒤 옛 자리에서 새 자리로 움직여요(playRows). */
+function rowKey(el) { return el.dataset.id || el.dataset.k; }
+function rowEls(root) { return Array.from(root.querySelectorAll('.item[data-id],.label[data-k]')); }
+function snapRows() {
+  const box = document.getElementById('stockList'); if (!box) return null;
+  const card = box.querySelector('.card'), m = new Map();
+  rowEls(box).forEach(el => m.set(rowKey(el), { el, top: el.getBoundingClientRect().top }));
+  return { m, keys: Array.from(m.keys()).join('|'), h: card ? card.offsetHeight : 0 };
+}
+function playRows(old, mover) {
+  const box = document.getElementById('stockList');
+  if (!old || !box || STILL.matches || !box.animate) return;
+  const els = rowEls(box), keys = els.map(rowKey);
+  if (keys.join('|') === old.keys) return;
+  const card = box.querySelector('.card'), t = { duration: 460, easing: GLIDE };
+  const tops = els.map(el => el.getBoundingClientRect().top), boxTop = box.getBoundingClientRect().top, newH = card.offsetHeight;
+  els.forEach((el, i) => {
+    const o = old.m.get(keys[i]);
+    if (!o) { el.animate({ opacity: [0, 1] }, { duration: 260, delay: 120, fill: 'backwards' }); return; }
+    const dy = o.top - tops[i];
+    if (Math.abs(dy) < 1) return;
+    const cls = keys[i] === mover ? ['moving', 'lift'] : ['moving'];
+    if (el.dataset.id) el.classList.add(...cls);
+    const a = el.animate({ transform: ['translateY(' + dy + 'px)', 'none'] }, t);
+    a.onfinish = () => el.classList.remove('moving', 'lift');
+  });
+  old.m.forEach((o, k) => {                                   // 목록에서 빠진 품목은 제자리에서 옅어져요
+    if (keys.indexOf(k) >= 0 || !o.el.dataset.id) return;
+    const g = o.el; g.removeAttribute('data-id'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    g.className += ' leaving';
+    Object.assign(g.style, { top: o.top - boxTop + 'px', left: '20px', right: '20px' });
+    box.append(g);
+    g.animate({ opacity: [1, 0], transform: ['none', 'translateX(40px)'] }, { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove();
+  });
+  if (Math.abs(newH - old.h) > 1) card.animate({ height: [old.h + 'px', newH + 'px'] }, t);
+}
+/* 누르는 도중엔 줄이 도망가지 않게, 손을 뗀 뒤에만 자리를 옮겨요 */
+let settleTimer, finger = false;
+document.addEventListener('pointerdown', () => { finger = true; }, true);
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { finger = false; }, true));
+function settleList(mover) {
+  clearTimeout(settleTimer);
+  const box = document.getElementById('stockList');
+  if (!box || S.tab !== 'stock' || S.q || !(S.loc === '__low' || S.urgent)) return;
+  if (Object.keys(S.pending).length) return;                  // 다른 품목을 아직 누르는 중: 그 품목이 끝날 때 같이
+  const a = document.activeElement;
+  if (finger || (a && a.tagName === 'INPUT' && box.contains(a))) { settleTimer = setTimeout(() => settleList(mover), 500); return; }
+  const next = stockList();
+  if (rowEls(next).map(rowKey).join('|') === rowEls(box).map(rowKey).join('|')) return;
+  swapList(next, mover);
+}
+function swapList(next, mover) {
+  const box = document.getElementById('stockList'), main = document.getElementById('main'), old = snapRows();
+  main.style.minHeight = main.offsetHeight + 'px';            // 목록이 짧아져도 화면이 튀지 않게
+  box.replaceChildren(next);
+  playRows(old, mover);
+}
+
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
 function rel(ts) {
@@ -601,7 +784,10 @@ function load() {
     saveUnsaved();
     const main = document.getElementById('main'), wasSkel = !!main.querySelector('.skel');
     const a = document.activeElement, caret = a && a.id === 'q' ? a.selectionStart : null;
+    const rows = before || wasSkel ? null : snapRows();
     render(); setSync();
+    if (rows) playRows(rows);
+    if (S.undo) { const u = itemById(S.undo.id); if (!u || u.qty !== S.undo.to) undoHide(); }   // 그사이 다른 사람이 바꿨으면 되돌리기를 거둬요
     if (caret !== null) { const q = document.getElementById('q'); if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(caret, caret); } }
     if (before) flashChanged(before);
     if (wasSkel && main.firstElementChild) main.firstElementChild.classList.add('arrive');
@@ -631,15 +817,16 @@ function saveUnsaved() { store.set('unsaved', JSON.stringify(S.unsaved)); }
 try { S.unsaved = JSON.parse(store.get('unsaved', '{}')) || {}; } catch (e) { S.unsaved = {}; }
 function scheduleQty(it) {
   clearTimeout(S.pending[it.id]);
-  S.pending[it.id] = setTimeout(() => sendQty(it.id), 1500);
+  S.pending[it.id] = setTimeout(() => { sendQty(it.id); settleList(it.id); }, 1500);
   setSync();
 }
 function sendQty(id) {
   clearTimeout(S.pending[id]); delete S.pending[id];
   const it = itemById(id); if (!it) return;
+  if (S.flying[id]) { S.again[id] = 1; return; }   // 앞선 저장이 끝나면 이어서 보내요 (순서가 엇갈리지 않게)
   const qty = it.qty, base = id in S.base ? S.base[id] : null;
   if (base === qty && !S.unsaved[id]) { delete S.base[id]; return; }   // 눌렀다가 원래대로 돌려놓은 경우
-  S.saving++; setSync();
+  S.saving++; S.flying[id] = 1; setSync();
   api('setQty', id, qty, S.name, base).then(upd => {
     S.offline = false; S.lastSync = Date.now();
     delete S.unsaved[id]; saveUnsaved();
@@ -647,7 +834,7 @@ function sendQty(id) {
     if (!cur) return;
     if (upd && upd.conflict) {          // 그사이 다른 사람이 바꿨어요
       const mine = cur.qty;                 // 이 폰에서 마지막으로 맞춘 숫자
-      delete S.base[id];
+      delete S.base[id]; undoHide();
       clearTimeout(S.pending[id]); delete S.pending[id];
       Object.assign(cur, upd); delete cur.conflict;
       refreshItemViews(cur);
@@ -657,15 +844,16 @@ function sendQty(id) {
     if (S.pending[id] || cur.qty !== qty) { S.base[id] = qty; return; }   // 저장 중에 또 눌렀으면 다음 저장 기준은 방금 저장한 값
     delete S.base[id];
     Object.assign(cur, upd); refreshItemViews(cur);
-    if (base !== null && base !== qty) {
-      toast(cur.name + ' ' + qtyLabel(Object.assign({}, cur, { qty: base })) + ' → ' + qtyLabel(cur), false,
-        { label: '되돌리기', fn: () => { setLocalQty(cur, base); sendQty(id); } });
-    }
   }).catch(e => {
     S.unsaved[id] = { qty: qty, base: base }; saveUnsaved();
     S.offline = true;
     toast('저장 못 했어요. 연결되면 다시 보낼게요 (위의 빨간 표시를 눌러도 돼요)', true);
-  }).finally(() => { S.saving--; setSync(); });
+  }).finally(() => {
+    S.saving--; delete S.flying[id];
+    const more = S.again[id]; delete S.again[id];
+    if (more && (id in S.base || S.unsaved[id])) sendQty(id);
+    setSync();
+  });
 }
 /* 다른 사람이 먼저 바꿨을 때: 어느 숫자가 맞는지 고르게 해요 */
 function conflictModal(it, mine) {
@@ -866,6 +1054,12 @@ function viewStock() {
     } else chips.scrollLeft = S.chipScroll || 0;
   });
 
+  wrap.append(h('div', { class: 'sortbar', id: 'sortBar', hidden: !!S.q || S.loc === '__low' },   // '부족'은 원래 급한 순
+    h('button', { type: 'button', class: 'look', 'aria-pressed': String(S.urgent), onclick: e => {
+      S.urgent = !S.urgent; store.set('urgent', S.urgent ? '1' : '');
+      e.currentTarget.setAttribute('aria-pressed', S.urgent);
+      swapList(stockList());
+    } }, svgIcon('<path class="a" d="M8 20V5M4 9l4-4 4 4"/><path class="b" d="M16 4v15M12 15l4 4 4-4"/>'), '급한 순')));
   wrap.append(h('div', { id: 'stockList' }, stockList()));
   if (S.edit) {
     wrap.append(h('button', { type: 'button', class: 'primary', style: 'width:100%',
@@ -877,7 +1071,11 @@ function viewStock() {
 function okIcon() { return isWinter() ? ' ⛄' : ''; }
 /* 요약 숫자: 0이면 흐리게 */
 function numB(n) { return h('b', { class: n ? null : 'zero', text: String(n) }); }
-function setNumB(b, n) { b.textContent = n; b.classList.toggle('zero', !n); }
+function setNumB(b, n) {
+  const from = b.textContent, to = String(n);
+  if (from === to) return;
+  b.textContent = to; b.classList.toggle('zero', !n); roll(b, from, to);
+}
 
 /* ── 품목 찾기 ── */
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -899,6 +1097,8 @@ function searchBox() {
     clear.hidden = !S.q;
     const chips = document.getElementById('locChips');
     if (chips) chips.hidden = !!S.q;
+    const sb = document.getElementById('sortBar');
+    if (sb) sb.hidden = !!S.q || S.loc === '__low';
     const box = document.getElementById('stockList');
     if (box) box.replaceChildren(stockList());
   };
@@ -939,7 +1139,7 @@ function stockList() {
     if (!low.length) card.append(h('div', { class: 'empty', text: '부족한 품목이 없어요' + okIcon() }));
     [['red', '발주 필요'], ['orange', '주의']].forEach(([st, label]) => {
       const part = low.filter(it => itemState(it) === st);
-      if (part.length) card.append(h('div', { class: 'label', text: label + ' ' + part.length }), ...part.map(it => itemRow(it)));
+      if (part.length) card.append(h('div', { class: 'label', 'data-k': label, text: label + ' ' + part.length }), ...part.map(it => itemRow(it)));
     });
     frag.append(card);
     return frag;
@@ -947,11 +1147,16 @@ function stockList() {
   const locs = S.data.locations;
   const list = sortedItems(it => (it.tab || '재고') === '재고' &&
     (S.loc === '__all' || (S.loc === '__etc' ? locs.indexOf(it.loc) < 0 : it.loc === S.loc)));
+  if (S.urgent) {                                             // 급한 순: 발주 필요 → 주의 → 나머지. '전체'에선 위치 안에서만
+    const at = Array.from(new Set(list.map(it => it.loc)));
+    const rank = it => { const st = it.status ? '' : itemState(it); return st === 'red' ? 0 : st === 'orange' ? 1 : 2; };
+    list.sort((a, b) => (S.loc === '__all' ? at.indexOf(a.loc) - at.indexOf(b.loc) : 0) || rank(a) - rank(b));
+  }
   if (!list.length) card.append(h('div', { class: 'empty', text: S.edit ? '아래 버튼으로 품목을 추가해보세요.' : '이 위치엔 아직 품목이 없어요. 위의 편집을 눌러 추가할 수 있어요.' }));
   let lastLoc = null;
   list.forEach(it => {
     if (S.loc === '__all' && it.loc !== lastLoc) {
-      card.append(h('div', { class: 'label', text: it.loc || '위치 없음' }));
+      card.append(h('div', { class: 'label', 'data-k': 'loc ' + it.loc, text: it.loc || '위치 없음' }));
       lastLoc = it.loc;
     }
     card.append(itemRow(it));
@@ -1018,7 +1223,7 @@ function gauge(it) {
 function itemRow(it) {
   const st = itemState(it);
   const isMemo = it.unit === MEMO, isLevel = it.unit === LEVEL;
-  const row = h('div', { class: 'item ' + st + (isMemo ? ' memo' : ''), 'data-id': it.id });
+  const row = h('div', { class: 'item ' + st + (isMemo ? ' memo' : ''), 'data-id': it.id, 'data-st': st, 'data-q': isMany(it) ? '많음' : fmtNum(it.qty) });
   const metaParts = [];
   if (isMemo) metaParts.push('발주 때 적어서 보내요');
   else if (isLevel) metaParts.push('대략');
@@ -1085,11 +1290,12 @@ function editBtn(it) {
 function setLocalQty(it, n) {
   n = Math.round(n * 100) / 100;
   if (n === it.qty) { refreshItemViews(it); return; }
-  if (!(it.id in S.base)) S.base[it.id] = it.qty;   // 처음 손대기 전에 보던 숫자 (동시 수정 확인용)
+  if (!(it.id in S.base)) { S.base[it.id] = it.qty; S.was[it.id] = { updAt: it.updAt, updBy: it.updBy, needCount: it.needCount }; }   // 처음 손대기 전에 보던 숫자 (동시 수정 확인용)
   it.qty = n;
   it.updAt = Date.now(); it.updBy = S.name; it.needCount = null;
   refreshItemViews(it);
   scheduleQty(it);
+  undoShow(it);
 }
 function saveMemo(it, memo) {
   if (memo === (it.memo || '')) return;
@@ -1105,7 +1311,18 @@ function refreshItemViews(it) {
   const old = document.querySelector('.item[data-id="' + CSS.escape(it.id) + '"]');
   const a = document.activeElement;
   const focused = old && old.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
-  if (old && !focused) old.replaceWith(itemRow(it));
+  if (old && !focused) {
+    const row = itemRow(it), was = old.querySelector('.ctl input'), now = row.querySelector('.ctl input');
+    // 보이는 게 그대로면 줄을 새로 끼우지 않아요 (움직이던 게 끊기지 않게)
+    if (!(was && now && was.value === now.value && old.dataset.st === row.dataset.st && old.innerHTML === row.innerHTML)) {
+      const bar = old.querySelector('.gauge i'), w = bar && bar.offsetWidth;
+      if (was && was._roll) was._roll();
+      old.replaceWith(row);
+      if (was && now) roll(now, old.dataset.q, now.value);
+      const bar2 = row.querySelector('.gauge i');
+      if (bar && bar2 && !STILL.matches && bar2.animate && w !== bar2.offsetWidth) bar2.animate({ width: [w + 'px', bar2.offsetWidth + 'px'] }, { duration: 340, easing: GLIDE });
+    }
+  }
   if (S.tab === 'stock') {
     const rb = document.querySelector('#recountBar b');
     if (rb) rb.textContent = recountStock().length + '개';
@@ -1207,7 +1424,7 @@ function countDraw(dir) {
       LEVELS.map(([v, label]) => h('button', { type: 'button', 'data-v': String(v), onclick: () => { val = v; paint(); } }, label)));
   } else {
     input = h('input', { type: 'text', inputmode: 'decimal', value: fmtNum(val), 'aria-label': it.name + ' 수량' });
-    const set = v => { val = Math.max(0, Math.round(v * 100) / 100); input.value = fmtNum(val); paint(); };
+    const set = v => { const from = fmtNum(val); val = Math.max(0, Math.round(v * 100) / 100); input.value = fmtNum(val); paint(); roll(input, from, input.value); };
     input.addEventListener('focus', () => setTimeout(() => input.select(), 0));
     input.addEventListener('input', () => { const v = parseNum(input.value); if (v !== null) val = v; paint(); });
     input.addEventListener('blur', () => { input.value = fmtNum(val); paint(); });
@@ -1981,6 +2198,7 @@ applyWinter();
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
 setHH(); window.addEventListener('resize', setHH);
 S.name = who(store.get('name', ''));
+S.urgent = store.get('urgent', '') === '1';
 /* 허브에서 바로 들어오는 길: #order 발주, #beans 원두, #low 부족한 것만, #count 재고 세기 */
 let want = location.hash.slice(1);
 if (want) history.replaceState(null, '', location.pathname + location.search);
