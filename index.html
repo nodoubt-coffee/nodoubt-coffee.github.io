@@ -135,6 +135,10 @@ html.intro #tint,html.intro #tint2{background:var(--brick)}
 html.intro.xmas-intro #tint{background:#1B2640}
 html.intro.xmas-intro #tint2{background:#E9ECF0}
 html.intro.xmas-intro #intro .curtain{background:#1B2640}   /* 밤하늘 맨 윗색과 같게: 상단바와 이음매가 안 보여요 */
+/* 새해: 크림색 하늘, 맨 아래는 언덕색 */
+html.intro.sheep-intro #tint{background:#FBF1E2}
+html.intro.sheep-intro #tint2{background:#D98E6C}
+html.intro.sheep-intro #intro .curtain{background:#FBF1E2}
 html.intro #tint.done.done,html.intro #tint2.done.done{background:var(--wall)}
 html.intro{overflow:hidden}
 html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none}
@@ -149,18 +153,25 @@ html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:ce
 #intro .rocket svg,#intro .bn svg{display:block}
 #intro .bn{opacity:0}
 #intro .puff{border-radius:50%;background:#E9ECF0;opacity:0}
+#intro .shp,#intro .zz{position:absolute;left:0;top:0}
+#intro .shp svg,#intro .zz svg{display:block}
+#intro .zz{opacity:0}
 #intro .iw b,#intro .iw .rs{display:block;background:#fff;-webkit-mask:var(--logo) no-repeat;mask:var(--logo) no-repeat}
 #intro .iw b{width:100%;height:100%}
-#intro .iw .rs{position:absolute;left:0;right:0;bottom:0;height:22%;-webkit-mask-position:0 100%;mask-position:0 100%;-webkit-mask-size:100% auto;mask-size:100% auto}
+#intro .iw .rs{position:absolute;left:0;right:0;bottom:0;height:27%;-webkit-mask-position:0 100%;mask-position:0 100%;-webkit-mask-size:100% auto;mask-size:100% auto}
 </style>
 <script>
 const XMAS_MONTHS = [12];    // 크리스마스 인트로가 나오는 달 (빈 칸 [] 이면 항상 평소 인트로)
+const SHEEP_DAYS = ['2027-01-01', '2027-02-09'];    // 붉은 양의 해 인트로가 나오는 첫날·마지막 날 (설 연휴까지)
 /* 첫화면 인트로: 이 탭에서 처음 열 때만, '동작 줄이기'면 생략 */
 try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('intro'); sessionStorage.setItem('ndhub_intro', '1');
   const night = XMAS_MONTHS.indexOf(new Date().getMonth() + 1) >= 0;
-  if (night) document.documentElement.classList.add('xmas-intro');
-  document.querySelector('meta[name=theme-color]').content = night ? '#1B2640' : '#893224'; } } catch (e) {}
+  const now = new Date(), ymd = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const sheep = ymd >= SHEEP_DAYS[0] && ymd <= SHEEP_DAYS[1];
+  if (sheep) document.documentElement.classList.add('sheep-intro');
+  else if (night) document.documentElement.classList.add('xmas-intro');
+  document.querySelector('meta[name=theme-color]').content = sheep ? '#FBF1E2' : night ? '#1B2640' : '#893224'; } } catch (e) {}
 </script>
 </head>
 <body>
@@ -496,22 +507,24 @@ applyWinter();
    평소: 버건디 → No Doubt 한 자씩 → 원두가 글자 위를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 → COFFEE ROASTERS 슬며시
    12월: 겨울밤 풍경(산·눈 비탈·눈사람·선물상자·오두막) 위로 로켓 썰매 산타가 원두를 뿌리며 지나가고,
          지나간 자리에 No Doubt → COFFEE ROASTERS
+   2027 새해(1/1~2/9): 줄에 매달린 2027이 내려오고, 2엔 매달린 양·0 위엔 자는 아기 양·7엔 꼭 안은 양
    끝은 같아요: 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 */
 (function () {
   'use strict';
   const SLOW = 1;              // 빠르기: 1이 기본, 2면 두 배 느리게
   const root = document.documentElement, box = document.getElementById('intro');
-  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro', 'xmas-intro'); document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; return; }
+  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro', 'xmas-intro', 'sheep-intro'); document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; return; }
   const app = document.querySelector('.wrap'), logo = app.querySelector('.logo');
   const LETTERS = [[4, 71], [79, 121], [158, 220], [230, 271], [280, 329], [337, 379], [389, 416]];  // 로고 그림(421×134) 속 글자 자리
   const W = 421, H = 134, BRICK = '#893224';
-  const XMAS = root.classList.contains('xmas-intro');
+  const XMAS = root.classList.contains('xmas-intro'), SHEEP = root.classList.contains('sheep-intro');
+  const INK = SHEEP ? BRICK : '#fff';   // 인트로에서 로고 글자색
   const barWall = () => { document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; };
   const anims = [];
   const go = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); a.playbackRate = 1 / SLOW; anims.push(a); return a; };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const tint = document.getElementById('tint'), tint2 = document.getElementById('tint2');
-  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; barWall(); root.classList.remove('intro', 'xmas-intro'); box.remove(); }
+  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; barWall(); root.classList.remove('intro', 'xmas-intro', 'sheep-intro'); box.remove(); }
 
   box.style.setProperty('--logo', 'url("' + logo.src + '")');
   const curtain = box.firstElementChild;
@@ -535,7 +548,9 @@ applyWinter();
   const BEAN = (fill, line) => '<svg viewBox="-12 -12 24 24" width="100%" height="100%"><ellipse rx="10" ry="7" fill="' + fill + '"/><path d="M-8.5 1.5C-4-2.5 3 3.5 8.5-1.5" stroke="' + line + '" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
   const add = (parent, html, cls) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent.appendChild(d); return d; };
 
-  const at = XMAS ? xmas() : bounce();
+  paint.forEach(el => { el.style.background = INK; });
+
+  const at = SHEEP ? sheep() : XMAS ? xmas() : bounce();
 
   /* 평소: 원두 퉁퉁퉁 */
   function bounce() {
@@ -642,6 +657,127 @@ applyWinter();
     return 3400;
   }
 
+  /* 2027 새해: 줄에 매달린 2027과 양 셋 */
+  function sheep() {
+    // 몽글몽글한 양털 윤곽: 타원 둘레에 n개의 둥근 결
+    function wool(cx, cy, rx, ry, n, rot) {
+      let d = '', p0;
+      for (let i = 0; i <= n; i++) {
+        const a = (rot || 0) + i / n * Math.PI * 2, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+        if (!i) { d = `M${x.toFixed(1)} ${y.toFixed(1)}`; } else { const r = Math.hypot(x - p0[0], y - p0[1]) * .56; d += `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`; }
+        p0 = [x, y];
+      }
+      return d + 'z';
+    }
+    const RED = { w: '#CF4A38', d: '#B23A2B', l: '#DE6A55', f: '#FBE6D3', ear: '#F6D6BE', e: '#F3C6AE', leg: '#F3D3BC' };
+    const CREAM = { w: '#FFF8EC', d: '#EBDCC6', l: '#FFFFFF', f: '#F6D3BD', ear: '#F2C8AF', e: '#EDB9A0', leg: '#EBC5AE' };
+    const curl = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-4 1a4 4 0 1 1 5 3.6" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
+    const beanMark = (x, y, r, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><ellipse rx="5" ry="3.6" fill="#6B3E26"/><path d="M-4.2.8C-2-1.4 1.6 1.7 4.2-.8" stroke="#F3E0C4" stroke-width="1" fill="none" stroke-linecap="round"/></g>`;
+    const cloud = (x, y, s, f, o) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-34 10q-10 0-10-9t10-9q2-13 15-13 9 0 13 7 4-4 10-4 10 0 12 9 14-1 14 10 0 9-10 9z" fill="${f}" opacity="${o || 1}"/>`;
+    // 앞을 보는 양 (hat: gat | jok | '')
+    function sheepFront(C, hat) {
+      const GAT = `<path d="M-27 -62Q0 -55 27 -62Q0 -70-27 -62z" fill="#2B2422"/><path d="M-11 -63.5L-9 -82Q0 -85 9 -82L11 -63.5Q0 -60-11 -63.5z" fill="#37302D"/><path d="M-11 -65.5Q0 -62 11 -65.5" fill="none" stroke="#8B2F22" stroke-width="2.2"/><path d="M-17 -60Q-19 -38-3 -29M17 -60Q19 -38 3 -29" fill="none" stroke="#2B2422" stroke-width="1.1"/>`;
+      const JOK = `<path d="M-9 -64Q-10 -74 0 -74T9 -64Q0 -60.5-9 -64z" fill="#2F4A46"/><path d="M-9 -65Q0 -61.5 9 -65" fill="none" stroke="#E3B04F" stroke-width="1.6"/><circle cy="-69" r="2.4" fill="#CF4A38"/><circle cx="-5.5" cy="-68" r="1.2" fill="#F3E0C4"/><circle cx="5.5" cy="-68" r="1.2" fill="#F3E0C4"/><circle cy="-75.5" r="2" fill="#E3B04F"/>`;
+      return `<svg viewBox="-34 -86 68 88" width="100%" height="100%" overflow="visible">
+    <path d="M-9 -9v6M9 -9v6" stroke="${C.leg}" stroke-width="7"/><path d="M-12.5 -4h7v2q0 2-2 2h-3q-2 0-2-2zM5.5 -4h7v2q0 2-2 2h-3q-2 0-2-2z" fill="#5B3427"/>
+    <path d="${wool(0, -21, 20, 14.5, 11, .28)}" fill="${C.w}"/>${curl(-11, -15, .9, C.d)}${curl(12, -17, .8, C.d)}
+    <path d="M-11 -28Q0 -22 11 -28" fill="none" stroke="${C === RED ? '#FFF3DF' : '#B23A2B'}" stroke-width="2.8" stroke-linecap="round"/>${beanMark(0, -22, 90, .85)}
+    <g class="hd" style="transform-origin:0px -26px">
+    <path d="${wool(0, -45, 22, 17.5, 12, .26)}" fill="${C.w}"/>
+    <path d="M-15 -47Q-29 -50-31 -41Q-25 -35-14 -41z" fill="${C.ear}"/><path d="M-18 -45Q-26 -46-27.5 -41.5Q-23 -39-16 -41.5z" fill="${C.e}"/>
+    <path d="M15 -47Q29 -50 31 -41Q25 -35 14 -41z" fill="${C.ear}"/><path d="M18 -45Q26 -46 27.5 -41.5Q23 -39 16 -41.5z" fill="${C.e}"/>
+    <path d="M-16 -44Q-16 -54 0 -54T16 -44Q16 -30 0 -30T-16 -44z" fill="${C.f}"/>
+    <path d="${wool(0, -56, 13, 5, 8, .2)}" fill="${C.l}"/>
+    ${hat === 'jok' || hat === 'gat' ? '' : `<path d="M-15 -57a5.5 5.5 0 1 0 1 8a2.8 2.8 0 1 0-4-1M15 -57a5.5 5.5 0 1 1-1 8a2.8 2.8 0 1 1 4-1" fill="none" stroke="#E3B04F" stroke-width="3.2" stroke-linecap="round"/>`}
+    <g class="eyes"><ellipse cx="-6.5" cy="-43" rx="1.6" ry="2.1" fill="#3A2320"/><ellipse cx="6.5" cy="-43" rx="1.6" ry="2.1" fill="#3A2320"/></g>
+    <path d="M-1.6 -39.5L0 -38l1.6-1.5M0 -38v1.4q-1.5 1.700-3.2.4M0 -36.6q1.5 1.700 3.2.4" fill="none" stroke="#7A3B2E" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="-11" cy="-38" rx="2.900" ry="1.900" fill="#EE9A84" opacity=".7"/><ellipse cx="11" cy="-38" rx="2.900" ry="1.900" fill="#EE9A84" opacity=".7"/>
+    ${hat === 'gat' ? GAT : hat === 'jok' ? JOK : ''}</g></svg>`;
+    }
+    const HANG = { gat: 17, jok: 8, '': 0 };
+    function sheepHang(C, hat) {
+      const f = sheepFront(C, hat), a = f.indexOf('<g class="hd"'), L = HANG[hat];   // L: 모자 쓴 만큼 팔을 길게
+      const head = f.slice(a, f.lastIndexOf('</g>') + 4);
+      const legs = [-8, 8].map(x => `<g class="dl" style="transform-box:fill-box;transform-origin:50% 0"><path d="M${x} 66v10" stroke="${C.leg}" stroke-width="7"/><path d="M${x - 3.5} 75h7v2.5q0 2.500-2.500 2.500h-2q-2.500 0-2.500-2.500z" fill="#5B3427"/></g>`).join('').replace(/\.500/g, '.5');
+      return `<svg viewBox="-34 0 68 82" width="100%" height="100%" overflow="visible">
+    <path d="M-9 1Q-13 14-11 ${42 + L}M9 1Q13 14 11 ${42 + L}" fill="none" stroke="${C.w}" stroke-width="8.5" stroke-linecap="round"/>
+    <g transform="translate(0 ${L})">${legs}<path d="${wool(0, 56, 18, 15, 11, .28)}" fill="${C.w}"/>${curl(-9, 62, .9, C.d)}${curl(10, 58, .8, C.d)}
+    <path d="M-11 47Q0 53 11 47" fill="none" stroke="${C === RED ? '#FFF3DF' : '#B23A2B'}" stroke-width="2.8" stroke-linecap="round"/>${beanMark(0, 53, 90, .85)}
+    <g transform="translate(0 75)">${head}</g></g>
+    <path d="M-12.500 -3h7v4.500q0 2-2 2h-3q-2 0-2-2zM5.500 -3h7v4.500q0 2-2 2h-3q-2 0-2-2z" fill="#5B3427"/></svg>`.replace(/\.500/g, '.5');
+    }
+    // 머리만. eye: sleep(잠) | happy(웃음)
+    function sheepHead(C, hat, eye) {
+      const f = sheepFront(C, hat), h = f.slice(f.indexOf('<g class="hd"'), f.lastIndexOf('</g>') + 4);
+      if (!eye) return h;
+      const arc = eye === 'sleep' ? 'M-9 -43.5q2.500 2.800 5 0M4 -43.5q2.500 2.800 5 0' : 'M-9 -42q2.500-3.200 5 0M4 -42q2.500-3.200 5 0';
+      return h.replace(/<g class="eyes">.*?<\/g>/, `<path d="${arc.replace(/00\b/g, '')}" fill="none" stroke="#3A2320" stroke-width="1.5" stroke-linecap="round"/>`);
+    }
+    const HOOF = '#5B3427';
+    // 기둥을 옆에서 꼭 안은 양
+    function sheepHug(C, hat) {
+      const limb = (d, x, y, r) => `<path d="${d}" fill="none" stroke="${C.l}" stroke-width="8" stroke-linecap="round"/><path transform="translate(${x} ${y}) rotate(${r})" d="M-3.6 -3.6h4.400q3 0 3 3.600t-3 3.600h-4.400z" fill="${HOOF}"/>`.replace(/00\b/g, '');
+      return `<svg viewBox="-20 -50 70 90" width="100%" height="100%" overflow="visible">
+    <path d="${wool(41, 21, 5, 4.6, 6, .3)}" fill="${C.l}"/><path d="${wool(26, 14, 15, 16, 11, .28)}" fill="${C.w}"/>${curl(28, 14, .9, C.d)}${curl(33, 22, .75, C.d)}
+    ${limb('M24 27Q8 32-7 26', -10, 25, 190)}
+    <g class="nod" style="transform-origin:24px 0"><g transform="translate(25 25) rotate(-9 0 -40)">${sheepHead(C, hat, 'happy')}</g></g>
+    ${limb('M25 8Q8 12-8 6', -11, 5, 190)}</svg>`;
+    }
+    // 엎드려 자는 양
+    function sheepSleep(C) {
+      return `<svg viewBox="-36 -40 72 50" width="100%" height="100%" overflow="visible">
+    <path d="M23 -7Q29 -3 29 5" fill="none" stroke="${C.d}" stroke-width="7" stroke-linecap="round"/><path d="M25.5 4h7v3q0 2-2 2h-3q-2 0-2-2z" fill="${HOOF}"/>
+    <g class="breath" style="transform-origin:8px 0"><path d="${wool(31, -13, 4.5, 4.2, 6, .3)}" fill="${C.l}"/><path d="${wool(9, -12, 20, 12, 11, .15)}" fill="${C.w}"/>${curl(12, -13, .9, C.d)}${curl(22, -9, .7, C.d)}</g>
+    <path d="M-6 -5Q-24 -2-28 5" fill="none" stroke="${C.d}" stroke-width="7" stroke-linecap="round"/><path d="M-31.5 4h7v3q0 2-2 2h-3q-2 0-2-2z" fill="${HOOF}"/>
+    <g transform="translate(-13 21) rotate(-10 0 -40) scale(.82)">${sheepHead(C, '', 'sleep')}</g></svg>`;
+    }
+    // 살랑살랑: 시간이 갈수록 잦아드는 흔들림
+    function sway(el, amp, per, phase, t0, dur, decay, floor) {
+      const n = Math.ceil(dur / 60), kf = [];
+      for (let i = 0; i <= n; i++) { const t = dur * i / n, ease = Math.min(1, t / 260), A = Math.max(floor || 0, amp * Math.exp(-t * (decay || 0))); kf.push({ transform: `rotate(${(ease * A * Math.sin(phase + t / per * Math.PI * 2)).toFixed(2)}deg)` }); }
+      return go(el, kf, { delay: t0, duration: dur, easing: 'linear' });
+    }
+    function dangleLegs(root, t0, dur, per) { root.querySelectorAll('.dl').forEach((l, i) => sway(l, 17, per || 760, i * .9 + 1, t0, dur, .0002, 8)); }
+
+      const vw = innerWidth, vh = innerHeight, c = curtain;
+      c.style.overflow = 'hidden';
+      const vb = `<svg viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}" overflow="visible">`;   // 픽셀 고정 (12월 인트로와 같은 까닭)
+      add(c, vb + `<circle cx="${vw * .5}" cy="${vh * .32}" r="${vw * .42}" fill="#F8DFC0"/>` + cloud(vw * .13, vh * .11, .9, '#fff') + cloud(vw * .88, vh * .49, .8, '#fff') + `<path d="M0 ${vh * .87}C${vw * .22} ${vh * .8} ${vw * .45} ${vh * .84} ${vw * .62} ${vh * .87}S${vw * .9} ${vh * .885} ${vw} ${vh * .85}V${vh + 60}H0z" fill="#EFC9A4"/><path d="M0 ${vh * .94}C${vw * .25} ${vh * .98} ${vw * .5} ${vh * .95} ${vw * .68} ${vh * .92}S${vw * .92} ${vh * .9} ${vw} ${vh * .91}V${vh + 60}H0z" fill="#D98E6C"/></svg>`, 'layer');
+      const DG = { 2: 'M12 28Q12 11 30 11T48 28Q48 42 13 79H50', 0: 'M30 11Q49 11 49 45T30 79Q11 79 11 45T30 11z', 7: 'M11 11H50Q31 42 27 79' };
+      const dw = Math.min(vw * .19, 82), dh = dw * 1.5, gap = vw * .205, k = dw / 60, y0 = vh * .22, LAG = [0, 110, 220, 330], T0 = 200, AT = 3900, END = AT + 700;
+      const Z = Math.min(vw * .235, 98);
+      w.style.top = Math.max(vh * .13, y0 + 14 + dh + Z * 1.46 + 14 - r0.top) + 'px';
+      ['2', '0', '2', '7'].forEach((ch, i) => {
+        const x = vw / 2 + (i - 1.5) * gap - 11, y = y0 + [0, 16, -8, 6][i];
+        const d = add(c, `<div class="sw" style="position:absolute;left:${-dw / 2}px;top:0;width:${dw}px;height:${y + dh}px;transform-origin:50% 0"><svg viewBox="0 0 ${dw} ${y + dh}" width="${dw}" height="${y + dh}" overflow="visible"><path d="M${dw / 2} -200V${y + 6 * k}" stroke="#C98B6B" stroke-width="1.4"/><g transform="translate(0 ${y}) scale(${k})"><path d="${DG[ch]}" fill="none" stroke="${['#893224', '#B23A2B', '#893224', '#6B2218'][i]}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>`, 'shp');
+        d.style.left = x + 'px';
+        go(d, [{ transform: `translateY(${-(y + dh + Z * 1.6)}px)` }, { transform: 'translateY(9px)', offset: .68, easing: 'ease-in-out' }, { transform: 'translateY(-3px)', offset: .86, easing: 'ease-in-out' }, { transform: 'none' }], { delay: T0 + LAG[i], duration: 1250, easing: 'cubic-bezier(.2,.75,.3,1)' });
+        const sw = d.firstChild;
+        sway(sw, 2.6, 2500, i * .7, T0 + LAG[i] + 300, END - T0, .00005, 1.8);
+        const put = (html, pw, ph, left, top, org) => { const p = add(sw, `<div style="width:${pw}px;height:${ph}px;transform-origin:${org}">${html}</div>`, 'shp'); p.style.left = left + 'px'; p.style.top = top + 'px'; return p.firstChild; };
+        if (i === 0) {
+          const el = put(sheepHang(RED, 'gat'), Z, Z * 82 / 68, 30 * k - Z / 2, y + 88 * k - 2, '50% 0');
+          sway(el, 8, 1650, 0, 400, END, .00006, 5); dangleLegs(el, 400, END, 780);
+        }
+        if (i === 1) {   // 0 위에서 쿨쿨
+          const s = Z / 68 * .86, el = put(sheepSleep(CREAM), 72 * s, 50 * s, 30 * k - 36 * s, y + 4 * k - 40 * s, '50% 100%');
+          go(el.querySelector('.breath'), [{ transform: 'scale(1)' }, { transform: 'scale(1.025,1.07)' }, { transform: 'scale(1)' }], { delay: 300, duration: 1500, iterations: 3, easing: 'ease-in-out' });
+          for (let j = 0; j < 3; j++) {
+            const q = add(sw, '<svg viewBox="0 0 10 10" width="100%" height="100%"><path d="M2 2h6L2 8h6" fill="none" stroke="#B98468" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'zz'), z = 9 + j * 2;
+            q.style.width = q.style.height = z + 'px'; q.style.left = 30 * k - 34 * s + 'px'; q.style.top = y - 34 * s + 'px';
+            go(q, [{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'translate(-14px,-34px) scale(1.15)', opacity: 0 }], { delay: 1300 + j * 750, duration: 1500, easing: 'ease-out', fill: 'none' });
+          }
+        }
+        if (i === 3) {   // 7을 옆에서 꼭
+          const s = Z / 68 * .78, el = put(`<div style="width:100%;height:100%;transform:rotate(14deg);transform-origin:${20 / .7}% ${50 / .9}%">${sheepHug(RED, 'jok')}</div>`, 70 * s, 90 * s, 30 * k - 20 * s, y + 58 * k - 50 * s, '50% 50%');
+          sway(el.querySelector('.nod'), 3.5, 1900, 0, 500, END, 0, 3.5);
+        }
+      });
+      glyphs.forEach((g, i) => go(g, [{ opacity: 0, transform: 'translateY(16px) scale(.9)' }, { opacity: 1, transform: 'none' }], { delay: 1150 + i * 55, duration: 520, easing: 'cubic-bezier(.2,1.2,.3,1)' }));
+      go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 1800, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
+      return AT;
+  }
+
   // 화면이 걷히며 로고가 맨 위 로고 자리로 + 본화면 촤라락
   const dur = 560;
   setTimeout(() => {
@@ -652,7 +788,7 @@ applyWinter();
     const th = t.width * H / W;
     const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + th / 2 - (r.top + r.height / 2), s = t.width / r.width;
     go(w, [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }], { duration: dur, easing: 'cubic-bezier(.65,0,.25,1)' });
-    paint.forEach(el => go(el, [{ backgroundColor: '#fff' }, { backgroundColor: BRICK }], { delay: 60, duration: dur - 60, easing: 'ease-in-out', fill: 'forwards' }));
+    paint.forEach(el => go(el, [{ backgroundColor: INK }, { backgroundColor: BRICK }], { delay: 60, duration: dur - 60, easing: 'ease-in-out', fill: 'forwards' }));
     go(curtain, [{ transform: 'none', borderRadius: '0 0 0 0' }, { transform: 'translateY(-104%)', borderRadius: '0 0 36px 36px' }], { duration: 520, easing: 'cubic-bezier(.76,0,.24,1)' });
     const parts = [app.querySelector('.date'), document.getElementById('notice'), app.querySelector('.hero'), app.querySelector('.today'), ...app.querySelectorAll('.tools .panel'), app.querySelector('footer')].filter(el => el && !el.hidden);
     let last;
