@@ -54,11 +54,12 @@
   }
   var made = 0;
   function cheeks(b) { return [-14, 14].map(function (x) { return '<ellipse cx="' + x + '" cy="1" rx="' + b[0] + '" ry="' + b[1] + '" fill="#EE7F6A" opacity="' + b[2] + '"/>'; }).join(''); }
-  // 큰 그림이 필요한 곳(허브 티저 인트로)에서 한 마리만. face·prop은 없으면 비워둬요
-  function one(i, face, prop, extra) {
-    var id = 'nyc' + (++made);
-    return '<svg viewBox="-43 -64 86 78" width="100%" height="100%" overflow="visible"><defs><clipPath id="' + id + '"><path d="M-60 -80H60V0H-60z"/></clipPath></defs>' +
-      BODY(COLORS[i], id) + cheeks(BLUSH[face] || [3, 2, .7]) + (MOOD[face] || '') + (prop ? CHAR[prop][1] : '') + (extra || '') + '</svg>';
+  // 큰 그림이 필요한 곳(허브 인트로)에서 한 마리만. face·prop은 없으면 비워둬요
+  // part: 'back'은 털 뭉치만, 'front'는 얼굴·뿔·물건만 (언덕이나 숫자를 사이에 끼워 턱을 걸칠 때), 없으면 전부
+  function one(i, face, prop, part, extra) {
+    var body = BODY(COLORS[i % COLORS.length], ''), cut = body.indexOf('</g>') + 4;
+    var back = body.slice(0, cut).replace(/ clip-path="[^"]*"/, ''), front = body.slice(cut) + cheeks(BLUSH[face] || [3, 2, .7]) + (MOOD[face] || '') + (prop ? CHAR[prop][1] : '') + (extra || '');
+    return '<svg viewBox="-43 -64 86 78" width="100%" height="100%" overflow="visible">' + (part === 'front' ? '' : back) + (part === 'back' ? '' : front) + '</svg>';
   }
   function draw(kinds) {
     var n = kinds.length, w = 75 * (n - 1) + 86, id = 'nyc' + (++made), s = '';
