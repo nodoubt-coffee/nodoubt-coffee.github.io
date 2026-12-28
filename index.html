@@ -127,6 +127,15 @@ html.intro.xmas-intro #intro .curtain{background:#1B2640}   /* 밤하늘 맨 윗
 html.intro.sheep-intro #tint{background:#FBF1E2}
 html.intro.sheep-intro #tint2{background:#D98E6C}
 html.intro.sheep-intro #intro .curtain{background:#FBF1E2}
+/* 새해 티저: 크림색 벽 + 버건디 판 */
+html.intro.teaser-intro #tint{background:#FBF1E2}
+html.intro.teaser-intro #intro .curtain{background:#FBF1E2}
+#intro .deck{position:absolute;left:0;right:0;bottom:-40px;background:var(--brick);border-radius:32px 32px 0 0;text-align:center;color:#fff;font-weight:800}
+#intro .deck b,#intro .deck span{display:block}
+#intro .deck b{font-size:52px;line-height:56px;letter-spacing:-1.5px}
+#intro .deck span{margin-top:4px;font-size:16px;line-height:24px;font-weight:700;color:#F6DFCF}
+#intro .peek{position:absolute;overflow:hidden}
+#intro .peek>div{position:absolute;left:0;top:0}
 html.intro #tint.done.done,html.intro #tint2.done.done{background:var(--wall)}
 html.intro{overflow:hidden}
 html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none}
@@ -150,6 +159,7 @@ html.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:ce
 </style>
 <script>
 const XMAS_MONTHS = [12];    // 크리스마스 인트로가 나오는 달 (빈 칸 [] 이면 항상 평소 인트로)
+const TEASER_DAYS = ['2026-12-28', '2026-12-31'];   // 새해 티저 인트로가 나오는 첫날·마지막 날 (산타 대신)
 const SHEEP_DAYS = ['2027-01-01', '2027-02-09'];    // 붉은 양의 해 인트로가 나오는 첫날·마지막 날 (설 연휴까지)
 /* 첫화면 인트로: 이 탭에서 처음 열 때만, '동작 줄이기'면 생략 */
 try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -157,9 +167,11 @@ try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduce
   const night = XMAS_MONTHS.indexOf(new Date().getMonth() + 1) >= 0;
   const now = new Date(), ymd = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   const sheep = ymd >= SHEEP_DAYS[0] && ymd <= SHEEP_DAYS[1];
+  const teaser = ymd >= TEASER_DAYS[0] && ymd <= TEASER_DAYS[1];
   if (sheep) document.documentElement.classList.add('sheep-intro');
+  else if (teaser) document.documentElement.classList.add('teaser-intro');
   else if (night) document.documentElement.classList.add('xmas-intro');
-  document.querySelector('meta[name=theme-color]').content = sheep ? '#FBF1E2' : night ? '#1B2640' : '#893224'; } } catch (e) {}
+  document.querySelector('meta[name=theme-color]').content = sheep ? '#FBF1E2' : teaser ? '#FBF1E2' : night ? '#1B2640' : '#893224'; } } catch (e) {}
 </script>
 </head>
 <body>
@@ -434,24 +446,26 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
    평소: 버건디 → No Doubt 한 자씩 → 원두가 글자 위를 퉁…퉁.. 퉁.퉁.퉁.퉁퉁 → COFFEE ROASTERS 슬며시
    12월: 겨울밤 풍경(산·눈 비탈·눈사람·선물상자·오두막) 위로 로켓 썰매 산타가 원두를 뿌리며 지나가고,
          지나간 자리에 No Doubt → COFFEE ROASTERS
+   새해 티저(12/28~31): 판 뒤에서 붉은 양이 빼꼼. D-4 털만 → D-3 눈까지 → D-2 한 마리 등장 → D-1 셋 다 턱을 척
    2027 새해(1/1~2/9): 줄에 매달린 2027이 내려오고, 2엔 매달린 양·0 위엔 자는 아기 양·7엔 꼭 안은 양
    끝은 같아요: 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 */
 (function () {
   'use strict';
   const SLOW = 1;              // 빠르기: 1이 기본, 2면 두 배 느리게
   const root = document.documentElement, box = document.getElementById('intro');
-  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro', 'xmas-intro', 'sheep-intro'); document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; return; }
+  if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro', 'xmas-intro', 'sheep-intro', 'teaser-intro'); document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; return; }
   const app = document.querySelector('.wrap'), logo = app.querySelector('.logo');
   const LETTERS = [[4, 71], [79, 121], [158, 220], [230, 271], [280, 329], [337, 379], [389, 416]];  // 로고 그림(421×134) 속 글자 자리
   const W = 421, H = 134, BRICK = '#893224';
-  const XMAS = root.classList.contains('xmas-intro'), SHEEP = root.classList.contains('sheep-intro');
-  const INK = SHEEP ? BRICK : '#fff';   // 인트로에서 로고 글자색
+  const XMAS = root.classList.contains('xmas-intro'), SHEEP = root.classList.contains('sheep-intro'),
+    TEASER = root.classList.contains('teaser-intro') && window.SEASON && !!SEASON.one;
+  const INK = SHEEP || TEASER ? BRICK : '#fff';   // 인트로에서 로고 글자색
   const barWall = () => { document.querySelector('meta[name=theme-color]').content = '#F3F2F0'; };
   const anims = [];
   const go = (el, kf, o) => { const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); a.playbackRate = 1 / SLOW; anims.push(a); return a; };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const tint = document.getElementById('tint'), tint2 = document.getElementById('tint2');
-  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; barWall(); root.classList.remove('intro', 'xmas-intro', 'sheep-intro'); box.remove(); }
+  function end() { anims.forEach(a => a.cancel()); logo.style.opacity = ''; barWall(); root.classList.remove('intro', 'xmas-intro', 'sheep-intro', 'teaser-intro'); box.remove(); }
 
   box.style.setProperty('--logo', 'url("' + logo.src + '")');
   const curtain = box.firstElementChild;
@@ -477,7 +491,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
 
   paint.forEach(el => { el.style.background = INK; });
 
-  const at = SHEEP ? sheep() : XMAS ? xmas() : bounce();
+  const at = SHEEP ? sheep() : TEASER ? teaser() : XMAS ? xmas() : bounce();
 
   /* 평소: 원두 퉁퉁퉁 */
   function bounce() {
@@ -500,6 +514,57 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
     go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 2880, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
     go(bean, [{ opacity: 1 }, { opacity: 0 }], { delay: 3330, duration: 300, easing: 'ease-out', fill: 'forwards' });
     return 3480;
+  }
+
+  /* 새해 티저: 날마다 조금씩 더 보여요 */
+  function teaser() {
+    const vw = innerWidth, vh = innerHeight, left = Math.max(1, Math.min(4, 32 - new Date().getDate()));   // 새해까지 남은 날
+    const SAY = { 4: '누가 오고 있어요', 3: '어, 눈 마주쳤다', 2: '한 마리 먼저 도착!', 1: '내일 만나요!' }[left];
+    const dh = Math.round(Math.max(170, vh * .27)), top = vh - dh;
+    w.style.top = -vh * .15 + 'px';
+    glyphs.forEach((g, i) => go(g, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { delay: 200 + i * 45, duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' }));
+    go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 700, duration: 600, easing: 'cubic-bezier(.25,.6,.3,1)' });
+
+    const Z = Math.min(vw * .3, 130), u = Z / 86, full = 78 * u;   // u: 그림 한 칸의 px. 판의 윗선은 그림 속 y=0 (위에서 64칸)
+    const deck = add(curtain, '<b>D-' + left + '</b><span>' + SAY + '</span>', 'deck');
+    deck.style.height = dh + 40 + 'px'; deck.style.paddingTop = Math.round(dh * .5 - 34) + 'px';
+    go(deck, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { delay: 120, duration: 620, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    [...deck.children].forEach((el, i) => go(el, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { delay: 1500 + i * 160, duration: 480 }));
+
+    // 눈만 굴리는 얼굴 (D-3)
+    const LOOK = '<g class="lk"><circle cx="-8.5" cy="-7" r="4.8" fill="#fff" stroke="#3A2320" stroke-width="1.6"/><circle cx="8.5" cy="-7" r="4.8" fill="#fff" stroke="#3A2320" stroke-width="1.6"/><g class="pu"><circle cx="-8.5" cy="-7" r="2.3" fill="#3A2320"/><circle cx="8.5" cy="-7" r="2.3" fill="#3A2320"/></g></g>';
+    // [얼굴, 물건, 보이는 높이(판 위로 몇 칸)]. 온전히 나온 양은 'chin'
+    const wool = ['', '', 19], eyes = [LOOK, '', 41], CAST = {
+      4: [wool, wool, wool],
+      3: [eyes, eyes, eyes],
+      2: [eyes, ['cool', 'cup', 'chin'], eyes],
+      1: [['laugh', 'dripper', 'chin'], ['cool', 'cup', 'chin'], ['gasp', 'bean', 'chin']],
+    }[left], ORDER = [0, 2, 1];
+    CAST.forEach(([face, prop, show], i) => {
+      const chin = show === 'chin', look = face === LOOK;
+      // 창: 아래 끝이 판 윗선. 턱을 걸치는 양은 다 올라온 뒤 창이 길어져요
+      const p = add(curtain, '<div style="width:' + Z + 'px;height:' + full + 'px">' + SEASON.one(i, look ? '' : face, prop, look ? face : '') + '</div>', 'peek');
+      p.style.cssText = 'left:' + (vw / 2 + (i - 1) * Z * .9 - Z / 2) + 'px;top:' + (top - 90 * u) + 'px;width:' + Z + 'px;height:' + 90 * u + 'px';
+      const el = p.firstChild, Y = n => 'translateY(' + (90 - n) * u + 'px)';   // n: 판 위로 보이는 칸 수 (그림 맨 위 = 64)
+      const base = chin ? 64 : 64 - (38 - show) + 2;   // 털 꼭대기는 y=-38쯤
+      const t0 = 950 + ORDER[i] * 170, d = 2500 - ORDER[i] * 170;
+      go(el, chin
+        ? [{ transform: Y(-14) }, { transform: Y(76), offset: .2, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: Y(61), offset: .3, easing: 'ease-out' }, { transform: Y(66), offset: .36, easing: 'ease-in' }, { transform: Y(64), offset: .42 }, { transform: Y(64) }]
+        : [{ transform: Y(-14) }, { transform: Y(base + 4), offset: .16, easing: 'ease-in-out' }, { transform: Y(base), offset: .24 }, { transform: Y(base), offset: .42, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: Y(base - (look ? 22 : 26)), offset: .5 }, { transform: Y(base - (look ? 22 : 26)), offset: .6, easing: 'cubic-bezier(.2,1.3,.4,1)' }, { transform: Y(base), offset: .72 }, { transform: Y(base) }],
+        { delay: t0, duration: d, easing: 'cubic-bezier(.2,.9,.3,1)' });
+      // 턱을 걸치는 양: 다 올라온 순간부터 판 앞으로 나와요
+      if (chin) go(p, [{ opacity: 1 }, { opacity: 1 }], { duration: t0 + d * .2 }).finished.then(() => { p.style.height = 102 * u + 'px'; }, () => {});
+      const svg = el.firstChild;
+      svg.style.transformOrigin = '50% 90%';
+      go(svg, [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { delay: t0 + 500 + i * 90, duration: 900, iterations: 2, easing: 'ease-in-out' });
+      if (look) {
+        const pu = svg.querySelector('.pu'), lk = svg.querySelector('.lk');
+        lk.style.transformOrigin = '0 -7px';
+        go(pu, [{ transform: 'translateX(-2.2px)' }, { transform: 'translateX(-2.2px)', offset: .3 }, { transform: 'translateX(2.2px)', offset: .4 }, { transform: 'translateX(2.2px)', offset: .75 }, { transform: 'none', offset: .85 }, { transform: 'none' }], { delay: t0 + 200, duration: 2000, easing: 'ease-in-out' });
+        go(lk, [{ transform: 'none' }, { transform: 'none', offset: .86 }, { transform: 'scaleY(.08)', offset: .91 }, { transform: 'none', offset: .96 }, { transform: 'none' }], { delay: t0 + 200, duration: 2200, easing: 'linear' });
+      }
+    });
+    return 3700;
   }
 
   /* 12월: 겨울밤 로켓 썰매 */
