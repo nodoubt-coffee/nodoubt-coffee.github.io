@@ -53,14 +53,21 @@
       '<path d="M17.6 -24.5A5.4 5.4 0 0 1 9.9 -19.7A8.1 8.1 0 0 1 -3.6 -18.6A7.1 7.1 0 0 1 -15.0 -21.9A3.7 3.7 0 0 1 -17.6 -27.5A5.4 5.4 0 0 1 -9.9 -32.3A8.1 8.1 0 0 1 3.6 -33.4A7.1 7.1 0 0 1 15.0 -30.1A3.7 3.7 0 0 1 17.6 -24.5z" fill="' + c[1] + '" stroke="#3A2320" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path transform="scale(-1 1)" d="M22 -24a5 5 0 1 1-1 7.5a2.6 2.6 0 1 1 3.6-1.5" fill="none" stroke="#E3B04F" stroke-width="3.2" stroke-linecap="round"/><path transform="scale(1 1)" d="M22 -24a5 5 0 1 1-1 7.5a2.6 2.6 0 1 1 3.6-1.5" fill="none" stroke="#E3B04F" stroke-width="3.2" stroke-linecap="round"/>';
   }
   var made = 0;
+  function cheeks(b) { return [-14, 14].map(function (x) { return '<ellipse cx="' + x + '" cy="1" rx="' + b[0] + '" ry="' + b[1] + '" fill="#EE7F6A" opacity="' + b[2] + '"/>'; }).join(''); }
+  // 큰 그림이 필요한 곳(허브 인트로)에서 한 마리만. face·prop은 없으면 비워둬요
+  // part: 'back'은 털 뭉치만, 'front'는 얼굴·뿔·물건만 (언덕이나 숫자를 사이에 끼워 턱을 걸칠 때), 없으면 전부
+  function one(i, face, prop, part, extra) {
+    var body = BODY(COLORS[i % COLORS.length], ''), cut = body.indexOf('</g>') + 4;
+    var back = body.slice(0, cut).replace(/ clip-path="[^"]*"/, ''), front = body.slice(cut) + cheeks(BLUSH[face] || [3, 2, .7]) + (MOOD[face] || '') + (prop ? CHAR[prop][1] : '') + (extra || '');
+    return '<svg viewBox="-43 -64 86 78" width="100%" height="100%" overflow="visible">' + (part === 'front' ? '' : back) + (part === 'back' ? '' : front) + '</svg>';
+  }
   function draw(kinds) {
     var n = kinds.length, w = 75 * (n - 1) + 86, id = 'nyc' + (++made), s = '';
     kinds.forEach(function (k, i) { s += '<ellipse cx="' + i * 75 + '" cy="9.5" rx="17" ry="3.5" fill="#201C1A" opacity=".1"/>'; });
     kinds.forEach(function (k, i) {
       var c = CHAR[k], b = BLUSH[c[0]];
       s += '<g transform="translate(' + i * 75 + ' 0)"><g class="nh h' + (i + 1) + '">' + BODY(COLORS[i], id) +
-        [-14, 14].map(function (x) { return '<ellipse cx="' + x + '" cy="1" rx="' + b[0] + '" ry="' + b[1] + '" fill="#EE7F6A" opacity="' + b[2] + '"/>'; }).join('') +
-        MOOD[c[0]] + c[1] + '</g></g>';
+        cheeks(b) + MOOD[c[0]] + c[1] + '</g></g>';
     });
     return '<svg viewBox="-43 -64 ' + w + ' 78" width="' + (w * .678).toFixed(1) + '" height="52.9"><defs><clipPath id="' + id + '"><path d="M-60 -80H60V0H-60z"/></clipPath></defs>' + s + '</svg>';
   }
@@ -166,6 +173,7 @@
 
   window.SEASON = {
     newYear: newYear,
+    one: one,
     sheep: function (screen) {
       var el = document.createElement('i');   // 판 안의 div·span 꾸밈과 섞이지 않게
       el.className = 'ny-sheep'; el.setAttribute('aria-hidden', 'true');
