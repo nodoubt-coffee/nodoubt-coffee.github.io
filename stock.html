@@ -50,7 +50,7 @@ textarea{resize:vertical}
 .logo-word{position:relative;display:block;width:min(200px,54vw);margin:0 auto 4px}
 .logo-img{display:block;width:100%;height:auto}
 /* 신년맞이 양이 앉을 자리 (newyear.js) */
-.summary.main{margin-top:50px}
+.summary.main{margin-top:var(--ny-top,54px)}
 .summary.main{position:relative}
 .hub-back{text-align:left}
 /* 겨울: 판과 아래 탭 위에 쌓인 눈 */
@@ -992,7 +992,7 @@ function viewStock() {
   if (isNewYear()) {
     const sm = wrap.querySelector('.summary');
     sm.classList.add('main');
-    sm.append(NEWYEAR.pair());
+    sm.append(NEWYEAR.sheep());
   }
   const nRe = recountStock().length;
   if (nRe) wrap.append(h('button', { type: 'button', class: 'stalebar recount', id: 'recountBar',
