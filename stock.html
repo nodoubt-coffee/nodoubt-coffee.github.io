@@ -49,24 +49,9 @@ textarea{resize:vertical}
   font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
 .logo-word{position:relative;display:block;width:min(200px,54vw);margin:0 auto 4px}
 .logo-img{display:block;width:100%;height:auto}
-/* 12월: 전구 줄 · 호랑가시나무 · 산타 (겨울 눈이 켜져 있을 때만) */
-.garland{display:none;position:relative;height:44px;margin:calc(-14px - env(safe-area-inset-top)) -20px 2px;pointer-events:none;text-align:left}
-.xmas .garland{display:block}
-.garland svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.garland .bulb{position:absolute;width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:twinkle 2.4s ease-in-out infinite}
-.garland .bulb::before{content:"";position:absolute;top:-4px;left:2px;width:5px;height:5px;border-radius:1px;background:#5c4033}
-@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.45;filter:brightness(.8)}}
-.garland .bauble{position:absolute;top:14px;width:18px;margin-left:-9px;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite}
-.garland .bauble svg{position:static;display:block;width:18px;height:auto;overflow:visible}
-@keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-@media (prefers-reduced-motion:reduce){.garland .bulb,.garland .bauble{animation:none}}
-.holly{display:none;position:absolute;top:-12px;right:-24px;width:38px;height:32px;transform:rotate(14deg)}
-.xmas .holly{display:block}
-.santa{position:absolute;right:14px;top:-33px;width:62px;height:44px;z-index:3;pointer-events:none}
-.xmas .summary.main{margin-top:34px}
+/* 신년맞이 양이 앉을 자리 (newyear.js) */
+.summary.main{margin-top:50px}
 .summary.main{position:relative}
-.ico{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
-.face{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
 .hub-back{text-align:left}
 /* 겨울: 판과 아래 탭 위에 쌓인 눈 */
 .winter .summary::before{content:'';position:absolute;left:10px;right:10px;top:-8px;height:16px;pointer-events:none;
@@ -355,17 +340,8 @@ button.summary:active{background:#FAF9F7}
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div id="brand">
-  <div class="garland" id="garland" aria-hidden="true"></div>
   <a class="hub-back" href="./">‹ 매장 도구</a>
   <span class="logo-word"><img class="logo-img" alt="No Doubt Coffee Roasters" src="data:image/png;base64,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">
-    <svg class="holly" viewBox="0 0 38 32" aria-hidden="true">
-      <path d="M19 17 C14 12 9 13 3 9 C5 13 2 15 5 18 C3 21 7 22 6 25 C10 22 14 23 19 17Z" fill="#1B4332"/>
-      <path d="M19 17 C14 13 9 14 4 11" stroke="#40916C" stroke-width="0.8" fill="none"/>
-      <path d="M19 17 C24 11 29 12 35 7 C33 12 36 14 33 17 C35 20 31 21 32 24 C28 21 24 23 19 17Z" fill="#2D6A4F"/>
-      <path d="M19 17 C24 12 29 12 34 9" stroke="#52B788" stroke-width="0.8" fill="none"/>
-      <circle cx="16" cy="20" r="3.6" fill="#D00000"/><circle cx="22" cy="21" r="3.6" fill="#B5121B"/><circle cx="19" cy="15.5" r="3.6" fill="#E01E2B"/>
-      <circle cx="15" cy="19" r="1" fill="#fff" opacity=".7"/><circle cx="18" cy="14.5" r="1" fill="#fff" opacity=".7"/>
-    </svg>
   </span>
 </div>
 <header>
@@ -388,6 +364,7 @@ button.summary:active{background:#FAF9F7}
 <div id="toast"></div>
 <div id="undo" role="status"></div>
 
+<script src="newyear.js"></script>
 <script>
 'use strict';
 /* ───────── 상태 ───────── */
@@ -882,7 +859,7 @@ function render() {
   document.getElementById('editBtn').classList.toggle('on', S.edit);
   document.getElementById('editBtn').textContent = S.edit ? '완료' : '편집';
   const whoBtn = document.getElementById('who');
-  whoBtn.replaceChildren(isXmas() ? svgEl(SVG.santaFace, 'face') : '', who(S.name) || '이름');
+  whoBtn.textContent = who(S.name) || '이름';
   const main = document.getElementById('main');
   if (!S.data) { if (!S.failed) main.replaceChildren(skeleton(S.tab)); return; }   // 아직 불러오는 중
   const y = window.scrollY;
@@ -921,7 +898,7 @@ function skeleton(tab) {
   const wrap = h('div', { class: 'skel', 'aria-hidden': 'true' });
   if (tab === 'stock') {
     const bars = 1, rows = 6;
-    wrap.append(skSummary(['발주 필요', '주의', '입고 대기'], 'main'));
+    wrap.append(skSummary(['발주 필요', '주의', '입고 대기'], isNewYear() ? 'main' : ''));
     for (let i = 0; i < bars; i++) wrap.append(h('div', { class: 'stalebar' }, skText(150, 14, 22)));
     wrap.append(h('div', { class: 'search' }, h('div', { style: 'height:42px;border-radius:999px;background:var(--paper);display:flex;align-items:center;padding:0 16px' }, sk(140, 13))),
       h('div', { class: 'chips', style: 'overflow:hidden' }, [30, 44, 58, 44, 58, 44].map(w => h('div', { class: 'chip', style: 'flex:none' }, skText(w, 13, 20)))),
@@ -1011,11 +988,11 @@ function viewStock() {
   wrap.append(h('button', { type: 'button', class: 'summary', 'aria-label': '발주 탭 열기', onclick: () => go('order') },
     h('div', { class: 'r' }, numB(c.red), h('span', { text: '발주 필요' })),
     h('div', { class: 'o' }, numB(c.orange), h('span', { text: '주의' })),
-    h('div', { class: 'w' }, numB(c.wait), h('span', null, isXmas() ? svgEl(SVG.gift, 'ico') : null, '입고 대기'))));
-  if (isXmas()) {
+    h('div', { class: 'w' }, numB(c.wait), h('span', { text: '입고 대기' }))));
+  if (isNewYear()) {
     const sm = wrap.querySelector('.summary');
     sm.classList.add('main');
-    sm.append(svgEl(SVG.santaPeek, 'santa'));
+    sm.append(NEWYEAR.pair());
   }
   const nRe = recountStock().length;
   if (nRe) wrap.append(h('button', { type: 'button', class: 'stalebar recount', id: 'recountBar',
@@ -1712,7 +1689,7 @@ function viewOrder() {
           h('button', { type: 'button', class: 'primary', onclick: () => doMarkOrdered(picksFor(g).map(x => x.id)) }, '발주 완료')));
     }
     if (waits.length) {
-      const w = h('div', { class: 'waits' }, h('div', { class: 'label', style: 'margin-top:0' }, isXmas() ? svgEl(SVG.gift, 'ico') : null, '입고 대기 ' + waits.length));
+      const w = h('div', { class: 'waits' }, h('div', { class: 'label', style: 'margin-top:0' }, '입고 대기 ' + waits.length));
       waits.forEach(it => {
         w.append(h('div', { class: 'row' },
           h('span', null, h('b', { text: fullName(it) + (it.unit === MEMO && it.memo ? ' (' + it.memo + ')' : '') }), h('span', { class: 'meta', text: '  ' + (who(it.orderBy) || '') + ' · ' + rel(it.orderAt) + ' 발주' })),
@@ -2089,55 +2066,11 @@ document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click'
 document.getElementById('editBtn').addEventListener('click', e => { if (S.stale) { staleGuard(e); return; } S.edit = !S.edit; render(); });
 document.getElementById('who').addEventListener('click', () => nameModal(false));
 
-const TRUCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
-/* ── 크리스마스 장식 (12월, 겨울 테마가 켜져 있을 때만) ── */
-const SVG = {
-  santaFace: '<svg viewBox="0 0 32 32"><path d="M6 14 Q9 3 21 3 Q25 4 24 8 L26 14Z" fill="#c8372d"/><circle cx="24" cy="5" r="3" fill="#fff" stroke="#e6e0d8"/><circle cx="16" cy="19" r="8" fill="#f6d3bd"/><rect x="5" y="12" width="22" height="5" rx="2.5" fill="#fff" stroke="#e6e0d8"/><path d="M8 20 Q8 30 16 31 Q24 30 24 20 Q22 24 20 23 Q18 25 16 24 Q14 25 12 23 Q10 24 8 20Z" fill="#fff" stroke="#e6e0d8"/><circle cx="13" cy="18.5" r="1" fill="#3a2a25"/><circle cx="19" cy="18.5" r="1" fill="#3a2a25"/><circle cx="16" cy="21" r="1.4" fill="#e8958a"/></svg>',
-  santaPeek: '<svg viewBox="0 0 64 44"><g transform="translate(14 0) scale(1.15)"><path d="M6 14 Q9 3 21 3 Q25 4 24 8 L26 14Z" fill="#c8372d"/><circle cx="24" cy="5" r="3" fill="#fff" stroke="#e6e0d8"/><circle cx="16" cy="19" r="8" fill="#f6d3bd"/><rect x="5" y="12" width="22" height="5" rx="2.5" fill="#fff" stroke="#e6e0d8"/><path d="M8 20 Q8 30 16 31 Q24 30 24 20 Q22 24 20 23 Q18 25 16 24 Q14 25 12 23 Q10 24 8 20Z" fill="#fff" stroke="#e6e0d8"/><circle cx="13" cy="18.5" r="1" fill="#3a2a25"/><circle cx="19" cy="18.5" r="1" fill="#3a2a25"/><circle cx="11" cy="21" r="1.4" fill="#f2a7a0" opacity=".7"/><circle cx="21" cy="21" r="1.4" fill="#f2a7a0" opacity=".7"/><circle cx="16" cy="21" r="1.4" fill="#e8958a"/></g><ellipse cx="12" cy="39" rx="7" ry="5" fill="#c8372d"/><rect x="5" y="34" width="14" height="3" rx="1.5" fill="#fff"/><ellipse cx="52" cy="39" rx="7" ry="5" fill="#c8372d"/><rect x="45" y="34" width="14" height="3" rx="1.5" fill="#fff"/></svg>',
-  sleigh: '<svg viewBox="0 0 34 24"><path d="M5 5 H17 Q25 5 26 12 V15 H9 Q5 15 5 11Z" fill="#c8372d"/><path d="M5 5 Q3 5 3 8 V10" stroke="#c8372d" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="1" width="7" height="6" rx="1" fill="#2f7d55"/><rect x="21" y="1" width="1.6" height="6" fill="#e8b84a"/><path d="M11 15 V20 M22 15 V20" stroke="#b8862f" stroke-width="1.8"/><path d="M3 20 H27 Q31 20 31 16" stroke="#b8862f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
-  gift: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1.5" fill="#2f7d55"/><rect x="3" y="7" width="18" height="4" rx="1" fill="#3a9466"/><rect x="11" y="7" width="2" height="14" fill="#d24b3f"/><ellipse cx="9.3" cy="5.6" rx="2.9" ry="1.9" fill="none" stroke="#d24b3f" stroke-width="1.8"/><ellipse cx="14.7" cy="5.6" rx="2.9" ry="1.9" fill="none" stroke="#d24b3f" stroke-width="1.8"/></svg>',
-};
-function svgEl(markup, cls) {
-  const t = document.createElement('template');
-  t.innerHTML = markup.trim();
-  const el = t.content.firstChild;
-  if (cls) el.setAttribute('class', cls);
-  el.setAttribute('aria-hidden', 'true');
-  return el;
-}
-function isXmas() { return isWinter() && new Date().getMonth() === 11; }
-function drawLights() {
-  const box = document.getElementById('garland');
-  if (!box) return;
-  const SWAGS = 3, N = 13, sag = y => 6 + 22 * 4 * y * (1 - y);   // 줄이 세 번 늘어지는 모양
-  const yAt = x => sag((x * SWAGS) % 1);
-  const pts = [];
-  for (let i = 0; i <= 120; i++) { const x = i / 120; pts.push((x * 100).toFixed(2) + ',' + yAt(Math.min(x, 0.9999)).toFixed(2)); }
-  const colors = ['#D00000', '#FFB703', '#2D6A4F', '#5B8DEF', '#FF4D6D'];
-  let bulbs = '';
-  for (let i = 0; i < N; i++) {
-    const x = (i + 0.5) / N, c = colors[i % colors.length];
-    bulbs += '<span class="bulb" style="left:' + (x * 100) + '%;top:' + (yAt(x) + 3) + 'px;background:' + c + ';box-shadow:0 0 8px ' + c + ';animation-delay:' + ((i % 4) * 0.6) + 's"></span>';
-  }
-  const baub = (x, len, c) => '<span class="bauble" style="left:' + x + '%;animation-delay:' + (x % 3 * 0.5) + 's"><svg viewBox="0 0 18 ' + (len + 20) + '">' +
-    '<line x1="9" y1="0" x2="9" y2="' + len + '" stroke="#8c7f75" stroke-width="1"/>' +
-    '<rect x="6.5" y="' + (len - 1) + '" width="5" height="4" rx="1" fill="#C9A227"/>' +
-    '<circle cx="9" cy="' + (len + 10) + '" r="8" fill="' + c + '"/>' +
-    '<path d="M1.5 ' + (len + 9) + ' Q9 ' + (len + 13) + ' 16.5 ' + (len + 9) + '" stroke="#fff" stroke-width="1.2" fill="none" opacity=".55"/>' +
-    '<circle cx="5.8" cy="' + (len + 6.5) + '" r="2" fill="#fff" opacity=".55"/></svg></span>';
-  box.innerHTML = '<svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="' + pts.join(' ') + '" fill="none" stroke="#3c322c" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>' +
-    bulbs + baub(4, 8, '#D00000') + baub(27, 22, '#FFB703') + baub(86, 34, '#2D6A4F') + baub(95, 18, '#B5121B');
-}
-function applyXmas() {
-  const on = isXmas();
-  document.documentElement.classList.toggle('xmas', on);
-  if (on) drawLights();
-  const ic = document.querySelector('#nav [data-tab=order] .ic');
-  if (ic) { if (on) ic.replaceChildren(svgEl(SVG.sleigh)); else ic.innerHTML = TRUCK; }
-}
 /* ── 겨울 테마 ── */
 function winterDefault() { const m = new Date().getMonth(); return m === 11 || m === 0 || m === 1; }
 function isWinter() { const v = store.get('winter', ''); return v === '' ? winterDefault() : v === '1'; }
+/* 신년맞이 양: 눈을 끈 사람에게는 장식도 안 보여요 */
+function isNewYear() { return isWinter() && !!window.NEWYEAR && NEWYEAR.on; }
 let snowRun = 0;
 function applyWinter() {
   const on = isWinter();
@@ -2145,7 +2078,6 @@ function applyWinter() {
   document.getElementById('snowBtn').classList.toggle('off', !on);
   snowRun++;
   if (on) startSnow(snowRun);
-  applyXmas();
 }
 function startSnow(run) {
   const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
