@@ -986,7 +986,7 @@ function viewStock() {
   if (window.SEASON && SEASON.newYear) {
     const sm = wrap.querySelector('.summary');
     sm.classList.add('main');
-    sm.append(SEASON.sheep());
+    sm.append(SEASON.sheep('stock'));
   }
   const nRe = recountStock().length;
   if (nRe) wrap.append(h('button', { type: 'button', class: 'stalebar recount', id: 'recountBar',
