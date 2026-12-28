@@ -45,7 +45,8 @@
   var BLUSH = {laugh: [3.4, 2.2, .8], cool: [3, 2, .6], gasp: [4.6, 3, 1], focus: [3, 2, .7], sniff: [3.8, 2.6, .9], slurp: [3, 2, .7], wink: [3.4, 2.2, .8], sleepy: [3.2, 2.2, .7], brr: [3, 2, .7]};   // 볼터치 [가로, 세로, 진하기]
 
   /* 이번 시즌 동물: 2027 붉은 양. 머리·얼굴 바탕만 그려요 */
-  var COLORS = [['#CF4A38', '#DE6A55'], ['#B93C2C', '#CF5743'], ['#DE6550', '#EB8570']];
+  // 노다웃 버건디 쪽으로 맞춘 붉은색. 경고 숫자(--now)의 빨강과 헷갈리지 않게 했어요
+  var COLORS = [['#C24531', '#D86A54'], ['#A93827', '#C4523F'], ['#D2604B', '#E4826D']];
   function BODY(c, clip) {
     return '<g clip-path="url(#' + clip + ')"><path d="M31.1 -9.1A7.7 7.7 0 0 1 24.0 1.5A8.6 8.6 0 0 1 11.4 8.4A9.2 9.2 0 0 1 -3.8 9.8A9.0 9.0 0 0 1 -18.1 5.6A8.1 8.1 0 0 1 -28.3 -3.3A7.3 7.3 0 0 1 -32.0 -15.0A7.3 7.3 0 0 1 -28.4 -26.6A8.1 8.1 0 0 1 -18.2 -35.6A9.0 9.0 0 0 1 -3.9 -39.8A9.2 9.2 0 0 1 11.3 -38.4A8.6 8.6 0 0 1 23.9 -31.6A7.7 7.7 0 0 1 31.1 -21.0A7.2 7.2 0 0 1 31.1 -9.1z" fill="' + c[0] + '" stroke="#3A2320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>' +
       '<path d="M-21 -8Q-21 -25 0 -25T21 -8Q23 9 0 10T-21 -8z" fill="#FBE6D3" stroke="#3A2320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
@@ -64,7 +65,7 @@
     return '<svg viewBox="-43 -64 ' + w + ' 78" width="' + (w * .678).toFixed(1) + '" height="52.9"><defs><clipPath id="' + id + '"><path d="M-60 -80H60V0H-60z"/></clipPath></defs>' + s + '</svg>';
   }
   // 스위치에 쓰는 작은 얼굴
-  var FACE = '<svg viewBox="-26 -27 52 48"><path class="kw" d="M19.3 1.6A6.3 6.3 0 0 1 13.5 10.3A6.6 6.6 0 0 1 3.4 14.7A6.8 6.8 0 0 1 -7.8 13.6A6.5 6.5 0 0 1 -16.5 7.1A6.2 6.2 0 0 1 -20.0 -2.5A6.1 6.1 0 0 1 -17.1 -12.3A6.5 6.5 0 0 1 -8.8 -19.2A6.7 6.7 0 0 1 2.3 -20.9A6.7 6.7 0 0 1 12.7 -16.9A6.3 6.3 0 0 1 19.0 -8.5A6.1 6.1 0 0 1 19.3 1.6z" fill="#CF4A38" stroke="#3A2320" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path transform="scale(-1 1)" d="M13 -6Q20 -11 24 -3Q24 3 13 1z" fill="#FBE6D3" stroke="#3A2320" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path transform="scale(1 1)" d="M13 -6Q20 -11 24 -3Q24 3 13 1z" fill="#FBE6D3" stroke="#3A2320" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="1" rx="14.5" ry="12.5" fill="#FBE6D3"/><path class="kl" d="M9.8 -10.1A3.7 3.7 0 0 1 4.6 -7.0A5.2 5.2 0 0 1 -4.1 -6.9A3.8 3.8 0 0 1 -9.7 -9.9A2.5 2.5 0 0 1 -8.0 -13.7A4.8 4.8 0 0 1 -0.2 -15.5A4.8 4.8 0 0 1 7.7 -13.9A2.6 2.6 0 0 1 9.8 -10.1z" fill="#DE6A55"/><g class="kon"><path d="M-9 0q3-4.5 6 0M3 0q3-4.5 6 0M-3.5 5q3.5 4 7 0" fill="none" stroke="#3A2320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g><g class="koff"><path d="M-9 0q3 3 6 0M3 0q3 3 6 0M-2 6.500h4" fill="none" stroke="#3A2320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g><ellipse cx="-10" cy="5" rx="2.6" ry="1.8" fill="#EE7F6A" opacity=".8"/><ellipse cx="10" cy="5" rx="2.6" ry="1.8" fill="#EE7F6A" opacity=".8"/></svg>';
+  var FACE = '<svg viewBox="-26 -27 52 48"><path class="kw" d="M19.3 1.6A6.3 6.3 0 0 1 13.5 10.3A6.6 6.6 0 0 1 3.4 14.7A6.8 6.8 0 0 1 -7.8 13.6A6.5 6.5 0 0 1 -16.5 7.1A6.2 6.2 0 0 1 -20.0 -2.5A6.1 6.1 0 0 1 -17.1 -12.3A6.5 6.5 0 0 1 -8.8 -19.2A6.7 6.7 0 0 1 2.3 -20.9A6.7 6.7 0 0 1 12.7 -16.9A6.3 6.3 0 0 1 19.0 -8.5A6.1 6.1 0 0 1 19.3 1.6z" fill="#C24531" stroke="#3A2320" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="1" rx="14.5" ry="12.5" fill="#FBE6D3"/><path class="kl" d="M9.8 -10.1A3.7 3.7 0 0 1 4.6 -7.0A5.2 5.2 0 0 1 -4.1 -6.9A3.8 3.8 0 0 1 -9.7 -9.9A2.5 2.5 0 0 1 -8.0 -13.7A4.8 4.8 0 0 1 -0.2 -15.5A4.8 4.8 0 0 1 7.7 -13.9A2.6 2.6 0 0 1 9.8 -10.1z" fill="#D86A54"/><g class="kon"><path d="M-9 0q3-4.5 6 0M3 0q3-4.5 6 0M-3.5 5q3.5 4 7 0" fill="none" stroke="#3A2320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g><g class="koff"><path d="M-9 0q3 3 6 0M3 0q3 3 6 0M-2 6.500h4" fill="none" stroke="#3A2320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g><ellipse cx="-10" cy="5" rx="2.6" ry="1.8" fill="#EE7F6A" opacity=".8"/><ellipse cx="10" cy="5" rx="2.6" ry="1.8" fill="#EE7F6A" opacity=".8"/></svg>';
 
   var d = new Date(), ymd = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   var newYear = ymd <= LAST;
@@ -77,7 +78,7 @@
     // 양 얼굴 스위치
     '[data-snow]{position:relative;flex:none;width:50px;height:44px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '[data-snow] .tr{position:absolute;left:1px;right:1px;top:9px;height:26px;border-radius:13px;background:#D9D5D0;transition:background-color .25s}' +
-    '[data-snow][aria-checked=true] .tr{background:#8FB0DC}' +
+    '[data-snow][aria-checked=true] .tr{background:#9CB6D8}' +
     '[data-snow] .tr::before{content:"";position:absolute;left:8px;top:7px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:7px 7px 0 -.5px #fff,-1px 9px 0 -1px #fff,9px -1px 0 -1px #fff;opacity:0;transition:opacity .25s}' +
     '[data-snow][aria-checked=true] .tr::before{opacity:1}' +
     '[data-snow] .kn{position:absolute;left:-1px;top:6px;width:33px;height:31px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}' +
