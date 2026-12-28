@@ -107,18 +107,10 @@ a.row:active{background:var(--wall);transform:none}
 .chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--now-tint);color:var(--now)}
 .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .chip:empty{display:none}
-.row.off .name,.row.off .sub{color:var(--ink-3)}
+.row.off .name{color:var(--ink-3)}
 .row.off .icon{color:var(--ink-3)}
 
 footer{padding:var(--s4) var(--s5) calc(28px + env(safe-area-inset-bottom))}
-details{margin-top:var(--s2)}
-summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 4px;font-size:15px;font-weight:600;color:var(--ink-2);list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400;color:var(--ink-3)}
-details[open] summary::after{content:"−"}
-details dl{margin:0 4px 8px;font-size:14px;color:var(--ink-2)}
-details dt{font-weight:700;color:var(--ink);margin-top:8px}
-details dd{margin:2px 0 0}
 .sign{margin:var(--s6) 0 0;text-align:center;font-size:13px;color:var(--ink-3)}
 
 /* ───────── 첫화면 인트로 (2026-12-20) ─────────
@@ -221,7 +213,7 @@ try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduce
       </a>
       <a class="row tap" href="closing.html">
         <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/></svg></span>
-        <span class="txt"><h2 class="name">마감보고 양식</h2><div class="sub">미수령·내일 픽업이 자동으로 들어가요</div></span>
+        <span class="txt"><h2 class="name">마감보고 양식</h2></span>
         <span class="end"><span class="chev" aria-hidden="true">›</span></span>
       </a>
       <a class="row tap" href="https://nodoubt-coffee.github.io/cupping-note/">
@@ -239,20 +231,13 @@ try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduce
       </a>
       <div class="row off">
         <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)"/><path d="M15.5 5.5c-3 3-.5 6-3.5 13"/></svg></span>
-        <span class="txt"><h2 class="name">다음 도구 로스팅 중</h2><div class="sub">곧 여기에 하나 더 생겨요</div></span>
+        <span class="txt"><h2 class="name">다음 도구 로스팅 중</h2></span>
       </div>
     </div>
   </div>
 </main>
 
 <footer>
-  <details>
-    <summary>폰 홈 화면에 앱처럼 추가하기</summary>
-    <dl>
-      <dt>아이폰 (Safari)</dt><dd>아래쪽 공유 버튼 → 홈 화면에 추가</dd>
-      <dt>안드로이드 (크롬)</dt><dd>오른쪽 위 ⋮ → 홈 화면에 추가</dd>
-    </dl>
-  </details>
   <p class="sign">Coffee? No Doubt!</p>
 </footer>
 </div>
