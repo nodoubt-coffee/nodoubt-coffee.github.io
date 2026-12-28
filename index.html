@@ -737,7 +737,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
     });
 
     const low = y0 + dh + 116 * u;   // 매달린 양 발끝
-    w.style.top = Math.min(Math.max(vh * .66, low + 16), vh - r0.height - 28) - r0.top + 'px';
+    w.style.top = Math.min(low + Math.max(16, vh * .06), vh - r0.height - 28) - r0.top + 'px';
     glyphs.forEach((g, i) => go(g, [{ opacity: 0, transform: 'translateY(16px) scale(.9)' }, { opacity: 1, transform: 'none' }], { delay: 1150 + i * 55, duration: 520, easing: 'cubic-bezier(.2,1.2,.3,1)' }));
     go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 1800, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
     return AT;
