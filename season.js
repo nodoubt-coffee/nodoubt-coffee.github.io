@@ -55,10 +55,11 @@
   var made = 0;
   function cheeks(b) { return [-14, 14].map(function (x) { return '<ellipse cx="' + x + '" cy="1" rx="' + b[0] + '" ry="' + b[1] + '" fill="#EE7F6A" opacity="' + b[2] + '"/>'; }).join(''); }
   // 큰 그림이 필요한 곳(허브 인트로)에서 한 마리만. face·prop은 없으면 비워둬요
-  // part: 'back'은 털 뭉치만, 'front'는 얼굴·뿔·물건만 (언덕이나 숫자를 사이에 끼워 턱을 걸칠 때), 없으면 전부
+  // part: 'back'은 털 뭉치만, 'front'는 얼굴·뿔·물건만 (언덕이나 숫자를 사이에 끼워 턱을 걸칠 때), 없으면 전부, 'raw'는 svg 껍데기 없이 전부
   function one(i, face, prop, part, extra) {
     var body = BODY(COLORS[i % COLORS.length], ''), cut = body.indexOf('</g>') + 4;
     var back = body.slice(0, cut).replace(/ clip-path="[^"]*"/, ''), front = body.slice(cut) + cheeks(BLUSH[face] || [3, 2, .7]) + (MOOD[face] || '') + (prop ? CHAR[prop][1] : '') + (extra || '');
+    if (part === 'raw') return back + front;
     return '<svg viewBox="-43 -64 86 78" width="100%" height="100%" overflow="visible">' + (part === 'front' ? '' : back) + (part === 'back' ? '' : front) + '</svg>';
   }
   function draw(kinds) {
@@ -174,6 +175,7 @@
   window.SEASON = {
     newYear: newYear,
     one: one,
+    wool: function (i) { return COLORS[i % COLORS.length]; },
     sheep: function (screen) {
       var el = document.createElement('i');   // 판 안의 div·span 꾸밈과 섞이지 않게
       el.className = 'ny-sheep'; el.setAttribute('aria-hidden', 'true');
