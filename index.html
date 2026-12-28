@@ -485,6 +485,13 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
 
   paint.forEach(el => { el.style.background = INK; });
 
+  // 양의 몸. 얼굴 그림(season.js)과 같은 좌표: 턱 끝이 y=10
+  const INKY = '#3A2320', SKIN = '#FBE6D3';
+  const puff = (cx, cy, rx, ry, n, c) => {   // 몽글몽글한 몸통
+    let d = '', p;
+    for (let i = 0; i <= n; i++) { const a = .24 + i / n * Math.PI * 2, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); if (!p) d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1); else { const q = (Math.hypot(x - p[0], y - p[1]) * .6).toFixed(1); d += 'A' + q + ' ' + q + ' 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1); } p = [x, y]; }
+    return '<path d="' + d + 'z" fill="' + c + '" stroke="' + INKY + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  };
   const at = SHEEP ? sheep() : TEASER ? teaser() : XMAS ? xmas() : bounce();
 
   /* 평소: 원두 퉁퉁퉁 */
@@ -554,23 +561,27 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
         return p.firstChild;
       };
       const t0 = 950 + ORDER[i] * 170, d = 2500 - ORDER[i] * 170, Y = n => 'translateY(' + n * u + 'px)';
+      // 턱을 걸치는 양: 언덕 뒤에서 몸까지 스르륵 올라온 다음, 고개를 천천히 앞으로 숙여 눈 위에 턱을 내려놔요
       const kf = chin
-        ? [{ transform: Y(78) }, { transform: Y(-13), offset: .2, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: Y(3), offset: .3, easing: 'ease-out' }, { transform: Y(-2), offset: .36, easing: 'ease-in' }, { transform: Y(0), offset: .42 }, { transform: Y(0) }]
+        ? [{ transform: Y(82), easing: 'cubic-bezier(.25,.6,.3,1)' }, { transform: Y(-15), offset: .4, easing: 'cubic-bezier(.45,0,.4,1)' }, { transform: Y(0), offset: .66 }, { transform: Y(0) }]
         : [{ transform: Y(78) }, { transform: Y(hide - 4), offset: .16, easing: 'ease-in-out' }, { transform: Y(hide), offset: .24 }, { transform: Y(hide), offset: .42, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: Y(hide + 24), offset: .5 }, { transform: Y(hide + 24), offset: .6, easing: 'cubic-bezier(.2,1.3,.4,1)' }, { transform: Y(hide), offset: .72 }, { transform: Y(hide) }];
       const move = el => {
-        go(el, kf, { delay: t0, duration: d, easing: 'cubic-bezier(.2,.9,.3,1)' });
+        go(el, kf, { delay: t0, duration: d, easing: chin ? 'linear' : 'cubic-bezier(.2,.9,.3,1)' });
         const svg = el.firstChild; svg.style.transformOrigin = '50% 82%';
-        go(svg, [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { delay: t0 + 500 + i * 90, duration: 900, iterations: 2, easing: 'ease-in-out' });
+        if (chin) go(svg, [{ transform: 'rotate(' + (i - 1) * 4 + 'deg)', easing: 'ease-in-out' }, { transform: 'rotate(' + (i ? -5 : 5) + 'deg)', offset: .4, easing: 'ease-in-out' }, { transform: 'rotate(' + (i ? 3 : -3) + 'deg)', offset: .72, easing: 'ease-in-out' }, { transform: 'none' }], { delay: t0, duration: d, easing: 'linear' });
+        else go(svg, [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { delay: t0 + 500 + i * 90, duration: 900, iterations: 2, easing: 'ease-in-out' });
         return svg;
       };
       const el = seat(S.behind);
       el.innerHTML = SEASON.one(i, look ? '' : face, prop, '', look ? LOOK : '');
       const svg = move(el);
-      if (chin) {   // 다 올라온 순간부터 얼굴이 언덕 앞으로 나와 턱을 걸쳐요
+      if (chin) {
+        svg.insertAdjacentHTML('afterbegin', puff(0, 26, 22, 20, 10, SEASON.wool(i)[0]));   // 고개 뒤로 보이는 몸
+        // 같은 얼굴을 언덕 앞에도 겹쳐둬요. 고개가 가장 높아 언덕에 안 가려질 때 겹치므로 바뀌는 티가 안 나요
         const f = seat(S.front);
         f.innerHTML = SEASON.one(i, face, prop, 'front');
-        move(f); f.style.visibility = 'hidden';
-        go(f, [{ opacity: 1 }, { opacity: 1 }], { duration: t0 + d * .2 }).finished.then(() => { f.style.visibility = ''; }, () => {});
+        move(f);
+        go(f.parentNode, [{ opacity: 0 }, { opacity: 0, offset: .375 }, { opacity: 1, offset: .4 }, { opacity: 1 }], { delay: t0, duration: d, easing: 'linear' });
       }
       if (look) {
         const pu = svg.querySelector('.pu'), lk = svg.querySelector('.lk');
@@ -672,25 +683,20 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
     const sun = add(curtain, '<svg viewBox="-1 -1 2 2" width="' + 2 * R + '" height="' + 2 * R + '"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59A5C"/><stop offset=".55" stop-color="#F9BC82"/><stop offset="1" stop-color="#F9D3A6" stop-opacity="0"/></linearGradient></defs><circle r="1" fill="url(#sg)"/></svg>', 'at');
     go(sun, [{ transform: 'translate(' + (vw / 2 - R) + 'px,' + vh * .9 + 'px)' }, { transform: 'translate(' + (vw / 2 - R) + 'px,' + (cy - R) + 'px)' }], { duration: 1900, easing: 'cubic-bezier(.2,.7,.2,1)' });
 
-    // 양의 몸. 얼굴 그림(season.js)과 같은 좌표: 턱 끝이 y=10, 한 칸 = u px
-    const INKY = '#3A2320', SKIN = '#FBE6D3';
-    const limb = (x1, y1, x2, y2) => {   // 팔다리: 끝은 발굽
-      const L = Math.hypot(x2 - x1, y2 - y1), hx = x2 - (x2 - x1) / L * 4.5, hy = y2 - (y2 - y1) / L * 4.5;
-      return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" stroke="' + INKY + '" stroke-width="12" stroke-linecap="round"/><path d="M' + x1 + ' ' + y1 + 'L' + hx.toFixed(1) + ' ' + hy.toFixed(1) + '" stroke="' + SKIN + '" stroke-width="7.5"/>';
-    };
-    const puff = (cx, cy, rx, ry, n, c) => {   // 몽글몽글한 몸통
-      let d = '', p;
-      for (let i = 0; i <= n; i++) { const a = .24 + i / n * Math.PI * 2, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); if (!p) d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1); else { const q = (Math.hypot(x - p[0], y - p[1]) * .6).toFixed(1); d += 'A' + q + ' ' + q + ' 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1); } p = [x, y]; }
-      return '<path d="' + d + 'z" fill="' + c + '" stroke="' + INKY + '" stroke-width="2.4" stroke-linejoin="round"/>';
-    };
-    const leg = (...a) => '<g class="lg" style="transform-origin:' + a[0] + 'px ' + a[1] + 'px">' + limb(...a) + '</g>';
+    // 팔다리: 휘어진 한 줄로 그리고, 붙는 쪽은 늘 몸통 털 속에 묻어서 이음새가 안 보여요. hoof: 발굽이 차지하는 끝부분(%)
+    const limb = (d, hoof) => '<path d="' + d + '" stroke="' + INKY + '" stroke-width="11.5" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="' + SKIN + '" stroke-width="7" fill="none" pathLength="100" stroke-dasharray="' + (100 - (hoof || 24)) + ' 100"/>';
+    const part = (cls, x, y, html) => '<g class="' + cls + '" style="transform-origin:' + x + 'px ' + y + 'px">' + html + '</g>';
+    const body = (i, cy) => puff(0, cy || 23, 20.5, 17.5, 10, SEASON.wool(i)[0]);
     const wrap = html => '<svg viewBox="-43 -70 86 130" width="100%" height="100%" overflow="visible">' + html + '</svg>';
     // 자세마다: [숫자 뒤에 깔릴 그림, 숫자 앞에 올 그림]
     const POSE = {
-      hang: (i, head) => ['', limb(-15, 18, -21, -64) + limb(15, 18, 21, -64) + leg(-9, 38, -11, 55) + leg(9, 38, 11, 55) + puff(0, 25, 20, 17, 10, SEASON.wool(i)[0]) + head],
-      swing: (i, head) => ['', limb(15, 18, 29, -58) + leg(-9, 38, -14, 54) + leg(9, 38, 10, 56) + limb(-15, 22, -35, 34) + puff(0, 25, 20, 17, 10, SEASON.wool(i)[0]) + head],
-      sit: (i, head) => ['', puff(0, 25, 21, 16, 10, SEASON.wool(i)[0]) + leg(-10, 34, -13, 52) + leg(10, 34, 13, 52) + limb(-17, 22, -29, 36) + '<g class="wv" style="transform-origin:17px 20px">' + limb(17, 20, 40, 8) + '</g>' + head],
-      hug: (i, head) => [puff(4, 26, 20, 18, 10, SEASON.wool(i)[0]), limb(-4, 36, -30, 40) + head + limb(-6, 19, -31, 16)],
+      hang: (i, head) => ['', limb('M-9 24C-27 8 -29 -34 -19 -63', 10) + limb('M9 24C27 8 29 -34 19 -63', 10) +
+        part('lg', -7, 32, limb('M-7 30C-9 40 -9 46 -13 53')) + part('lg', 7, 32, limb('M7 30C9 40 8 47 11 54')) + body(i) + head],
+      swing: (i, head) => ['', limb('M8 24C27 10 34 -24 29 -57', 11) + part('fr', -8, 20, limb('M-6 20C-20 22 -29 26 -36 20', 22)) +
+        part('lg', -7, 32, limb('M-7 30C-10 40 -13 46 -20 50')) + part('lg', 7, 32, limb('M7 30C9 40 7 47 8 55')) + body(i) + head],
+      sit: (i, head) => ['', part('wv', 10, 24, limb('M8 24C22 25 33 17 37 1', 20)) + limb('M-8 22C-22 22 -29 30 -25 40', 22) +
+        part('lg', -9, 34, limb('M-9 32C-13 40 -15 46 -14 55')) + part('lg', 9, 34, limb('M9 32C13 40 14 47 12 56')) + body(i, 24) + head],
+      hug: (i, head) => ['', limb('M4 20C-10 10 -24 12 -33 20', 18) + limb('M4 34C-10 46 -22 44 -31 37', 18) + puff(5, 26, 20.5, 18, 10, SEASON.wool(i)[0]) + head],
     };
     const sway = (el, amp, per, phase, t0) => {   // 살랑살랑: 시간이 갈수록 잦아들어요
       const dur = END - t0, n = Math.ceil(dur / 60), kf = [];
@@ -723,9 +729,11 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
       go(p, [{ transform: 'translateY(' + -(y + dh + 130 * u) + 'px)' }, { transform: 'translateY(9px)', offset: .68, easing: 'ease-in-out' }, { transform: 'translateY(-3px)', offset: .86, easing: 'ease-in-out' }, { transform: 'none' }], { delay: t0, duration: 1250, easing: 'cubic-bezier(.2,.75,.3,1)' });
       sway(sw, 2.4, 2500, i * .7, t0 + 300);
       bodies.forEach(b => sway(b, amp, 1500 + i * 130, i, t0 + 300));
-      sw.querySelectorAll('.lg').forEach((l, j) => sway(l, 16, 760, j * .9 + i, t0 + 300));
-      const wv = sw.querySelector('.wv');
-      if (wv) go(wv, [{ transform: 'rotate(8deg)' }, { transform: 'rotate(-32deg)' }], { delay: 1500, duration: 300, iterations: 8, direction: 'alternate', easing: 'ease-in-out' });
+      // 다리는 몸보다 한 박자 늦게 따라 흔들려요
+      sw.querySelectorAll('.lg').forEach((l, j) => sway(l, 9, 1500 + i * 130, i - .9 - j * .35, t0 + 300));
+      const fr = sw.querySelector('.fr'), wv = sw.querySelector('.wv');
+      if (fr) sway(fr, 12, 1500 + i * 130, i - 1.2, t0 + 300);
+      if (wv) { const kf = [0, -5, 13, -5, 13, -4, 10, 0, 0].map(a => ({ transform: 'rotate(' + a + 'deg)', easing: 'cubic-bezier(.45,0,.55,1)' })); go(wv, kf, { delay: 1500, duration: 2500, easing: 'linear' }); }
     });
 
     const low = y0 + dh + 116 * u;   // 매달린 양 발끝
