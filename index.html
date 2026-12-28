@@ -125,7 +125,9 @@ html.intro.xmas-intro #tint2{background:#E9ECF0}
 html.intro.xmas-intro #intro .curtain{background:#1B2640}   /* 밤하늘 맨 윗색과 같게: 상단바와 이음매가 안 보여요 */
 /* 새해 티저·새해: 하늘색(--sky)은 날마다 조금씩 밝아지고, 아래는 눈 언덕 */
 html.intro.teaser-intro #tint,html.intro.sheep-intro #tint,html.intro.teaser-intro #intro .curtain,html.intro.sheep-intro #intro .curtain{background:var(--sky)}
-html.intro.teaser-intro #tint2,html.intro.sheep-intro #tint2{background:#fff}
+html.intro.teaser-intro #tint2{background:#fff}
+html.intro.sheep-intro #tint2{background:#F6C79A}
+html.intro.sheep-intro #intro .curtain{background:linear-gradient(var(--sky) 20%,#F6C79A)}
 #intro .at{position:absolute;left:0;top:0}
 #intro .fl{position:absolute;left:0;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(110,140,185,.35)}
 html.intro #tint.done.done,html.intro #tint2.done.done{background:var(--wall)}
@@ -439,7 +441,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
    12월: 겨울밤 풍경(산·눈 비탈·눈사람·선물상자·오두막) 위로 로켓 썰매 산타가 원두를 뿌리며 지나가고,
          지나간 자리에 No Doubt → COFFEE ROASTERS
    새해 티저(12/28~31): 눈 언덕 뒤에서 붉은 양이 빼꼼. 28일 털만 → 29일 눈까지 → 30일 한 마리 등장 → 31일 셋 다 턱을 척
-   2027 새해(1/1~2/9): 같은 눈 언덕에 해가 뜨고, 양들이 턱을 걸친 2027이 언덕 뒤에서 쑥 올라와요. 양 그림은 모두 season.js
+   2027 새해(1/1~2/9): 큰 해가 떠오르고, 줄에 매달린 2027에 양들이 매달리고 앉고 안고 있어요. 양 얼굴은 모두 season.js
    끝은 같아요: 화면이 걷히며 로고가 맨 위 로고 자리로, 본화면 조각들이 차례로 촤라락 */
 (function () {
   'use strict';
@@ -483,6 +485,13 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
 
   paint.forEach(el => { el.style.background = INK; });
 
+  // 양의 몸. 얼굴 그림(season.js)과 같은 좌표: 턱 끝이 y=10
+  const INKY = '#3A2320', SKIN = '#FBE6D3';
+  const puff = (cx, cy, rx, ry, n, c) => {   // 몽글몽글한 몸통
+    let d = '', p;
+    for (let i = 0; i <= n; i++) { const a = .24 + i / n * Math.PI * 2, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a); if (!p) d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1); else { const q = (Math.hypot(x - p[0], y - p[1]) * .6).toFixed(1); d += 'A' + q + ' ' + q + ' 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1); } p = [x, y]; }
+    return '<path d="' + d + 'z" fill="' + c + '" stroke="' + INKY + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  };
   const at = SHEEP ? sheep() : TEASER ? teaser() : XMAS ? xmas() : bounce();
 
   /* 평소: 원두 퉁퉁퉁 */
@@ -508,7 +517,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
     return 3480;
   }
 
-  /* 새해 티저와 새해 인트로가 같이 쓰는 눈 언덕 */
+  /* 새해 티저의 눈 언덕 */
   function snowHill(frac) {
     const vw = innerWidth, vh = innerHeight, top = vh * frac, a = vw * .09, X = vw / 2;
     const y = x => top + a * Math.pow((x - X) / X, 2);                   // 언덕 윗선 높이
@@ -552,23 +561,27 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
         return p.firstChild;
       };
       const t0 = 950 + ORDER[i] * 170, d = 2500 - ORDER[i] * 170, Y = n => 'translateY(' + n * u + 'px)';
+      // 턱을 걸치는 양: 언덕 뒤에서 몸까지 스르륵 올라온 다음, 고개를 천천히 앞으로 숙여 눈 위에 턱을 내려놔요
       const kf = chin
-        ? [{ transform: Y(78) }, { transform: Y(-13), offset: .2, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: Y(3), offset: .3, easing: 'ease-out' }, { transform: Y(-2), offset: .36, easing: 'ease-in' }, { transform: Y(0), offset: .42 }, { transform: Y(0) }]
+        ? [{ transform: Y(82), easing: 'cubic-bezier(.25,.6,.3,1)' }, { transform: Y(-15), offset: .4, easing: 'cubic-bezier(.45,0,.4,1)' }, { transform: Y(0), offset: .66 }, { transform: Y(0) }]
         : [{ transform: Y(78) }, { transform: Y(hide - 4), offset: .16, easing: 'ease-in-out' }, { transform: Y(hide), offset: .24 }, { transform: Y(hide), offset: .42, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: Y(hide + 24), offset: .5 }, { transform: Y(hide + 24), offset: .6, easing: 'cubic-bezier(.2,1.3,.4,1)' }, { transform: Y(hide), offset: .72 }, { transform: Y(hide) }];
       const move = el => {
-        go(el, kf, { delay: t0, duration: d, easing: 'cubic-bezier(.2,.9,.3,1)' });
+        go(el, kf, { delay: t0, duration: d, easing: chin ? 'linear' : 'cubic-bezier(.2,.9,.3,1)' });
         const svg = el.firstChild; svg.style.transformOrigin = '50% 82%';
-        go(svg, [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { delay: t0 + 500 + i * 90, duration: 900, iterations: 2, easing: 'ease-in-out' });
+        if (chin) go(svg, [{ transform: 'rotate(' + (i - 1) * 4 + 'deg)', easing: 'ease-in-out' }, { transform: 'rotate(' + (i ? -5 : 5) + 'deg)', offset: .4, easing: 'ease-in-out' }, { transform: 'rotate(' + (i ? 3 : -3) + 'deg)', offset: .72, easing: 'ease-in-out' }, { transform: 'none' }], { delay: t0, duration: d, easing: 'linear' });
+        else go(svg, [{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { delay: t0 + 500 + i * 90, duration: 900, iterations: 2, easing: 'ease-in-out' });
         return svg;
       };
       const el = seat(S.behind);
       el.innerHTML = SEASON.one(i, look ? '' : face, prop, '', look ? LOOK : '');
       const svg = move(el);
-      if (chin) {   // 다 올라온 순간부터 얼굴이 언덕 앞으로 나와 턱을 걸쳐요
+      if (chin) {
+        svg.insertAdjacentHTML('afterbegin', puff(0, 26, 22, 20, 10, SEASON.wool(i)[0]));   // 고개 뒤로 보이는 몸
+        // 같은 얼굴을 언덕 앞에도 겹쳐둬요. 고개가 가장 높아 언덕에 안 가려질 때 겹치므로 바뀌는 티가 안 나요
         const f = seat(S.front);
         f.innerHTML = SEASON.one(i, face, prop, 'front');
-        move(f); f.style.visibility = 'hidden';
-        go(f, [{ opacity: 1 }, { opacity: 1 }], { duration: t0 + d * .2 }).finished.then(() => { f.style.visibility = ''; }, () => {});
+        move(f);
+        go(f.parentNode, [{ opacity: 0 }, { opacity: 0, offset: .375 }, { opacity: 1, offset: .4 }, { opacity: 1 }], { delay: t0, duration: d, easing: 'linear' });
       }
       if (look) {
         const pu = svg.querySelector('.pu'), lk = svg.querySelector('.lk');
@@ -662,31 +675,72 @@ window.addEventListener('pageshow', e => { if (e.persisted) loadAll(); });
     return 3400;
   }
 
-  /* 2027 새해: 티저와 같은 언덕에 해가 뜨고, 양들이 턱을 걸친 2027이 쑥 */
+  /* 2027 새해: 큰 해 + 줄에 매달린 2027 + 제멋대로 매달린 양 넷 */
   function sheep() {
-    const S = snowHill(.78), vw = S.vw;
-    logoIn(.19);
-    const R = Math.min(vw * .4, 210), sun = add(S.back, '<svg viewBox="-1 -1 2 2" width="' + 2 * R + '" height="' + 2 * R + '"><circle r="1" fill="#F8CFA2"/></svg>', 'at');
-    S.back.insertBefore(sun, S.back.firstChild);
-    go(sun, [{ transform: 'translate(' + (vw / 2 - R) + 'px,' + (S.top + 20) + 'px)' }, { transform: 'translate(' + (vw / 2 - R) + 'px,' + (S.top - R * 1.5) + 'px)' }], { delay: 300, duration: 1900, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    const vw = innerWidth, vh = innerHeight, T0 = 250, AT = 4000, END = AT + 700;
+    curtain.style.overflow = 'hidden';
+    const R = Math.min(vw * .6, vh * .42), cy = vh * .4;
+    const sun = add(curtain, '<svg viewBox="-1 -1 2 2" width="' + 2 * R + '" height="' + 2 * R + '"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59A5C"/><stop offset=".55" stop-color="#F9BC82"/><stop offset="1" stop-color="#F9D3A6" stop-opacity="0"/></linearGradient></defs><circle r="1" fill="url(#sg)"/></svg>', 'at');
+    go(sun, [{ transform: 'translate(' + (vw / 2 - R) + 'px,' + vh * .9 + 'px)' }, { transform: 'translate(' + (vw / 2 - R) + 'px,' + (cy - R) + 'px)' }], { duration: 1900, easing: 'cubic-bezier(.2,.7,.2,1)' });
+
+    // 팔다리: 휘어진 한 줄로 그리고, 붙는 쪽은 늘 몸통 털 속에 묻어서 이음새가 안 보여요. hoof: 발굽이 차지하는 끝부분(%)
+    const limb = (d, hoof) => '<path d="' + d + '" stroke="' + INKY + '" stroke-width="11.5" stroke-linecap="round" fill="none"/><path d="' + d + '" stroke="' + SKIN + '" stroke-width="7" fill="none" pathLength="100" stroke-dasharray="' + (100 - (hoof || 24)) + ' 100"/>';
+    const part = (cls, x, y, html) => '<g class="' + cls + '" style="transform-origin:' + x + 'px ' + y + 'px">' + html + '</g>';
+    const body = (i, cy) => puff(0, cy || 23, 20.5, 17.5, 10, SEASON.wool(i)[0]);
+    const wrap = html => '<svg viewBox="-43 -70 86 130" width="100%" height="100%" overflow="visible">' + html + '</svg>';
+    // 자세마다: [숫자 뒤에 깔릴 그림, 숫자 앞에 올 그림]
+    const POSE = {
+      hang: (i, head) => ['', limb('M-9 24C-27 8 -29 -34 -19 -63', 10) + limb('M9 24C27 8 29 -34 19 -63', 10) +
+        part('lg', -7, 32, limb('M-7 30C-9 40 -9 46 -13 53')) + part('lg', 7, 32, limb('M7 30C9 40 8 47 11 54')) + body(i) + head],
+      swing: (i, head) => ['', limb('M8 24C27 10 34 -24 29 -57', 11) + part('fr', -8, 20, limb('M-6 20C-20 22 -29 26 -36 20', 22)) +
+        part('lg', -7, 32, limb('M-7 30C-10 40 -13 46 -20 50')) + part('lg', 7, 32, limb('M7 30C9 40 7 47 8 55')) + body(i) + head],
+      sit: (i, head) => ['', part('wv', 10, 24, limb('M8 24C22 25 33 17 37 1', 20)) + limb('M-8 22C-22 22 -29 30 -25 40', 22) +
+        part('lg', -9, 34, limb('M-9 32C-13 40 -15 46 -14 55')) + part('lg', 9, 34, limb('M9 32C13 40 14 47 12 56')) + body(i, 24) + head],
+      hug: (i, head) => ['', limb('M4 20C-10 10 -24 12 -33 20', 18) + limb('M4 34C-10 46 -22 44 -31 37', 18) + puff(5, 26, 20.5, 18, 10, SEASON.wool(i)[0]) + head],
+    };
+    const sway = (el, amp, per, phase, t0) => {   // 살랑살랑: 시간이 갈수록 잦아들어요
+      const dur = END - t0, n = Math.ceil(dur / 60), kf = [];
+      for (let i = 0; i <= n; i++) { const t = dur * i / n; kf.push({ transform: 'rotate(' + (Math.min(1, t / 260) * amp * Math.exp(-t * .00012) * Math.sin(phase + t / per * Math.PI * 2)).toFixed(2) + 'deg)' }); }
+      go(el, kf, { delay: t0, duration: dur, easing: 'linear' });
+    };
 
     const DG = { 2: 'M12 28Q12 11 30 11T48 28Q48 42 13 79H50', 0: 'M30 11Q49 11 49 45T30 79Q11 79 11 45T30 11z', 7: 'M11 11H50Q31 42 27 79' };
-    const RED = ['#893224', '#A93B2B', '#893224', '#6B2218'], WHO = [['laugh', 'dripper'], ['cool', 'cup'], ['wink', 'bag'], ['gasp', 'bean']];
-    const gap = Math.min(vw * .21, 100), dw = gap * .9, k = dw / 60, Z = gap * 1.2, u = Z / 86;
-    ['2', '0', '2', '7'].forEach((ch, i) => {
-      const x = vw / 2 + (i - 1.5) * gap, h = 90 * k, t0 = 900 + i * 130;
-      const p = add(S.behind, '<div style="position:relative;width:' + dw + 'px;height:' + h + 'px"></div>', 'at'), el = p.firstChild;
-      p.style.transformOrigin = '50% 100%';
-      p.style.transform = 'translate(' + (x - dw / 2) + 'px,' + (S.y(x) - h + 11 * k) + 'px) rotate(' + S.tilt(x) * .35 + 'deg)';
-      const [face, prop] = WHO[i], head = part => { const q = add(el, SEASON.one(i, face, prop, part), 'at'); q.style.cssText = 'width:' + Z + 'px;height:' + 78 * u + 'px;left:' + (dw - Z) / 2 + 'px;top:' + (3 * k - 64 * u) + 'px;transform-origin:50% 82%'; return q; };
-      const heads = [head('back')];   // 털은 숫자 뒤, 얼굴은 숫자 앞
-      const num = add(el, '<svg viewBox="0 0 60 90" width="' + dw + '" height="' + h + '" overflow="visible"><path d="' + DG[ch] + '" fill="none" stroke="' + RED[i] + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'at');
-      heads.push(head('front'));
-      go(el, [{ transform: 'translateY(' + (h + 80 * u) + 'px)' }, { transform: 'translateY(-14px)', offset: .5, easing: 'ease-in-out' }, { transform: 'translateY(4px)', offset: .75, easing: 'ease-in-out' }, { transform: 'none' }], { delay: t0, duration: 1000, easing: 'cubic-bezier(.2,.8,.3,1)' });
-      // 다 올라오면 고개를 까딱까딱
-      heads.forEach(q => go(q, [{ transform: 'none' }, { transform: 'translateY(-7px) rotate(-5deg)', offset: .25 }, { transform: 'none', offset: .5 }, { transform: 'translateY(-7px) rotate(5deg)', offset: .75 }, { transform: 'none' }], { delay: t0 + 1050, duration: 1100, iterations: 2, easing: 'ease-in-out' }));
+    const gap = Math.min(vw * .208, 104), dw = gap * .93, k = dw / 60, dh = 90 * k, u = dw / 72, y0 = Math.max(vh * .2, 106 * u + 8);
+    // [숫자, 색, 높이 차이, 표정, 물건, 자세, 매달리는 점(숫자 칸), 그 점에 오는 양의 점(양 칸), 크기, 기울기, 흔들림]
+    const CAST = [
+      ['2', '#893224', 0, 'laugh', 'dripper', 'hang', [30, 82], [0, -62], 1, 0, 9],
+      ['0', '#A93B2B', 18, 'cool', 'cup', 'sit', [30, 3], [0, 38], 1, -4, 2.5],
+      ['2', '#893224', -6, 'wink', 'bag', 'swing', [36, 82], [29, -56], 1, 8, 13],
+      ['7', '#6B2218', 8, 'gasp', 'bean', 'hug', [36, 63], [-14, 26], .86, 10, 4],
+    ];
+    CAST.forEach(([ch, col, dy, face, prop, pose, at, me, size, lean, amp], i) => {
+      const x = vw / 2 + (i - 1.5) * gap - (i === 3 ? 6 : 4), y = y0 + dy * k, t0 = T0 + i * 120;
+      const p = add(curtain, '<div style="position:absolute;left:' + -dw / 2 + 'px;top:0;width:' + dw + 'px;height:' + (y + dh) + 'px;transform-origin:50% 0"></div>', 'at');
+      p.style.left = x + 'px';
+      const sw = p.firstChild, v = u * size, art = POSE[pose](i, SEASON.one(i, face, prop, 'raw')), bodies = [];
+      const seat = html => {
+        const q = add(sw, '<div style="width:100%;height:100%;transform-origin:' + (me[0] + 43) * v + 'px ' + (me[1] + 70) * v + 'px">' + wrap(html) + '</div>', 'at');
+        q.style.cssText = 'width:' + 86 * v + 'px;height:' + 130 * v + 'px;left:' + (at[0] * k - (me[0] + 43) * v) + 'px;top:' + (y + at[1] * k - (me[1] + 70) * v) + 'px;transform-origin:' + (me[0] + 43) * v + 'px ' + (me[1] + 70) * v + 'px;transform:rotate(' + lean + 'deg)';
+        bodies.push(q.firstChild);
+      };
+      const num = '<svg viewBox="0 0 ' + dw + ' ' + (y + dh) + '" width="' + dw + '" height="' + (y + dh) + '" overflow="visible"><path d="M' + dw / 2 + ' -200V' + (y + 6 * k) + '" stroke="#B4694A" stroke-width="1.4"/><g transform="translate(0 ' + y + ') scale(' + k + ')"><path d="' + DG[ch] + '" fill="none" stroke="' + col + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+      if (art[0]) seat(art[0]);
+      add(sw, num, 'at'); seat(art[1]);
+      go(p, [{ transform: 'translateY(' + -(y + dh + 130 * u) + 'px)' }, { transform: 'translateY(9px)', offset: .68, easing: 'ease-in-out' }, { transform: 'translateY(-3px)', offset: .86, easing: 'ease-in-out' }, { transform: 'none' }], { delay: t0, duration: 1250, easing: 'cubic-bezier(.2,.75,.3,1)' });
+      sway(sw, 2.4, 2500, i * .7, t0 + 300);
+      bodies.forEach(b => sway(b, amp, 1500 + i * 130, i, t0 + 300));
+      // 다리는 몸보다 한 박자 늦게 따라 흔들려요
+      sw.querySelectorAll('.lg').forEach((l, j) => sway(l, 9, 1500 + i * 130, i - .9 - j * .35, t0 + 300));
+      const fr = sw.querySelector('.fr'), wv = sw.querySelector('.wv');
+      if (fr) sway(fr, 12, 1500 + i * 130, i - 1.2, t0 + 300);
+      if (wv) { const kf = [0, -5, 13, -5, 13, -4, 10, 0, 0].map(a => ({ transform: 'rotate(' + a + 'deg)', easing: 'cubic-bezier(.45,0,.55,1)' })); go(wv, kf, { delay: 1500, duration: 2500, easing: 'linear' }); }
     });
-    return 4100;
+
+    const low = y0 + dh + 116 * u;   // 매달린 양 발끝
+    w.style.top = Math.min(low + Math.max(16, vh * .06), vh - r0.height - 28) - r0.top + 'px';
+    glyphs.forEach((g, i) => go(g, [{ opacity: 0, transform: 'translateY(16px) scale(.9)' }, { opacity: 1, transform: 'none' }], { delay: 1150 + i * 55, duration: 520, easing: 'cubic-bezier(.2,1.2,.3,1)' }));
+    go(rs, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { delay: 1800, duration: 700, easing: 'cubic-bezier(.25,.6,.3,1)' });
+    return AT;
   }
 
   // 화면이 걷히며 로고가 맨 위 로고 자리로 + 본화면 촤라락
