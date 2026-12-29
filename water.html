@@ -412,7 +412,7 @@ function drawNa() {
    네 수치는 크기가 많이 달라서 칸을 나눠 그려요. 서버가 7번치만 보내주면 7일·30일 탭은 숨어요.
    min: 세로 눈금의 최소 폭. KH는 시약 한 방울(2.25) 차이가 큰 출렁임처럼 보이지 않게 넉넉히 잡았어요. */
 const T = { pick: null, days: +store.get('water_days', 7) === 30 ? 30 : 7, pts: [], ts: [], a: 0, b: 1 };
-const ROWS = [{ k: 'ph', name: 'pH', min: 1 }, { k: 'tds', name: 'TDS', min: 40 }, { k: 'kh', name: 'KH', min: 12 }, { k: 'gh', name: 'GH', min: 40 }];
+const ROWS = [{ k: 'ph', c: '#B8328F', name: 'pH', min: 1 }, { k: 'tds', c: '#1B9E77', name: 'TDS', min: 40 }, { k: 'kh', c: '#2F62C6', name: 'KH', min: 12 }, { k: 'gh', c: '#C77700', name: 'GH', min: 40 }];
 function sv(tag, attrs, text) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const k in attrs) el.setAttribute(k, attrs[k]);
@@ -447,7 +447,7 @@ function drawTrend(anim) {
   const conf = (S.data && S.data.conf) || {}, many = pts.length > 10;
   box.classList.toggle('draw', anim === true);
   box.replaceChildren(...ROWS.map(r => {
-    const color = r.c || 'var(--seed)';
+    const color = r.c;
     const own = pts.map((p, j) => ({ x: X(T.ts[j]), v: p[r.k], j })).filter(o => o.v != null);
     const diff = prev && cur[r.k] != null && prev[r.k] != null ? Math.round((cur[r.k] - prev[r.k]) * 100) / 100 : null;
     const svg = sv('svg', { height: H, viewBox: '0 0 ' + inner + ' ' + H, 'aria-hidden': 'true' });
