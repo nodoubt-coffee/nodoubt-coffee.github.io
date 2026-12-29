@@ -64,6 +64,26 @@ label.k{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-w
 .dialrow label{font-size:14px;font-weight:700;flex:1}
 .dialrow select{width:120px;font-weight:800;text-align:center}
 
+/* 수치 추이 */
+.trend{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.trend[hidden]{display:none}
+.tr-top{display:flex;align-items:center;gap:8px}
+.tr-top b{flex:1;font-size:14px;font-weight:700}
+.tr-top .seg button{height:34px;padding:0 14px;font-size:13px}
+.tr-pick{margin:4px 0 10px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.tr-plot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;touch-action:pan-y;cursor:crosshair;border-radius:16px;-webkit-user-select:none;user-select:none}
+.tr-cell{background:var(--wall);border-radius:16px;padding:11px 12px 9px}
+.tr-cell .nm{display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:18px;font-weight:700;color:var(--ink-2)}
+.tr-cell .nm i{font-style:normal;font-size:12px;font-weight:600;color:var(--ink-3);white-space:nowrap}
+.tr-cell .val{font-size:22px;line-height:28px;font-weight:800;letter-spacing:-.4px}
+.tr-cell svg{display:block;width:100%;overflow:visible;margin-top:4px}
+.tr-cell text{font-size:11px;font-weight:500;fill:var(--ink-3)}
+.tr-cell .thr{fill:var(--ink-2);font-weight:600;paint-order:stroke;stroke:var(--wall);stroke-width:3px}
+.tr-plot.draw .ln{stroke-dasharray:1;animation:trdraw .7s var(--glide)}
+.tr-plot.draw .fill,.tr-plot.draw circle{animation:arrive .7s ease-out}
+@keyframes trdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.tr-plot.draw .ln,.tr-plot.draw .fill,.tr-plot.draw circle{animation:none}}
+
 /* 배합 */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--press);border-radius:999px;padding:3px;gap:2px}
 .seg button{height:40px;padding:0 4px;color:var(--ink-2);background:transparent;border-radius:999px;font-size:14px}
@@ -154,7 +174,29 @@ tr.cur td{font-weight:800;background:var(--seed-tint)}
 <div class="titlebar"><h1>배합수 계산기</h1><button type="button" id="who">이름</button></div>
 <p class="lead">오늘 시드워터 수치를 넣으면 할 일과 배합량이 나와요. 수치·다이얼·나트륨 물은 매장 모두와 같이 저장돼요.</p>
 
-<section class="card todo ny-room" id="todoCard" data-sheep="water">
+<section class="card ny-room" id="seedCard" data-sheep="water">
+  <div class="head"><h2>오늘 시드워터</h2><span class="meta" id="seedMeta">불러오는 중</span></div>
+  <div class="row4 big">
+    <div><label class="k" for="sPH">pH</label><input id="sPH" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sTDS">TDS</label><input id="sTDS" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sKH">KH</label><input id="sKH" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div><label class="k" for="sGH">GH</label><input id="sGH" type="text" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <div class="dialrow"><label for="dNow">지금 수소필터 다이얼</label><select id="dNow"></select></div>
+  <p class="hint">한 명이 넣으면 다른 사람 폰에도 같은 값이 떠요. 다이얼은 바꾸기 전까지 그대로 이어져요.</p>
+  <div class="trend" id="trend" hidden>
+    <div class="tr-top"><b>수치 추이</b>
+      <div class="seg" id="trSeg" role="group" aria-label="기간">
+        <button type="button" data-d="7" aria-pressed="true">7일</button>
+        <button type="button" data-d="30" aria-pressed="false">30일</button>
+      </div>
+    </div>
+    <p class="tr-pick" id="trPick"></p>
+    <div class="tr-plot" id="trPlot" tabindex="0" role="img"></div>
+  </div>
+</section>
+
+<section class="card todo" id="todoCard">
   <div class="sits" id="sits" role="group" aria-label="상황 고르기">
     <button type="button" data-s="a"><b>A</b>KH 높음</button>
     <button type="button" data-s="b"><b>B</b>GH 높음</button>
@@ -165,18 +207,6 @@ tr.cur td{font-weight:800;background:var(--seed-tint)}
   <strong class="todo-t" id="todoT">-</strong>
   <p class="todo-d" id="todoD"></p>
   <button type="button" class="go" id="todoGo" hidden></button>
-</section>
-
-<section class="card" id="seedCard">
-  <div class="head"><h2>오늘 시드워터</h2><span class="meta" id="seedMeta">불러오는 중</span></div>
-  <div class="row4 big">
-    <div><label class="k" for="sPH">pH</label><input id="sPH" type="text" inputmode="decimal" autocomplete="off"></div>
-    <div><label class="k" for="sTDS">TDS</label><input id="sTDS" type="text" inputmode="decimal" autocomplete="off"></div>
-    <div><label class="k" for="sKH">KH</label><input id="sKH" type="text" inputmode="decimal" autocomplete="off"></div>
-    <div><label class="k" for="sGH">GH</label><input id="sGH" type="text" inputmode="decimal" autocomplete="off"></div>
-  </div>
-  <div class="dialrow"><label for="dNow">지금 수소필터 다이얼</label><select id="dNow"></select></div>
-  <p class="hint">한 명이 넣으면 다른 사람 폰에도 같은 값이 떠요. 다이얼은 바꾸기 전까지 그대로 이어져요.</p>
 </section>
 
 <section class="card" id="mixCard">
@@ -356,7 +386,7 @@ function fill(d) {
   const c = d.conf || {};
   $('dNow').value = DIALS.includes(c.dial) ? c.dial : '30%';
   if (!typing) { $('dT').value = show(c.target); $('thHi').value = show(c.hi); $('thLo').value = show(c.lo); $('thGH').value = show(c.gh); }
-  drawSeedMeta(); drawNa(); render();
+  drawSeedMeta(); drawNa(); drawTrend(); render();
 }
 function drawSeedMeta() {
   const m = $('seedMeta'), s = S.data && S.data.seed;
@@ -378,6 +408,95 @@ function drawNa() {
   $('naHist').replaceChildren(...hist.map(x => h('li', null, h('b', { text: md(x.date) }), 'TDS ' + show(x.tds) + ' · KH ' + show(x.kh) + ' · GH ' + show(x.gh) + (x.by ? ' · ' + x.by : ''))));
 }
 
+/* ── 수치 추이 (시드워터 탭에 쌓인 날짜별 값) ──
+   네 수치는 크기가 많이 달라서 칸을 나눠 그려요. 서버가 7번치만 보내주면 7일·30일 탭은 숨어요.
+   min: 세로 눈금의 최소 폭. KH는 시약 한 방울(2.25) 차이가 큰 출렁임처럼 보이지 않게 넉넉히 잡았어요. */
+const T = { pick: null, days: +store.get('water_days', 7) === 30 ? 30 : 7, pts: [], ts: [], a: 0, b: 1 };
+const ROWS = [{ k: 'ph', name: 'pH', min: 1 }, { k: 'tds', name: 'TDS', min: 40 }, { k: 'kh', name: 'KH', min: 12 }, { k: 'gh', name: 'GH', min: 40 }];
+function sv(tag, attrs, text) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function scaleOf(vals, min) {
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < min) { const m = (hi + lo) / 2; lo = m - min / 2; hi = m + min / 2; if (lo < 0) { hi -= lo; lo = 0; } }
+  const step = [.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find(s => (hi - lo) / s <= 3) || 1000;
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const ticks = []; for (let v = lo; v <= hi; v += step) ticks.push(v);
+  return { lo, hi, ticks };
+}
+const dayNo = d => { const p = d.split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5; };
+function drawTrend(anim) {
+  const all = ((S.data && S.data.seeds) || []).filter(x => x && x.date && ROWS.some(r => x[r.k] != null))
+    .slice().sort((a, b) => a.date.localeCompare(b.date));
+  $('trend').hidden = all.length < 2;   // 이틀은 있어야 추이
+  if (all.length < 2) return;
+  const box = $('trPlot'), inner = (box.clientWidth - 8) / 2 - 24;
+  if (inner < 40) return;
+  $('trSeg').style.display = all.length <= 7 ? 'none' : '';
+  const last = dayNo(all[all.length - 1].date), days = all.length <= 7 ? 9999 : T.days;
+  let pts = all.filter(p => dayNo(p.date) > last - days);
+  if (pts.length < 2) pts = all.slice(-2);
+  document.querySelectorAll('#trSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === T.days));
+  const L = 26, R = inner - 3, PH = 52, TOP = 8, H = TOP + PH + 20;
+  const d0 = dayNo(pts[0].date), X = t => L + 5 + (R - L - 7) * t;
+  T.pts = pts; T.ts = pts.map(p => (dayNo(p.date) - d0) / (last - d0)); T.a = X(0); T.b = X(1);
+  const i = T.pick == null || !pts[T.pick] ? pts.length - 1 : T.pick, cur = pts[i], prev = all[all.indexOf(cur) - 1];
+  const conf = (S.data && S.data.conf) || {}, many = pts.length > 10;
+  box.classList.toggle('draw', anim === true);
+  box.replaceChildren(...ROWS.map(r => {
+    const color = r.c || 'var(--seed)';
+    const own = pts.map((p, j) => ({ x: X(T.ts[j]), v: p[r.k], j })).filter(o => o.v != null);
+    const diff = prev && cur[r.k] != null && prev[r.k] != null ? Math.round((cur[r.k] - prev[r.k]) * 100) / 100 : null;
+    const svg = sv('svg', { height: H, viewBox: '0 0 ' + inner + ' ' + H, 'aria-hidden': 'true' });
+    const cell = h('div', { class: 'tr-cell' },
+      h('div', { class: 'nm' }, r.name, h('i', { text: diff === null ? '' : diff > 0 ? '▲ ' + diff : diff < 0 ? '▼ ' + -diff : '그대로' })),
+      h('div', { class: 'val', text: show(cur[r.k]) || '-' }), svg);
+    svg.append(sv('text', { x: L, y: H - 2 }, md(pts[0].date)), sv('text', { x: R, y: H - 2, 'text-anchor': 'end' }, md(pts[pts.length - 1].date)));
+    if (!own.length) return cell;
+    const lims = (r.k === 'kh' ? [['높음', conf.hi], ['낮음', conf.lo]] : r.k === 'gh' ? [['높음', conf.gh]] : []).filter(l => l[1] != null);
+    const sc = scaleOf(own.map(o => o.v).concat(lims.map(l => l[1])), r.min), base = TOP + PH;
+    const Y = v => base - PH * (v - sc.lo) / (sc.hi - sc.lo);
+    [sc.lo, sc.hi].forEach(t => svg.append(sv('line', { x1: L, x2: R, y1: Y(t), y2: Y(t), stroke: 'var(--line2)', 'stroke-width': 1 }),
+      sv('text', { x: L - 5, y: Y(t) + 4, 'text-anchor': 'end' }, r.k === 'ph' ? t.toFixed(1) : t)));
+    const line = own.map(o => o.x + ' ' + Y(o.v)).join(' L ');
+    svg.append(sv('path', { class: 'fill', d: 'M ' + own[0].x + ' ' + base + ' L ' + line + ' L ' + own[own.length - 1].x + ' ' + base + ' Z', fill: color, opacity: .1 }));
+    if (T.pick != null) svg.append(sv('line', { x1: X(T.ts[i]), x2: X(T.ts[i]), y1: TOP, y2: base, stroke: 'var(--ink-3)', 'stroke-width': 1 }));
+    lims.forEach(l => svg.append(sv('line', { x1: L, x2: R, y1: Y(l[1]), y2: Y(l[1]), stroke: 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' })));
+    svg.append(sv('path', { class: 'ln', pathLength: 1, d: 'M ' + line, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    own.forEach(o => {
+      if (many && o.j !== i) return;    // 날이 많으면 고른 날만 점으로
+      svg.append(sv('circle', { cx: o.x, cy: Y(o.v), r: o.j === i ? 5 : 2.5, fill: color, stroke: 'var(--wall)', 'stroke-width': o.j === i ? 2 : 0 }));
+    });
+    lims.forEach(l => svg.append(sv('text', { x: L + 4, y: Y(l[1]) - 4, class: 'thr' }, l[0] + ' ' + l[1])));
+    return cell;
+  }));
+  $('trPick').textContent = mdw(cur.date) + (cur.dial ? ' · 다이얼 ' + cur.dial : '');
+  box.setAttribute('aria-label', '수치 추이. ' + pts.map(p => md(p.date) + ' ' + ROWS.map(r => r.name + ' ' + (show(p[r.k]) || '-')).join(' ')).join(', '));
+}
+function pickTrend(e) {
+  const q = $('trPlot').getBoundingClientRect(), half = (q.width + 8) / 2;
+  const x = (e.clientX - q.left) - (e.clientX - q.left >= half ? half : 0) - 12, t = (x - T.a) / (T.b - T.a);
+  let b = 0; T.ts.forEach((v, j) => { if (Math.abs(v - t) < Math.abs(T.ts[b] - t)) b = j; });
+  if (b !== T.pick) { T.pick = b; drawTrend(); }
+}
+$('trSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b || +b.dataset.d === T.days) return;
+  T.days = +b.dataset.d; T.pick = null; store.set('water_days', T.days); drawTrend(true);
+};
+$('trPlot').addEventListener('pointerdown', e => { $('trPlot').setPointerCapture(e.pointerId); pickTrend(e); });
+$('trPlot').addEventListener('pointermove', pickTrend);
+$('trPlot').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { T.pick = null; drawTrend(); } });
+$('trPlot').addEventListener('keydown', e => {
+  const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!d) return;
+  e.preventDefault(); const n = T.pts.length;
+  T.pick = Math.max(0, Math.min(n - 1, (T.pick == null ? n - 1 : T.pick) + d)); drawTrend();
+});
+let trW = 0;
+new ResizeObserver(() => { const w = $('seedCard').clientWidth; if (w !== trW) { trW = w; drawTrend(); } }).observe($('seedCard'));
+
 /* ── 저장 ── */
 function seedEdited() {
   S.sit = null; render();
@@ -389,12 +508,12 @@ function saveSeedNow() {
   const o = { ph: numOrNull($('sPH').value), kh: numOrNull($('sKH').value), gh: numOrNull($('sGH').value), tds: numOrNull($('sTDS').value), dial: $('dNow').value };
   S.seedState = 'saving'; drawSeedMeta();
   api('saveSeed', o, S.name).then(r => {
-    S.seedState = ''; if (S.data) { S.data.seed = r; } cache(); drawSeedMeta();
+    S.seedState = ''; if (S.data) { S.data.seed = r; S.data.seeds = [r].concat((S.data.seeds || []).filter(x => x.date !== r.date)); } cache(); drawSeedMeta(); T.pick = null; drawTrend();
   }).catch(e => { S.seedState = 'err'; drawSeedMeta(); toast(e.message, true); });
 }
 function saveConf(o, okMsg) {
   needName(() => api('saveWaterConf', o, S.name).then(c => {
-    if (S.data) S.data.conf = c; cache(); if (okMsg) toast(okMsg);
+    if (S.data) S.data.conf = c; cache(); drawTrend(); if (okMsg) toast(okMsg);
   }).catch(e => toast(e.message, true)));
 }
 function naModal() {
