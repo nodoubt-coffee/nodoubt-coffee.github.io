@@ -53,7 +53,9 @@ header{position:relative;padding:calc(28px + env(safe-area-inset-top)) var(--s5)
 .need{flex:1;min-width:0;padding-left:var(--s5);border-left:1px solid var(--line)}
 .need[hidden]{display:none}
 .need span{display:block;padding:4px 0;font-size:16px;line-height:24px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.need .more{font-size:14px;font-weight:500;color:var(--ink-2)}
+.need.scroll{max-height:112px;overflow-y:auto;scrollbar-width:none}   /* 세 줄 반: 반쯤 보이는 줄이 '더 있어요' 표시 */
+.need.scroll::-webkit-scrollbar{display:none}
+.need.scroll:not(.at-end){-webkit-mask-image:linear-gradient(90deg,#000 1px,transparent 1px),linear-gradient(#000 70%,rgba(0,0,0,.12));mask-image:linear-gradient(90deg,#000 1px,transparent 1px),linear-gradient(#000 70%,rgba(0,0,0,.12))}
 .stats{display:flex;justify-content:space-between;gap:var(--s2);margin-top:var(--s4);padding-top:var(--s1);border-top:1px solid var(--line)}
 .stat{display:flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap}
 .stat .num{font-size:18px}
@@ -293,14 +295,19 @@ function needItems() {
     return it.order != null && it.qty <= it.order;
   });
 }
+// 끝까지 내리면 아래 흐림을 없애요
+function needEnd() { const b = $('need'); b.classList.toggle('at-end', b.scrollTop + b.clientHeight >= b.scrollHeight - 2); }
+$('need').addEventListener('scroll', needEnd, { passive: true });
 function showNeed() {
   const list = needItems();
-  const show = list.length > 4 ? 3 : list.length;   // 네 개까지는 다, 더 많으면 세 개와 '외 N개'
-  $('need').hidden = !list.length;
-  $('need').innerHTML = list.slice(0, show).map(it => {
+  const box = $('need'), html = list.map(it => {
     const name = it.tab && it.tab !== '재고' ? it.tab + ' ' + it.name.replace(it.tab + ' ', '') : it.name;
     return '<span>' + esc(name) + '</span>';   // 남은 개수는 '그만큼 발주'로 헷갈려서 안 적어요
-  }).join('') + (list.length > show ? '<span class="more">외 ' + (list.length - show) + '가지</span>' : '');
+  }).join('');
+  box.hidden = !list.length;
+  box.classList.toggle('scroll', list.length > 4);   // 네 개까지는 다, 더 많으면 이 칸만 위아래로 밀려요
+  if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }   // 같은 내용이면 밀어둔 자리를 지켜요
+  needEnd();
 }
 
 /* 매장 픽업 줄 */
