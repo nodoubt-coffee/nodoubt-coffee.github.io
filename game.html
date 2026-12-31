@@ -11,24 +11,23 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-/* 하늘은 허브 새해 인트로와 같은 색. 눈은 season.js가 하늘 위에 내려요 */
-body{position:fixed;inset:0;background:linear-gradient(#FBE9D2 15%,#F6C79A 75%);color:var(--ink);font-size:16px;font-weight:500;line-height:1.5;word-break:keep-all;
+/* 바탕은 허브와 같은 색. 눈은 season.js가 내려요 */
+body{position:fixed;inset:0;background:var(--wall);color:var(--ink);font-size:16px;font-weight:500;line-height:1.5;word-break:keep-all;
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 [hidden]{display:none!important}
 a{color:inherit;text-decoration:none}
 h1,h2,p{margin:0}
 :focus-visible{outline:2px solid var(--brick);outline-offset:2px}
-#sun{position:absolute;border-radius:50%;background:linear-gradient(#F59A5C,#F9BC82 55%,rgba(249,211,166,0))}
+#sun{position:absolute;border-radius:50%;background:#F0B27A}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .back{position:absolute;z-index:5;left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center}
 .back svg{width:26px;height:26px}
-@keyframes open{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 
 /* 시작 · 꾸미기 · 운세: 같은 틀 */
 .page{position:absolute;inset:0;overflow-y:auto;padding:calc(64px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
 .page>*{width:100%;max-width:440px;flex:none}
-.page h1{font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.8px;text-align:center}
-.page .lead{margin-top:4px;text-align:center;color:var(--ink-2)}
+.page h1{font-size:26px;line-height:36px;font-weight:700;letter-spacing:-.5px}
+.page .lead{margin-top:4px;color:var(--ink-2)}
 .grow{flex:1 0 12px}
 .panel{background:var(--paper);border-radius:24px;padding:20px}
 .panel h2{font-size:14px;line-height:20px;font-weight:700;color:var(--ink-2)}
@@ -52,7 +51,7 @@ h1,h2,p{margin:0}
 svg{display:block;overflow:visible}
 .opts svg,#doll svg,#cardSheep svg,#homeSheep svg{width:100%;height:auto}
 .opts svg{overflow:hidden}
-#card{margin-top:4px;text-align:center;padding:16px 20px 12px;animation:open .5s var(--spring)}
+#card{margin-top:4px;text-align:center;padding:16px 20px 12px}
 #cardTop{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-bottom:4px}
 #cardSheep{width:min(170px,17vh)}
 #cardCup{width:min(110px,12vh);height:auto}
@@ -61,6 +60,7 @@ svg{display:block;overflow:visible}
 .list h2{padding-top:12px}
 .list button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;--press-s:.98}
 .list button+button{border-top:1px solid var(--line)}
+.list .go{margin-left:auto;flex:none;width:20px;height:20px;color:var(--ink-3)}
 .list b{display:block;font-size:16px;line-height:24px;font-weight:700}
 .list small{display:block;font-size:14px;line-height:20px;color:var(--ink-2)}
 .list i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2)}
@@ -83,21 +83,30 @@ svg{display:block;overflow:visible}
 .how b{flex:none;width:16px;font-size:20px;color:var(--brick)}
 .how svg{flex:none;width:60px;height:60px}
 .how small{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--ink-2)}
+#pack{overflow:hidden}
+#pouch{flex:1 1 0;min-height:0;margin:8px auto 12px;position:relative;touch-action:none}
+#pouch>svg{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#packTabs{grid-template-columns:repeat(4,1fr)}
+#packOpts{height:104px;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:12px}
+#packOpts .line{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#packOpts .dot{flex:none;width:34px;height:34px;padding:0;border:1px solid var(--line2);border-radius:50%;cursor:pointer}
+#packOpts .dot.on{outline:2px solid var(--ink);outline-offset:2px}
+#packOpts .btn{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--press);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+#packOpts .btn.on{background:var(--ink);color:#fff}
+#packOpts input{width:100%;height:52px;border:1px solid var(--line2);border-radius:14px;padding:0 16px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:700;-webkit-user-select:text;user-select:text}
 #pickSheep{width:min(190px,24vh);margin:0 auto -6px}
 #cCtl button{white-space:nowrap}
 #cCtl:has(button:nth-child(6)){gap:6px}
 #cCtl:has(button:nth-child(6)) button{font-size:14px;padding:4px 0}
 #madePic{margin:16px auto 0}
 #madePic>*{display:block;width:min(260px,34vh)!important;height:auto;margin:0 auto}
-#notes{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
-#notes span{padding:2px 12px;border-radius:999px;background:var(--press);font-size:14px;line-height:24px;font-weight:700}
+#notes{margin:0 0 4px;font-size:16px;line-height:24px;font-weight:700}
 #word{margin:4px 0 8px;font-size:22px;line-height:32px;font-weight:700;letter-spacing:-.5px;text-wrap:balance}
 #card dl{margin:0;text-align:left}
 #card dl div{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);line-height:22px}
 #cheer{margin:4px -20px 0;padding:14px 20px 4px;border-top:1px solid var(--line);font-size:18px;line-height:26px;font-weight:700;color:var(--brick)}
 #card dt{flex:none;width:44px;font-weight:700;color:var(--brick)}
 #card dd{margin:0;text-wrap:balance}
-@media (prefers-reduced-motion:reduce){#clear,#card{animation:none}}
 </style>
 </head>
 <body>
@@ -106,7 +115,7 @@ svg{display:block;overflow:visible}
 <a class="back tap" href="./" aria-label="허브로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
 
 <section class="page" id="home">
-  <h1>2027 새해 한 판</h1><p class="lead">내 양을 만들고, 한 판 하고, 운세까지</p>
+  <h1>2027 새해 한 판</h1>
   <div id="homeSheep" aria-hidden="true"></div>
   <div class="grow"></div>
   <div class="panel"><h2>누구예요?</h2><div class="names" id="names"></div></div>
@@ -121,17 +130,17 @@ svg{display:block;overflow:visible}
 </section>
 
 <section class="page" id="pick" hidden>
-  <h1>어떤 게임 할까요?</h1>
+  <h1>게임 고르기</h1>
   <div class="grow"></div>
   <div id="pickSheep" aria-hidden="true"></div>
   <div class="panel list" id="games"></div>
 </section>
 
 <section class="page" id="brewPick" hidden>
-  <h1>새해 첫 커피</h1>
-  <div class="panel" style="margin-top:16px"><h2>드리퍼</h2><div class="drips" id="drips"></div></div>
+  <h1 id="brewTitle"></h1>
+  <div class="panel" id="dripBox" style="margin-top:16px"><h2>드리퍼</h2><div class="drips" id="drips"></div></div>
   <div class="panel list" style="margin-top:12px"><h2>원두</h2><div id="coffees"></div></div>
-  <button class="wide main" id="brewGo">내리기</button>
+  <button class="wide main" id="brewGo"></button>
 </section>
 
 <div id="cafe" hidden><p id="cTitle"></p><p id="cSub" role="status"></p><div id="cCtl"></div></div>
@@ -146,6 +155,13 @@ svg{display:block;overflow:visible}
   </ol>
   <div class="grow"></div>
   <button class="wide main" id="latteGo">붓기</button>
+</section>
+
+<section class="page" id="pack" hidden>
+  <h1>겉포장 꾸미기</h1>
+  <div id="pouch"></div>
+  <div class="panel"><div class="tabs" id="packTabs"></div><div id="packOpts"></div></div>
+  <button class="wide main" id="packGo">포장 끝</button>
 </section>
 
 <section class="page" id="made" hidden>
@@ -263,7 +279,7 @@ function sheepSvg(k, box, noHead) {   // k = {wool, face, deco, hat, wear}
 }
 
 /* ───────── 화면 바꾸기 ───────── */
-function show(id) { ['home', 'dress', 'pick', 'brewPick', 'latteHow', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('cafe').hidden = !!id || state !== 'cafe'; if (id) $(id).scrollTop = 0; }
+function show(id) { ['home', 'dress', 'pick', 'brewPick', 'latteHow', 'pack', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('cafe').hidden = !!id || state !== 'cafe'; if (id) $(id).scrollTop = 0; }
 
 const VW = 390; let VH = 700, state = 'home';   // state: home(화면) · cafe(게임)
 
@@ -277,10 +293,8 @@ function size() {
 }
 function img(svg) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); return i; }
 const HOME = { wool: 0, face: 1, deco: 0, hat: 0, wear: 1 };
-const clouds = [[.15, .1, 1], [.8, .35, .8], [.3, .62, 1.2], [.9, .85, .9]].map(c => ({ x: c[0], y: c[1], k: c[2] }));
 function draw(dt) {
   ctx.setTransform(cv.D, 0, 0, cv.D, 0, 0); ctx.clearRect(0, 0, W, H);
-  clouds.forEach(c => { c.y += dt * .02 * c.k; if (c.y > 1.15) { c.y = -.15; c.x = Math.random(); } const x = c.x * W, y = c.y * H, k = c.k * 1.1; ctx.fillStyle = 'rgba(255,248,238,.75)'; ctx.beginPath(); ctx.ellipse(x, y, 58 * k, 15 * k, 0, 0, 7); ctx.ellipse(x - 18 * k, y - 11 * k, 22 * k, 17 * k, 0, 0, 7); ctx.ellipse(x + 15 * k, y - 14 * k, 26 * k, 21 * k, 0, 0, 7); ctx.fill(); });
   if (state === 'cafe') { ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round'; G.draw(dt); }
 }
 
@@ -316,7 +330,7 @@ $('opts').onclick = e => { const b = e.target.closest('button'); if (b) { const 
 /* 운세: 열 때마다 새로 뽑아요 */
 $('toLuck').onclick = () => {
   $('cardSheep').innerHTML = sheepSvg(look); $('luckName').textContent = mem.who + ' 님의 2027 커핑노트'; $('word').textContent = pick(WORD);
-  $('notes').innerHTML = (made.notes || NOTES.map(pick)).map(n => '<span>' + n + '</span>').join(''); $('madeLine').textContent = made.line || '';
+  $('notes').textContent = (made.notes || NOTES.map(pick)).join(', '); $('madeLine').textContent = made.line || '';
   $('cardCup').hidden = !made.cup; if (made.cup) $('cardCup').src = made.cup;
   const rows = Object.keys(LUCK).map(k => [k, pick(LUCK[k])]);
   $('lines').innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join(''); $('cheer').textContent = CHEER;

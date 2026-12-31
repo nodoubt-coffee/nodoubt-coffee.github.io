@@ -1,5 +1,5 @@
 'use strict';
-/* 새해 한 판의 카페 게임 셋: 노다웃 타이쿤 · 필터 브루잉 · 에스프레소와 라떼아트 (game.html이 불러요)
+/* 새해 한 판의 카페 게임 넷: 노다웃 타이쿤 · 필터 브루잉 · 에스프레소와 라떼아트 · 나만의 드립백 (game.html이 불러요)
    좌표는 가로 390 기준(VW), 세로는 폰마다 다른 VH */
 let G = null, made = {}, redo = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -37,8 +37,9 @@ const DRIPPER = [   // [이름, 색, 옆모습]
   ['NEO', '#E3EDF2', '<path d="M5 5H40L28 31H17z" fill="#E3EDF2" ' + DL + '/><path d="M39 9q8-2 7 5t-11 6" fill="none" ' + DL + '/><path d="M9 7L18 29M13 7L19.500 29M17 7L21 29M21 7L22 29M25 7L23.200 29M29 7L24.500 29M33 7L26 29M36.500 7L27.200 29" fill="none" stroke="#8FA9B5" stroke-width="1.300"/><path d="M9 34H36" ' + DL + ' stroke-width="4"/>'],
   ['오리가미', '#E9A0A0', '<path d="M4 6L8 3 12 6 16 3 20 6 24 3 28 6 32 3 36 6 40 3 44 6L30 32H18z" fill="#E9A0A0" ' + DL + '/><path d="M12 6L20 32M20 6L22.500 32M28 6L25.500 32M36 6L28 32" stroke="#fff" stroke-width="1.500"/><path d="M12 36H36" ' + DL + ' stroke-width="4"/>']
 ];
-let drip = 0, bean = 0;
+let drip = 0, bean = 0, bagging = false;
 function brewPick() {
+  $('brewTitle').textContent = bagging ? '나만의 드립백' : '필터 브루잉'; $('dripBox').hidden = bagging; $('brewGo').textContent = bagging ? '담으러 가기' : '내리기';
   $('drips').innerHTML = DRIPPER.map((d, i) => '<button data-i="' + i + '"' + (i === drip ? ' class="on"' : '') + '><svg viewBox="0 0 48 44">' + d[2] + '</svg>' + d[0] + '</button>').join('');
   $('coffees').innerHTML = COFFEE.map((c, i) => '<button data-i="' + i + '"' + (i === bean ? ' class="on"' : '') + '><i></i><span><b>' + c[0] + '</b><small>' + c[2].join(' · ') + '</small></span></button>').join('');
 }
@@ -70,7 +71,7 @@ function Brew() {
         if (wait <= 0) {
           if (n === 3) {
             const w = acc.reduce((a, b) => a + clamp(100 - Math.max(0, b - 2) * 5, 0, 100), 0) / 3, ev = clamp(112 - cv9() * 110, 0, 100), sc = Math.round(clamp(50 + w * .27 + ev * .23 - Math.min(8, wall * 3), 50, 100)), d = DRIPPER[drip][0], k = COFFEE[bean];
-            finish({ title: sc + '점짜리 첫 커피!', sub: sc >= 93 ? '바로 메뉴에 올려도 되겠어요' : sc >= 82 ? '손님께 내도 되겠어요' : '새해니까 봐줄게요', line: d + '로 내린 ' + k[0] + ' · ' + sc + '점', notes: k[2].slice().sort(() => Math.random() - .5).slice(0, 3) });
+            finish({ title: sc + '점짜리 커피', sub: sc >= 93 ? '바로 메뉴에 올려도 되겠어요' : sc >= 82 ? '손님께 내도 되겠어요' : '새해니까 봐줄게요', line: d + '로 내린 ' + k[0] + ' · ' + sc + '점', notes: k[2].slice().sort(() => Math.random() - .5).slice(0, 3) });
           } else { tell = '원을 그리며 부어요'; on = held; held = false; }
         }
         return;
@@ -184,7 +185,7 @@ function Latte() {
   function done() {
     const m = mirror(), sc = Math.round(m * 100), c = document.createElement('canvas'); c.width = 320; c.height = 280; const q = c.getContext('2d'); q.translate(140, 140); cup(q, 118); q.rotate(Math.PI); paint(q, 100);   // 손님 쪽에서 본 모습
     const all = Math.round(shot.score * .5 + sc * .5);
-    finish({ title: sc ? '대칭 ' + sc + '%!' : '하얀 도화지 라떼', sub: '에스프레소 ' + shot.g + 'g · 추출 ' + shot.score + '점', line: '내가 내린 라떼 · ' + all + '점', cup: c.toDataURL() });
+    finish({ title: sc ? '대칭 ' + sc + '%' : '하얀 도화지 라떼', sub: '에스프레소 ' + shot.g + 'g · 추출 ' + shot.score + '점', line: '내가 내린 라떼 · ' + all + '점', cup: c.toDataURL() });
   }
   function cup(c2, r) { c2.lineJoin = 'round'; c2.beginPath(); c2.ellipse(r + 14, 0, 26, 19, 0, 0, 7); c2.lineWidth = r * .13; c2.strokeStyle = INK; c2.stroke(); c2.lineWidth = r * .08; c2.strokeStyle = '#fff'; c2.stroke(); c2.beginPath(); c2.arc(0, 0, r, 0, 7); c2.fillStyle = '#fff'; c2.fill(); c2.lineWidth = 3; c2.strokeStyle = INK; c2.stroke(); }
   reset();
@@ -261,7 +262,7 @@ function Tycoon() {
         s.wait -= dt; if (s.wait <= 0) { s.bye = .7; miss++; combo = 0; pop.push({ x: X[i], y: CY() - 150, t: 0, s: '다음에 올게요' }); }
       });
       sub(Math.max(0, Math.ceil(left)) + '초 · ' + n + '잔');
-      if (left <= 0) finish({ title: n ? n + '잔 완판!' : '앗, 0잔!', sub: (n >= 16 ? '점심 피크도 혼자 되겠어요' : n >= 10 ? '오늘 매장 맡겨도 되겠어요' : '몸 풀기 끝, 한 판 더?') + (best > 2 ? ' · 최고 ' + best + '콤보' : ''), line: '60초에 ' + n + '잔 만든 바리스타' });
+      if (left <= 0) finish({ title: n ? n + '잔 완판' : '0잔', sub: (n >= 16 ? '점심 피크도 혼자 되겠어요' : n >= 10 ? '오늘 매장 맡겨도 되겠어요' : '몸 풀기 끝, 한 판 더?') + (best > 2 ? ' · 최고 ' + best + '콤보' : ''), line: '60초에 ' + n + '잔 만든 바리스타' });
     },
     draw(dt) {
       const y = CY();
@@ -283,17 +284,122 @@ function Tycoon() {
   };
 }
 
+/* ───────── 5. 나만의 드립백: 기계에서 15g씩 떨어질 때 필터를 대고 받아요 ───────── */
+const BAGS = 10, DOSE = 15;
+function Bagging() {
+  const SX = 284, BW = 84, BH = 108, me1 = sheepImg(look);
+  let n = 0, w = 0, T = 4.4, pour = 0, t = 0, end = 0, bag = null, held = false, ox = 0, oy = 0, done = [], spill = [], lost = 0, good = 0, dust = [], note = '';
+  const top = () => Math.max(146, VH * .2), lip = () => top() + 214, home = () => ({ x: 304, y: VH - 86 });
+  const fresh = () => { const h = home(); bag = { x: h.x, y: h.y, g: 0, away: false }; };
+  const under = () => bag && !bag.away && Math.abs(bag.x - SX) < 40 && bag.y - BH / 2 > lip() - 26 && bag.y - BH / 2 < lip() + 74;
+  const send = () => { if (bag && bag.g > 0 && !bag.away) { bag.away = true; held = false; } };
+  function filter(x, y, g, k) {   // 매장 필터지: OPEN 띠와 종이 귀
+    ctx.save(); ctx.translate(x, y); ctx.scale(k || 1, k || 1); ctx.beginPath(); ctx.moveTo(-BW / 2, -BH / 2); if (g > 0) ctx.quadraticCurveTo(0, -BH / 2 - 9, BW / 2, -BH / 2); else ctx.lineTo(BW / 2, -BH / 2); ctx.lineTo(BW / 2, BH / 2); ctx.lineTo(-BW / 2, BH / 2); ctx.closePath(); ctx.fillStyle = '#FDFDFB'; ctx.fill();
+    if (g > 0) { ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(74,42,26,.3)'; ctx.fillRect(-BW / 2, BH / 2 - 46 * g / DOSE, BW, 60); ctx.restore(); }
+    ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.stroke(); text('OPEN ▸▸ OPEN', 0, -BH / 2 + 15, 9.500, '#6B6560');
+    ctx.fillStyle = '#EFE8D8'; ctx.strokeStyle = '#B9AE98'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.rect(-26, -26, 52, 58); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-14, -16); ctx.lineTo(14, -16); ctx.lineTo(12, -4); ctx.quadraticCurveTo(22, 22, 12, 25); ctx.lineTo(-12, 25); ctx.quadraticCurveTo(-22, 22, -12, -4); ctx.closePath(); ctx.moveTo(-6, 17); ctx.lineTo(-6, -2); ctx.lineTo(-12, -4); ctx.moveTo(6, 17); ctx.lineTo(6, -2); ctx.lineTo(12, -4); ctx.stroke(); ctx.restore();
+  }
+  fresh();
+  return {
+    dbg: () => ({ w: w, bag: bag, sx: SX, lip: lip(), lost: lost }),
+    down(x, y) { if (!bag || bag.away || Math.abs(x - bag.x) > 75 || Math.abs(y - bag.y) > 85) return; held = true; ox = bag.x - x; oy = bag.y - y; },
+    move(x, y) { if (!held || bag.away) return; bag.x = clamp(x + ox, 30, 360); bag.y = clamp(y + oy, lip() + BH / 2 - 14, VH - 50); if (bag.g > 0 && pour <= 0 && bag.x < SX - 75) send(); },
+    up() { held = false; if (bag && bag.g > 0 && pour <= 0 && !under()) send(); },
+    step(dt) {
+      t += dt;
+      if (bag && bag.away) { const tx = 70 + done.length % 5 * 15, ty = VH - 92 - Math.floor(done.length / 5) * 14, k = Math.min(1, dt * 13); bag.x += (tx - bag.x) * k; bag.y += (ty - bag.y) * k; if (Math.hypot(tx - bag.x, ty - bag.y) < 5) { done.push({ x: tx, y: ty, g: bag.g }); if (bag.g > DOSE - 2) good++; bag = null; if (n < BAGS) fresh(); } }
+      if (pour > 0) {
+        pour -= dt; const g = Math.min(DOSE, DOSE * dt / .45), ok = under() && bag.g < DOSE + .5 ? clamp(1.6 - Math.abs(bag.x - SX) / 25, 0, 1) : 0;
+        if (ok) bag.g = Math.min(DOSE, bag.g + g * ok); const out = g * (1 - ok); lost += out;
+        if (out > .02) for (let i = 0; i < 5; i++) spill.push([SX + (Math.random() + Math.random() - 1) * 62, lip() + 88 + (Math.random() + Math.random() - 1) * 26, rnd(.8, 2.3)]);
+        if (pour <= 0) { note = !under() || bag.g < 1 ? '앗, 다 쏟았어요' : bag.g > DOSE - 2 ? '딱 15g! 쟁반으로' : '조금 샜어요'; if (n >= BAGS) end = 1.6; }
+      } else if (n < BAGS) { w = Math.min(DOSE, w + DOSE * dt / T); if (w >= DOSE) { w = 0; n++; pour = .45; T = Math.max(1.5, 2.9 - n * .16); } }
+      if (end > 0) { end -= dt; if (end < .9) send(); if (end <= 0) { packing({ good: good, lost: Math.round(lost) }); return; } }
+      sub(!n && !pour ? '필터를 기계 밑에 대요' : note && (pour > 0 || w < 7) ? note : '중량이 15.0이 되면 떨어져요');
+    },
+    draw() {
+      const y = top(), L1 = lip(); table(y + 226);
+      spill.forEach(p => { ctx.fillStyle = '#4A2A1A'; ctx.fillRect(p[0], p[1], p[2], p[2]); });
+      // 기계: 통, 몸통, 계기판, 깔때기
+      ctx.beginPath(); ctx.moveTo(62, y - 46); ctx.lineTo(190, y - 46); ctx.quadraticCurveTo(188, y + 4, 156, y + 6); ctx.lineTo(96, y + 6); ctx.quadraticCurveTo(64, y + 4, 62, y - 46); ctx.fillStyle = '#C9CED6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.ellipse(126, y - 46, 64, 7, 0, 0, 7); ctx.fillStyle = '#5A3A26'; ctx.fill(); ctx.stroke();
+      box(34, y, 322, 232, 8, '#D5D9DE', 3); ctx.fillStyle = '#2F7F86'; ctx.fillRect(42, y + 12, 306, 20); text('intelligent separation machine', 195, y + 22.5, 13, '#fff');
+      box(56, y + 48, 132, 160, 12, '#F6F5F2', 2.4); box(64, y + 56, 116, 144, 8, '#2F7F86');
+      [['설정', DOSE.toFixed(1), '#FF5A5A'], ['중량', (pour > 0 ? DOSE : w).toFixed(1), '#5CF2B8'], ['횟수', String(n), '#FFD84A']].forEach((r, i) => { const yy = y + 78 + i * 35; text(r[0], 86, yy, 13, '#fff'); box(106, yy - 14, 66, 28, 4, '#17201F'); ctx.font = '700 21px ui-monospace,Menlo,monospace'; ctx.textAlign = 'right'; ctx.fillStyle = r[2]; ctx.fillText(r[1], 167, yy + 1); });
+      disc(88, y + 184, 8, '#3FBF7F', 1.6); disc(122, y + 184, 8, '#F08A3C', 1.6); disc(156, y + 184, 8, '#D8443A', 1.6);
+      if (pour > 0) { ctx.fillStyle = '#4A2A1A'; const to = under() ? bag.y - BH / 2 + 6 : L1 + 88; for (let i = 0; i < 34; i++) ctx.fillRect(SX + rnd(-11, 11), rnd(L1 - 8, to), 3, 3); }
+      ctx.beginPath(); ctx.moveTo(SX - 40, y + 142); ctx.lineTo(SX + 40, y + 142); ctx.lineTo(SX + 18, L1); ctx.lineTo(SX - 18, L1); ctx.closePath(); ctx.fillStyle = '#AEB4BD'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#E7EAEE'; ctx.fillRect(SX - 40, y + 134, 80, 14); ctx.strokeStyle = INK; ctx.strokeRect(SX - 40, y + 134, 80, 14);
+      // 쟁반과 필터 더미
+      box(18, VH - 58, 172, 26, 8, '#B9A58C', 2.6); if (n < BAGS) for (let i = 2; i > 0; i--) { const h = home(); filter(h.x + i * 5, h.y + i * 5, 0); }
+      done.forEach(d => filter(d.x, d.y, d.g, .82)); if (done.length) { box(76, VH - 54, 56, 22, 11, '#201C1A'); text(done.length + '개', 104, VH - 42.5, 13, '#fff'); }
+      if (!done.length) put(me1, 70, VH - 146, 66, 93);
+      if (bag) filter(bag.x, bag.y, bag.g);
+    }
+  };
+}
+
+/* 겉포장 꾸미기: 바탕 · 내 양 · 그리기 · 멘트 */
+const PAPER = ['#FFFFFF', '#893224', '#2B2624', '#E9A0A0', '#F2C14E', '#7FA88F', '#7FA6D6'], PEN = ['#201C1A', '#FFFFFF', '#893224', '#E9707A', '#F2C14E', '#2C6E50', '#23408E'];
+let P = null, packTab = 0;
+const safe = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function packing(r) { P = { r: r, bg: 0, on: true, x: 100, y: 118, k: 1, ink: [], pen: 2, w: 4, say: '', sx: 100, sy: 52, sc: 0 }; packTab = 0; state = 'home'; packDraw(); packUI(); show('pack'); }
+function pouch() {
+  const k = COFFEE[bean], dark = ['#893224', '#2B2624'].indexOf(PAPER[P.bg]) >= 0, w = 92 * P.k, h = 130 * P.k, fs = Math.min(22, 168 / Math.max(1, P.say.length) * 1.08);
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 270" width="400" height="540"><defs><clipPath id="pc"><path d="M8 6H192V264H8z"/></clipPath></defs><path d="M8 6H192V264H8z" fill="' + PAPER[P.bg] + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#pc)">' +
+    (P.on ? sheepSvg(look).replace('<svg ', '<svg x="' + (P.x - w / 2) + '" y="' + (P.y - h / 2) + '" width="' + w + '" height="' + h + '" ') : '') +
+    P.ink.map(l => '<path d="M' + l.p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + (l.p.length < 2 ? 'l.1 0' : '') + '" fill="none" stroke="' + l.c + '" stroke-width="' + l.w + '" stroke-linecap="round" stroke-linejoin="round"/>').join('') +
+    (P.say ? '<text x="' + P.sx + '" y="' + P.sy + '" text-anchor="middle" font-family="Pretendard Variable,Pretendard,-apple-system,Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="700" font-size="' + fs + '" fill="' + PEN[P.sc] + '">' + safe(P.say) + '</text>' : '') + '</g>' +
+    '<path d="M9.500 24H190.500" stroke="' + (dark ? '#fff' : INK) + '" stroke-opacity=".35" stroke-width="1.200" stroke-dasharray="4 3"/><path d="M8 20l6 4-6 4z" fill="' + INK + '"/>' +
+    '<path d="M9.500 206H190.500V262.500H9.500z" fill="#fff"/><path d="M9.500 206H190.500" stroke="' + INK + '" stroke-width="1.500"/><g font-family="Pretendard Variable,Pretendard,-apple-system,Apple SD Gothic Neo,Noto Sans KR,sans-serif" fill="#201C1A"><text x="18" y="224" font-size="12.500" font-weight="700">' + k[0] + '</text><text x="18" y="239" font-size="9.500" fill="#6B6560">' + k[2].join(', ') + '</text><text x="18" y="254" font-size="9.500" font-weight="700" fill="#893224">No Doubt</text><text x="182" y="254" font-size="9.500" text-anchor="end" fill="#6B6560">' + mem.who + ', 15g</text></g></svg>';
+}
+function packDraw() { $('pouch').innerHTML = pouch(); }
+const dots = (list, on, key) => '<div class="line">' + list.map((c, i) => '<button class="dot' + (i === on ? ' on' : '') + '" data-' + key + '="' + i + '" style="background:' + c + '" aria-label="색 ' + (i + 1) + '"></button>').join('') + '</div>';
+function packUI() {
+  $('packTabs').innerHTML = ['바탕', '내 양', '그리기', '멘트'].map((n, i) => '<button data-i="' + i + '"' + (i === packTab ? ' class="on"' : '') + '>' + n + '</button>').join('');
+  $('packOpts').innerHTML = [
+    () => dots(PAPER, P.bg, 'bg'),
+    () => '<div class="line"><button class="btn" data-act="on">' + (P.on ? '양 빼기' : '양 넣기') + '</button><button class="btn" data-act="less">작게</button><button class="btn" data-act="more">크게</button></div>',
+    () => dots(PEN, P.pen, 'pen') + '<div class="line"><button class="btn' + (P.w === 4 ? ' on' : '') + '" data-act="thin">얇게</button><button class="btn' + (P.w === 9 ? ' on' : '') + '" data-act="thick">굵게</button><button class="btn" data-act="undo">되돌리기</button></div>',
+    () => '<input id="say" maxlength="16" placeholder="멘트 적기" autocomplete="off" enterkeyhint="done" value="' + safe(P.say) + '">' + dots(PEN, P.sc, 'sc')
+  ][packTab]();
+}
+$('packTabs').onclick = e => { const b = e.target.closest('button'); if (b) { packTab = +b.dataset.i; packUI(); } };
+$('packOpts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  ['bg', 'pen', 'sc'].forEach(k => { if (d[k] !== undefined) P[k] = +d[k]; });
+  if (d.act === 'on') P.on = !P.on; if (d.act === 'less') P.k = Math.max(.5, P.k - .15); if (d.act === 'more') P.k = Math.min(1.7, P.k + .15);
+  if (d.act === 'thin') P.w = 4; if (d.act === 'thick') P.w = 9; if (d.act === 'undo') P.ink.pop();
+  packDraw(); packUI();
+};
+$('packOpts').addEventListener('input', e => { P.say = e.target.value; packDraw(); });
+$('packOpts').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
+let grab = null;
+const onPouch = e => { const b = $('pouch').firstElementChild.getBoundingClientRect(); const k = Math.min(b.width / 200, b.height / 270); return [(e.clientX - b.left - b.width / 2) / k + 100, (e.clientY - b.top - b.height / 2) / k + 135]; };
+$('pouch').addEventListener('pointerdown', e => {
+  if (grab) return; e.preventDefault(); if (document.activeElement && document.activeElement.id === 'say') document.activeElement.blur(); const q = onPouch(e); grab = { id: e.pointerId, q: q }; try { $('pouch').setPointerCapture(e.pointerId); } catch (x) {}
+  if (packTab === 2) { P.ink.push({ c: PEN[P.pen], w: P.w, p: [q] }); packDraw(); }
+});
+$('pouch').addEventListener('pointermove', e => {
+  if (!grab || e.pointerId !== grab.id) return; const q = onPouch(e), dx = q[0] - grab.q[0], dy = q[1] - grab.q[1];
+  if (packTab === 2) { if (Math.hypot(dx, dy) < 1.5) return; P.ink[P.ink.length - 1].p.push(q); }
+  else if (packTab === 3) { P.sx = clamp(P.sx + dx, 20, 180); P.sy = clamp(P.sy + dy, 44, 200); }
+  else { P.x = clamp(P.x + dx, 20, 180); P.y = clamp(P.y + dy, 40, 200); }
+  grab.q = q; packDraw();
+});
+['pointerup', 'pointercancel'].forEach(t => $('pouch').addEventListener(t, e => { if (grab && e.pointerId === grab.id) grab = null; }));
+$('packGo').onclick = () => finish({ title: '드립백 ' + P.r.good + '개 완성', sub: P.r.lost < 2 ? '한 톨도 안 흘렸어요' : '흘린 원두 ' + P.r.lost + 'g', line: mem.who + ' 님이 담은 ' + COFFEE[bean][0] + ' 드립백', notes: COFFEE[bean][2].slice(0, 3), cup: 'data:image/svg+xml,' + encodeURIComponent(pouch()) });
+
 /* ───────── 고르기 ───────── */
 $('cCtl').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && b.dataset.k !== 'done' && state === 'cafe' && G.ctl) { e.preventDefault(); G.ctl(b.dataset.k); } });
 $('cCtl').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.k === 'done' && state === 'cafe') G.ctl('done'); });   // 화면이 바뀌는 버튼은 손을 뗄 때
 const GAMES = [
   ['노다웃 타이쿤', '60초 동안 주문 받기', () => cafe(Tycoon(), '노다웃 타이쿤')],
-  ['새해 첫 커피', '드리퍼와 원두를 골라 필터 내리기', () => { brewPick(); show('brewPick'); }],
-  ['새해 첫 라떼', '슬레이어로 추출하고 라떼아트까지', () => cafe(Espresso(), '에스프레소')]
+  ['나만의 드립백', '기계로 담고 겉포장까지', () => { bagging = true; brewPick(); show('brewPick'); }],
+  ['필터 브루잉', '드리퍼와 원두 골라 내리기', () => { bagging = false; brewPick(); show('brewPick'); }],
+  ['라떼아트', '슬레이어로 추출하고 붓기', () => cafe(Espresso(), '에스프레소')]
 ];
-$('games').innerHTML = GAMES.map((g, i) => '<button data-i="' + i + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span></button>').join('');
+$('games').innerHTML = GAMES.map((g, i) => '<button data-i="' + i + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>').join('');
 $('games').onclick = e => { const b = e.target.closest('button'); if (b) { redo = GAMES[+b.dataset.i][2]; redo(); } };
-$('brewGo').onclick = () => cafe(Brew(), '새해 첫 커피');
+$('brewGo').onclick = () => bagging ? cafe(Bagging(), '드립백 담기') : cafe(Brew(), '필터 브루잉');
 $('latteGo').onclick = () => cafe(Latte(), '라떼아트');
 $('redo').onclick = () => redo();
 requestAnimationFrame(frame);
