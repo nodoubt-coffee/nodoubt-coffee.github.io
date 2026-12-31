@@ -1,5 +1,5 @@
 'use strict';
-/* 새해 운세 한 입의 게임 다섯: 노다웃 타이쿤 · 나만의 드립백 · 필터 브루잉 · 라떼아트 · 노다웃 1945 (game.html이 불러요)
+/* 새해 운세 한 입의 게임 여섯: 노다웃 타이쿤 · 나만의 드립백 · 필터 브루잉 · 라떼아트 · 노다웃 1945 · 탄 원두 피하기 (game.html이 불러요)
    좌표는 가로 390 기준(VW), 세로는 폰마다 다른 VH */
 let G = null, made = {}, redo = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -502,12 +502,46 @@ function Plane() {
   };
 }
 
+/* ───────── 6. 탄 원두 피하기: 닷지처럼 한 대 맞으면 끝, 버틴 시간이 기록 ───────── */
+function faceImg(f) {   // 내가 꾸민 양의 얼굴만
+  const w = WOOL[look.wool], h = HATS[look.hat], own = h && h[0] === '#';
+  return img('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -70 80 96" width="240" height="288">' + SEASON.one(0, FACE[f], h && !own ? h : '', 'raw', DECO[look.deco || 0] + (own ? HAT[h.slice(1)] : '')).split('#C24531').join(w[0]).split('#D86A54').join(w[1]) + '</svg>');
+}
+function Dodge() {
+  const pic = faceImg(look.face), ouch = faceImg(4), TOP = 100, low = () => VH - 40;
+  let me = { x: 195, y: VH * .55 }, beans = [], t = 0, over = 0, fx = null, fy = 0, moved = false, bits = [];
+  const add = () => {   // 화면 밖 아무 데서나 나와 내 쪽으로
+    const s = Math.floor(Math.random() * 4), x = s === 0 ? -14 : s === 1 ? 404 : rnd(0, 390), y = s === 2 ? TOP - 24 : s === 3 ? VH + 14 : rnd(TOP, VH), a = Math.atan2(me.y - y, me.x - x) + rnd(-.45, .45), v = rnd(.75, 1.25) * Math.min(200, 105 + t * 2.6);
+    beans.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(7, 10), a: rnd(0, 6), w: rnd(-3, 3) });
+  };
+  return {
+    dbg: () => ({ me: me, beans: beans, t: t }),
+    down(x, y) { fx = x; fy = y; }, up() { fx = null; },
+    move(x, y) { if (fx === null || over) return; me.x = clamp(me.x + (x - fx) * 1.2, 20, 370); me.y = clamp(me.y + (y - fy) * 1.2, TOP + 20, low()); fx = x; fy = y; moved = true; },
+    step(dt) {
+      if (over > 0) { over -= dt; if (over <= 0) { const s = t.toFixed(1); finish({ title: s + '초 버텼어요', sub: t >= 25 ? '옛날에 좀 하셨죠?' : t >= 10 ? '몸놀림이 가벼워요' : '몸 풀기 끝, 한 판 더?', line: '탄 원두를 ' + s + '초 피한 양' }); } return; }
+      t += dt; me.y = Math.min(me.y, low()); sub(t.toFixed(1) + '초');
+      const want = t < 1 ? 0 : Math.min(60, 12 + (t - 1) * 1.1); if (beans.length < want && Math.random() < dt * 22) add();
+      beans.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; if (Math.hypot(b.x - me.x, b.y - me.y) < b.r + 9 && !over) { over = 1.1; for (let i = 0; i < 16; i++) { const a = rnd(0, 6.283), v = rnd(50, 200); bits.push({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(3, 7) }); } } });
+      beans = beans.filter(b => b.x > -20 && b.x < 410 && b.y > TOP - 30 && b.y < VH + 20);
+    },
+    draw(dt) {
+      beans.forEach(b => { ctx.globalAlpha = clamp((b.y - TOP + 24) / 24, 0, 1); bad(b.x, b.y, b.r, false, b.a); ctx.globalAlpha = 1; });
+      const j = over > 0 ? Math.sin(over * 50) * 4 : 0; put(over > 0 ? ouch : pic, me.x - 24 + j, me.y - 40, 48, 57.6);
+      bits.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.r *= Math.exp(-2.4 * dt); disc(p.x, p.y, p.r, '#C24531'); }); bits = bits.filter(p => p.r > .9);
+      if (!moved && t < 4) disc(me.x + Math.sin(t * 4) * 40, me.y + 52, 11, '#fff', 2.4);
+      const word = over > 0 ? '으악!' : t < 1.8 ? '밀어서 피해요' : ''; if (word) { const w = word.length * 22 + 36; box(195 - w / 2, VH * .34, w, 50, 6, '#FFFCF4', 2.6); text(word, 195, VH * .34 + 26, 22, '#893224'); }
+    }
+  };
+}
+
 const GAMES = [
   ['노다웃 타이쿤', '30초 동안 주문 받기', () => cafe(Tycoon(), '노다웃 타이쿤')],
   ['나만의 드립백', '기계로 담고 겉포장까지', () => { bagging = true; brewPick(); show('brewPick'); }],
   ['필터 브루잉', '드리퍼와 원두 골라 내리기', () => { bagging = false; brewPick(); show('brewPick'); }],
   ['라떼아트', '슬레이어로 추출하고 붓기', () => cafe(Espresso(), '에스프레소')],
-  ['노다웃 1945', '비행기 타고 탄 원두 대왕 물리치기', () => cafe(Plane(), '노다웃 1945')]
+  ['노다웃 1945', '비행기 타고 탄 원두 대왕 물리치기', () => cafe(Plane(), '노다웃 1945')],
+  ['탄 원두 피하기', '한 대 맞으면 끝, 몇 초나 버틸까', () => cafe(Dodge(), '탄 원두 피하기')]
 ];
 $('games').innerHTML = GAMES.map((g, i) => '<button data-i="' + i + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>').join('');
 $('games').onclick = e => { const b = e.target.closest('button'); if (b) { redo = GAMES[+b.dataset.i][2]; redo(); } };
