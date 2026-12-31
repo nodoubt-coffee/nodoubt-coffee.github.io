@@ -1,5 +1,5 @@
 'use strict';
-/* 새해 한 판의 카페 게임 셋: 필터 브루잉 · 에스프레소와 라떼아트 · 커피 타이쿤 (game.html이 불러요)
+/* 새해 한 판의 카페 게임 셋: 필터 브루잉 · 에스프레소와 라떼아트 · 노다웃 타이쿤 (game.html이 불러요)
    좌표는 가로 390 기준(VW), 세로는 폰마다 다른 VH */
 let G = null, made = {}, redo = null;
 function finish(m) { made = m; state = 'home'; $('clear').hidden = true; $('madeTitle').textContent = m.title; $('madeSub').textContent = m.sub || ''; const p = $('madePic'); p.innerHTML = m.cup ? '' : sheepSvg(Object.assign({}, look, { face: 0 })); if (m.cup) { const i = new Image(); i.alt = ''; i.src = m.cup; p.append(i); } show('made'); }
@@ -32,10 +32,9 @@ const COFFEE = [   // 매장 필터 메뉴 순서 그대로
 ];
 const DL = 'stroke="' + INK + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 const DRIPPER = [   // [이름, 색, 옆모습]
-  ['오리가미', '#E9A0A0', '<path d="M4 6L8 3 12 6 16 3 20 6 24 3 28 6 32 3 36 6 40 3 44 6L30 32H18z" fill="#E9A0A0" ' + DL + '/><path d="M12 6L20 32M20 6L22.500 32M28 6L25.500 32M36 6L28 32" stroke="#fff" stroke-width="1.500"/><path d="M12 36H36" ' + DL + ' stroke-width="4"/>'],
   ['V60', '#FFF8EC', '<path d="M5 5H40L28 31H17z" fill="#FFF8EC" ' + DL + '/><path d="M39 9q8-2 7 5t-11 6" fill="none" ' + DL + '/><path d="M14 9q0 12 7 20M23 9q-1 11 1 20" fill="none" stroke="#D9C7AE" stroke-width="1.700"/><path d="M9 34H36" ' + DL + ' stroke-width="4"/>'],
-  ['칼리타', '#C9CED6', '<path d="M6 6H38L32 29H12z" fill="#C9CED6" ' + DL + '/><path d="M37 10q9-1 8 5t-11 6" fill="none" ' + DL + '/><path d="M12 9L15 27M19 9L20 27M26 9L25 27M32 9L29 27" stroke="#fff" stroke-width="1.700"/><path d="M8 33H36" ' + DL + ' stroke-width="4"/>'],
-  ['케멕스', '#DCE8EE', '<path d="M8 2H38L27 19L39 38Q40 42 36 42H10Q6 42 7 38L19 19z" fill="#DCE8EE" ' + DL + '/><path d="M16 14H30L29 24H17z" fill="#A5754F" ' + DL + '/><path d="M10 34H37L39 39Q39 42 36 42H10Q6 42 7 39z" fill="#8E4A26"/>']
+  ['NEO', '#E3EDF2', '<path d="M5 5H40L28 31H17z" fill="#E3EDF2" ' + DL + '/><path d="M39 9q8-2 7 5t-11 6" fill="none" ' + DL + '/><path d="M9 7L18 29M13 7L19.500 29M17 7L21 29M21 7L22 29M25 7L23.200 29M29 7L24.500 29M33 7L26 29M36.500 7L27.200 29" fill="none" stroke="#8FA9B5" stroke-width="1.300"/><path d="M9 34H36" ' + DL + ' stroke-width="4"/>'],
+  ['오리가미', '#E9A0A0', '<path d="M4 6L8 3 12 6 16 3 20 6 24 3 28 6 32 3 36 6 40 3 44 6L30 32H18z" fill="#E9A0A0" ' + DL + '/><path d="M12 6L20 32M20 6L22.500 32M28 6L25.500 32M36 6L28 32" stroke="#fff" stroke-width="1.500"/><path d="M12 36H36" ' + DL + ' stroke-width="4"/>']
 ];
 let drip = 0, bean = 0;
 function brewPick() {
@@ -92,11 +91,11 @@ function Brew() {
       // 드리퍼를 위에서 본 모습
       ctx.save(); ctx.translate(c.x, c.y);
       ctx.fillStyle = 'rgba(58,35,32,.16)'; ctx.beginPath(); ctx.ellipse(4, 10, R * K + 6, R * K + 4, 0, 0, 7); ctx.fill();
-      if (drip === 1 || drip === 2) { ctx.beginPath(); ctx.ellipse(R * K + 14, 0, 26, 20, 0, 0, 7); ctx.lineWidth = 13; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 8.5; ctx.strokeStyle = o[1]; ctx.stroke(); }
+      if (drip < 2) { ctx.beginPath(); ctx.ellipse(R * K + 14, 0, 26, 20, 0, 0, 7); ctx.lineWidth = 13; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 8.5; ctx.strokeStyle = o[1]; ctx.stroke(); }
       const wave = (r, a, k) => { ctx.beginPath(); for (let i = 0; i <= 160; i++) { const th = i / 160 * 6.2832, q = r + Math.cos(th * k) * a; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(th) * q, Math.sin(th) * q); } ctx.closePath(); };
-      wave(R * K, drip === 0 ? 5 : 0, 20); ctx.fillStyle = o[1]; ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = INK; ctx.stroke();
-      wave(R * K - 11, drip === 2 || drip === 0 ? 4.5 : 0, 20); ctx.fillStyle = '#FFFDF8'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#CDBFAE'; ctx.stroke();
-      ctx.lineWidth = 1.4; for (let i = 0; i < 20; i++) { if (drip === 3 && i % 7) continue; const a = i / 20 * 6.2832 + (drip === 1 ? .1 : 0), tw = drip === 1 ? .22 : 0; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a + tw) * (R * K - 16), Math.sin(a + tw) * (R * K - 16)); ctx.stroke(); }
+      wave(R * K, drip === 2 ? 5 : 0, 20); ctx.fillStyle = o[1]; ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = INK; ctx.stroke();
+      wave(R * K - 11, drip === 2 ? 4.5 : 0, 20); ctx.fillStyle = '#FFFDF8'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#CDBFAE'; ctx.stroke();
+      ctx.lineWidth = 1.4; const ribs = drip === 1 ? 48 : 20; for (let i = 0; i < ribs; i++) { const a = i / ribs * 6.2832, tw = drip === 0 ? .22 : 0; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a + tw) * (R * K - 16), Math.sin(a + tw) * (R * K - 16)); ctx.stroke(); }
       ctx.drawImage(bed, -R, -R, R * 2, R * 2); disc(0, 0, R, null, 0); ctx.strokeStyle = '#5A3A26'; ctx.lineWidth = 2; ctx.stroke();
       foam.forEach(f => { f.t += dt; f.r = f.m * Math.min(1, f.t * 3) * clamp(3.4 - f.t, 0, 1); ctx.globalAlpha = .8; disc(f.x, f.y, f.r, '#CFA077'); ctx.globalAlpha = 1; }); foam = foam.filter(f => f.t < 3.4);
       if (wait <= 0 && n < 3 && !on && g < 1) { const a = t * 2.2; ctx.setLineDash([3, 10]); disc(0, 0, R * .58, null, 0); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); disc(Math.cos(a) * R * .58, Math.sin(a) * R * .58, 9, '#fff', 2); }
@@ -118,10 +117,11 @@ function Brew() {
 }
 
 /* ───────── 2. 에스프레소: 프리브루 → 추출 → 멈춤 ───────── */
-const YIELD = 36;
+const YIELD = 32;
 let shot = null;
 function Espresso() {
-  let pos = 0, wet = 0, g = 0, t = 0, run = 0, first = 0, sw = null, off = 0, early = 0, bar = 0, tail = 0, drops = 0; const me1 = sheepImg(look), COL = [105, 195, 285];
+  let pos = 0, wet = 0, g = 0, t = 0, run = 0, first = 0, sw = null, off = 0, early = 0, bar = 0, tail = 0, drops = 0; const me1 = sheepImg(look), COL = [285, 195, 105];   // 매장 머신: 오른쪽 닫힘, 왼쪽 추출
+
   const set = x => { const p = COL.reduce((b, c, i) => Math.abs(c - x) < Math.abs(COL[b] - x) ? i : b, 0); if (p === pos || off) return; if (pos === 0 && p && !run) run = 1e-4; if (p === 2 && sw === null) { sw = run; early = 1 - Math.min(1, wet); } if (p === 0 && g > 3) { off = 1e-4; tail = pos === 2 ? 1.6 : .5; } pos = p; };
   return {
     down: set, move: set,
@@ -163,54 +163,80 @@ function Espresso() {
   };
 }
 
-/* ───────── 3. 라떼아트: 우유가 먼저 있던 무늬를 밀어내요 (마블링 계산) ───────── */
+/* ───────── 3. 라떼아트: 피쳐를 끌고 다니며 붓기만 해요
+   천천히 있으면 우유가 뜨고, 흔들면 옆으로 넓은 결이 생기고, 위로 빠르게 지나가면 가운데가 갈라져요 (마블링 계산) ───────── */
 function Latte() {
-  const R = 128, me1 = sheepImg(look), NP = 110; let shapes = [], milk = 1, tool = 'pour', on = false, x = 0, y = 0, lx = 0, ly = 0, t = 0, drop = null;
+  const R = 128, me1 = sheepImg(look), NP = 120, LAST = .12;
+  let shapes, milk, held, tip, tilt, x, y, ox, oy, sx, sy, vy, vx, amp, blob, bt, pull, t = 0;
   const C = () => ({ x: 195, y: Math.max(240, VH * .4) });
-  const circle = (cx, cy, r, c) => ({ c: c, p: Array.from({ length: NP }, (_, i) => [cx + Math.cos(i / NP * 6.2832) * r, cy + Math.sin(i / NP * 6.2832) * r]) });
-  const push = (cx, cy, r2) => shapes.forEach(s => s.p.forEach(p => { const dx = p[0] - cx, dy = p[1] - cy, d = dx * dx + dy * dy || .01, k = Math.sqrt(1 + r2 / d); p[0] = cx + dx * k; p[1] = cy + dy * k; }));
-  function begin(cx, cy) { push(cx, cy, 110); shapes.push(circle(cx, cy, 10.500, '#9A5A2C')); shapes.push(circle(cx, cy, 5, '#FFF6E8')); drop = [cx, cy]; }
+  const HOME = () => { const c = C(); return { x: 60, y: Math.min(VH - 172, c.y + R + 74) - c.y }; };   // 쉬는 자리(주둥이 위치, 잔 가운데 기준)
+  function reset() { shapes = []; milk = 1; held = tip = pull = false; tilt = vx = vy = amp = bt = 0; blob = null; const h = HOME(); x = h.x; y = h.y; sx = x; sy = y; }
+  const push = (cx, cy, r2, a) => shapes.forEach(s => s.p.forEach(p => { const dx = (p[0] - cx) / a, dy = p[1] - cy, d = dx * dx + dy * dy || .01, k = Math.sqrt(1 + r2 / d); p[0] = cx + dx * k * a; p[1] = cy + dy * k; }));
+  const drop = (cx, cy, r, a, c) => { push(cx, cy, r * r, a); shapes.push({ c: c, p: Array.from({ length: NP }, (_, i) => [cx + Math.cos(i / NP * 6.2832) * r * a, cy + Math.sin(i / NP * 6.2832) * r]) }); };
+  function axis() { let m = 0, n = 0; shapes.forEach(s => { if (s.w) s.p.forEach(p => { m += p[0]; n++; }); }); return n ? m / n : 0; }
   function paint(c2, r) { c2.save(); c2.beginPath(); c2.arc(0, 0, r, 0, 7); c2.clip(); const g = c2.createRadialGradient(0, 0, 10, 0, 0, r); g.addColorStop(0, '#B06C38'); g.addColorStop(1, '#8A4B22'); c2.fillStyle = g; c2.fillRect(-r, -r, r * 2, r * 2); c2.scale(r / R, r / R); shapes.forEach(s => { c2.beginPath(); s.p.forEach((p, i) => c2[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c2.closePath(); c2.fillStyle = s.c; c2.fill(); }); c2.restore(); }
   function mirror() {   // 좌우 대칭 정도: 흰 우유가 가운데 선을 기준으로 얼마나 겹치나
     const c = document.createElement('canvas'); c.width = c.height = 80; const q = c.getContext('2d', { willReadFrequently: true }); q.translate(40, 40); paint(q, 40); const d = q.getImageData(0, 0, 80, 80).data, w = (a, b) => d[(b * 80 + a) * 4 + 2] > 150 && Math.hypot(a - 39.5, b - 39.5) < 39; let best = 0, area = 0;
-    for (let ax = 30; ax <= 50; ax++) { let u = 0, k = 0; for (let b = 0; b < 80; b++) for (let a = 0; a < 80; a++) if (w(a, b)) { u++; const m = 2 * ax - a; if (m >= 0 && m < 80 && w(m, b)) k++; } area = u; if (u) best = Math.max(best, k / u); }
+    for (let ax = 30; ax <= 50; ax++) { let u = 0, k = 0; for (let b = 0; b < 80; b++) for (let a = 0; a < 80; a++) if (w(a, b)) { u++; const m = 2 * ax - a; if (m >= 0 && m < 80 && (w(m, b) || w(m - 1, b) || w(m + 1, b))) k++; } area = u; if (u) best = Math.max(best, k / u); }
     return area < 250 ? 0 : best;
   }
   function done() {
-    const m = mirror(), sc = Math.round(m * 100), c = document.createElement('canvas'); c.width = 320; c.height = 280; const q = c.getContext('2d'); q.translate(140, 140); cup(q, 118); paint(q, 100);
+    const m = mirror(), sc = Math.round(m * 100), c = document.createElement('canvas'); c.width = 320; c.height = 280; const q = c.getContext('2d'); q.translate(140, 140); cup(q, 118); q.rotate(Math.PI); paint(q, 100);   // 손님 쪽에서 본 모습
     const all = Math.round(shot.score * .5 + sc * .5);
     finish({ title: sc ? '대칭 ' + sc + '%!' : '하얀 도화지 라떼', sub: '에스프레소 ' + shot.g + 'g · 추출 ' + shot.score + '점', line: '내가 내린 라떼 · ' + all + '점', cup: c.toDataURL() });
   }
   function cup(c2, r) { c2.lineJoin = 'round'; c2.beginPath(); c2.ellipse(r + 14, 0, 26, 19, 0, 0, 7); c2.lineWidth = r * .13; c2.strokeStyle = INK; c2.stroke(); c2.lineWidth = r * .08; c2.strokeStyle = '#fff'; c2.stroke(); c2.beginPath(); c2.arc(0, 0, r, 0, 7); c2.fillStyle = '#fff'; c2.fill(); c2.lineWidth = 3; c2.strokeStyle = INK; c2.stroke(); }
-  function ctl() { $('cCtl').innerHTML = '<button data-k="pour" class="' + (tool === 'pour' ? 'on' : '') + '">우유 붓기</button><button data-k="drag" class="' + (tool === 'drag' ? 'on' : '') + '">긋기</button><button data-k="done" class="main">완성</button>'; }
+  reset();
   return {
-    ctl(k) { if (k === 'done') return done(); tool = k; ctl(); },
-    start: ctl,
-    down(a, b) { const c = C(); x = lx = a - c.x; y = ly = b - c.y; on = true; if (tool === 'pour' && milk > 0 && Math.hypot(x, y) < R - 4) begin(x, y); },
-    move(a, b) {
-      const c = C(); x = a - c.x; y = b - c.y; if (!on) return;
-      if (tool === 'drag') { const n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / 4)), mx = (x - lx) / n, my = (y - ly) / n; for (let i = 0; i < n; i++) { const qx = lx + mx * i, qy = ly + my * i; shapes.forEach(s => s.p.forEach(p => { const d = (p[0] - qx) * (p[0] - qx) + (p[1] - qy) * (p[1] - qy), k = Math.exp(-d / 420); p[0] += mx * k * .9; p[1] += my * k * .9; })); } }
-      lx = x; ly = y;
-    },
-    up() { on = false; drop = null; },
+    dbg: () => ({ x: x, y: y, milk: milk, n: shapes.length }),
+    start() { $('cCtl').innerHTML = '<button data-k="again">다시 붓기</button><button data-k="done" class="main">완성</button>'; },
+    ctl(k) { if (k === 'done') done(); else reset(); },
+    down(a, b) { const c = C(); ox = x - (a - c.x); oy = y - (b - c.y); held = true; sx = x; sy = y; vx = vy = 0; },
+    move(a, b) { if (!held) return; const c = C(); x = clamp(a - c.x + ox, -190, 190); y = clamp(b - c.y + oy, -c.y + 90, VH - c.y - 100); },
+    up() { held = tip = pull = false; blob = null; },
     step(dt) {
-      t += dt; sub(milk <= 0 && tool === 'pour' ? '긋기로 마무리해요' : tool === 'pour' ? '꾹 누르면 우유가 퍼져요' : '무늬 위를 쓱 그어요');
-      if (on && tool === 'pour' && milk > 0 && Math.hypot(x, y) < R - 4) {
-        if (!drop || (Math.hypot(x - drop[0], y - drop[1]) > 24 && shapes.length < 70)) begin(x, y);
-        milk = Math.max(0, milk - dt / 7); push(drop[0], drop[1], 1500 * dt);
+      t += dt; if (dt <= 0) return;
+      if (!held) { const h = HOME(), k = Math.min(1, dt * 7); x += (h.x - x) * k; y += (h.y - y) * k; }
+      const q = 1 - Math.exp(-dt / .13), px = sx, py = sy; sx += (x - sx) * q; sy += (y - sy) * q;
+      vx = (sx - px) / dt; vy = (sy - py) / dt; amp += (Math.abs(x - sx) - amp) * (1 - Math.exp(-dt / .25));
+      const inside = Math.hypot(sx, sy) < R - 6;
+      if (held && inside && !tip && Math.hypot(vx, vy) < 130 && milk > 0) tip = true;      // 잔 위에서 멈칫하면 기울여요
+      if (tip && !inside) { tip = pull = false; blob = null; }
+      tilt += ((tip ? 1 : 0) - tilt) * Math.min(1, dt * 9);
+      if (tip) pull = vy < (pull ? -70 : -150) || milk <= LAST;
+      if (tip && tilt > .6) {
+        if (pull) {          // 가늘게 들어 올려 지나가기: 가운데 가까이면 무늬 한가운데로 붙여 줘요
+          const first = !!blob, ax = axis(), gx = Math.abs(sx - ax) < 40 ? ax : sx, dy = sy - py, n = Math.max(1, Math.ceil(Math.abs(dy) / 4)); blob = null;
+          const smear = (qy, my, w) => shapes.forEach(s => s.p.forEach(p => { p[1] += my * w * Math.exp(-((p[0] - gx) * (p[0] - gx) + (p[1] - qy) * (p[1] - qy)) / 380); }));
+          if (first) { let b = -R; shapes.forEach(s => { if (s.w) s.p.forEach(p => { if (Math.abs(p[0] - gx) < 12) b = Math.max(b, p[1]); }); }); for (let qy = b + 8; qy > sy; qy -= 4) smear(qy, -4, .8); }   // 아래 끝이 옴폭 들어가게
+          for (let i = 0; i < n; i++) { smear(py + dy * i / n, dy / n, .78); }
+          milk = Math.max(0, milk - dt / 30);
+        } else {
+          const a = 1 + clamp((amp - 6) / 18, 0, .9), gap = a > 1.3 ? .34 : .7; bt += dt;
+          if (!blob || ((bt > gap || Math.hypot(sx - blob[0], sy - blob[1]) > 22) && shapes.length < 90)) { drop(sx, sy, 9, a, '#9A5A2C'); drop(sx, sy, 6.500, a, '#FFF6E8'); shapes[shapes.length - 1].w = 1; blob = [sx, sy, a]; bt = 0; }
+          push(blob[0], blob[1], 1150 / blob[2] * dt * (1 + blob[2] * .25), blob[2]); milk = Math.max(LAST, milk - dt / 8);
+        }
       }
+      sub(milk <= 0 ? '다 부었어요' : milk <= LAST ? '위로 쓱 지나가며 마무리!' : !shapes.length ? (held ? '잔 위에서 천천히' : '피쳐를 잡고 잔 위로 끌어요') : pull ? '쓱!' : milk < .45 ? '끝은 위로 쓱!' : '살살 흔들며 아래로');
     },
     draw() {
-      const c = C(); table(c.y + 20); ctx.save(); ctx.translate(c.x, c.y); ctx.fillStyle = 'rgba(58,35,32,.16)'; ctx.beginPath(); ctx.ellipse(4, 14, R + 24, R + 20, 0, 0, 7); ctx.fill(); cup(ctx, R + 14); paint(ctx, R); ctx.restore();
-      if (on && tool === 'pour' && milk > 0) { const a = x + c.x, b = y + c.y; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 6, b - 50); ctx.strokeStyle = '#FFF6E8'; ctx.lineWidth = 7; ctx.stroke(); ctx.beginPath(); ctx.moveTo(a - 2, b - 56); ctx.lineTo(a + 24, b - 92); ctx.lineTo(a + 78, b - 78); ctx.lineTo(a + 66, b - 22); ctx.lineTo(a + 24, b - 32); ctx.closePath(); ctx.fillStyle = '#C9CED6'; ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = INK; ctx.stroke(); }
-      const y0 = Math.min(VH - 172, c.y + R + 50); put(me1, 30, y0 - 4, 66, 93); text('남은 우유', 124, y0 + 34, 15, INK, 'left'); box(196, y0 + 27, 160, 14, 7, '#F3F2F0'); if (milk > .1) box(196, y0 + 27, 160 * milk, 14, 7, '#893224');
+      const c = C(); table(c.y + 20); ctx.save(); ctx.translate(c.x, c.y); ctx.fillStyle = 'rgba(58,35,32,.16)'; ctx.beginPath(); ctx.ellipse(4, 14, R + 24, R + 20, 0, 0, 7); ctx.fill(); cup(ctx, R + 14); paint(ctx, R);
+      const y0 = HOME().y; put(me1, -165, y0 - 40, 66, 93); text('우유', -78, y0 + 96, 15, INK, 'left'); box(-40, y0 + 89, 200, 14, 7, '#F3F2F0'); if (milk > .06) box(-40, y0 + 89, 200 * milk, 14, 7, '#893224');
+      // 피쳐: 주둥이 끝이 (x, y - 들린 높이)
+      const lift = tip ? (pull ? 40 : 14) : 0, py = y - lift;
+      if (tip && tilt > .6 && milk > 0) { ctx.beginPath(); ctx.moveTo(x, py); ctx.quadraticCurveTo(x - 1, (py + y) / 2, sx, y); ctx.strokeStyle = '#FFF6E8'; ctx.lineWidth = pull ? 3.5 : 9; ctx.stroke(); }
+      ctx.translate(x, py); ctx.rotate(-.62 * tilt); ctx.globalAlpha = tip ? .93 : 1;
+      ctx.beginPath(); ctx.moveTo(60, 14); ctx.bezierCurveTo(100, 8, 102, 66, 64, 62); ctx.strokeStyle = INK; ctx.lineWidth = 15; ctx.stroke(); ctx.strokeStyle = '#A5754F'; ctx.lineWidth = 9.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(62, 2); ctx.quadraticCurveTo(60, 24, 68, 48); ctx.quadraticCurveTo(74, 76, 58, 78); ctx.lineTo(16, 78); ctx.quadraticCurveTo(2, 76, 8, 48); ctx.quadraticCurveTo(14, 24, 0, 0); ctx.closePath(); ctx.fillStyle = '#C9CED6'; ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(20, 20); ctx.quadraticCurveTo(22, 40, 17, 62); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.restore();
     }
   };
 }
 
-/* ───────── 4. 커피 타이쿤: 60초 동안 주문 받기 ───────── */
-const MENU = [['에스프레소', '샷'], ['아메리카노', '물샷'], ['아이스 아메리카노', '물샷얼'], ['라떼', '샷유'], ['아이스 라떼', '샷얼유'], ['바닐라 라떼', '바샷유'], ['아이스 바닐라 라떼', '바샷얼유']].map(m => ({ n: m[0], k: m[1].split('').sort().join('') }));
-const ING = [['샷', '#5A2D17'], ['물', '#A9CDF0'], ['유', '#FFF6E8'], ['얼', '#DDF0FA'], ['바', '#F2C14E']], INAME = { 샷: '샷', 물: '물', 유: '우유', 얼: '얼음', 바: '바닐라' };
+/* ───────── 4. 노다웃 타이쿤: 60초 동안 주문 받기 ───────── */
+const MENU = [['에스프레소', '', '샷'], ['아메리카노', 'HOT', '물샷'], ['아메리카노', 'ICE', '물샷얼'], ['라떼', 'HOT', '샷유'], ['라떼', 'ICE', '샷얼유'], ['아몬드 라떼', 'HOT', '아샷유'], ['아몬드 라떼', 'ICE', '아샷얼유']].map(m => ({ n: m[0], hi: m[1], k: m[2].split('').sort().join('') }));
+const ING = [['샷', '#5A2D17'], ['물', '#A9CDF0'], ['유', '#FFF6E8'], ['얼', '#DDF0FA'], ['아', '#D9A066']], INAME = { 샷: '샷', 물: '물', 유: '우유', 얼: '얼음', 아: '아몬드' };
 function Tycoon() {
   let left = 60, cup = [], n = 0, combo = 0, best = 0, miss = 0, t = 0, pop = [], shakeCup = 0, order = STAFF.filter(x => x !== mem.who).sort(() => Math.random() - .5), came = 0; const seats = [null, null, null], me1 = sheepImg(look), X = [70, 195, 320];
   const ri = a => Math.floor(Math.random() * a.length), cust = () => { const who = came % 2 === 0 && order.length ? order.shift() : '손님'; came++; const lv = came < 4 ? 4 : MENU.length, s = { wool: ri(WOOL), face: 3, deco: ri(DECO), hat: ri(HATS), wear: 1 + ri(CLOTHES.slice(1)) }; const w = Math.max(9, 17 - n * .45); return { who: who, m: MENU[Math.floor(Math.random() * lv)], im: sheepImg(s), wait: w, all: w, t: 0 }; };
@@ -242,13 +268,14 @@ function Tycoon() {
         if (!s) return; const inn = Math.min(1, s.t * 4), up = s.bye ? (s.ok ? -Math.abs(Math.sin(s.bye * 14)) * 12 : (.7 - s.bye) * 160) : (1 - inn) * 120, dx = s.no > 0 ? Math.sin(s.no * 50) * 5 : 0;
         put(s.im, X[i] - 46 + dx, y - 118 + up, 92, 130);
         if (!s.bye && inn === 1) {
-          const w = s.m.n.length > 5 ? s.m.n.split(/ (?=아메|라떼|바닐)/) : [s.m.n], lines = w.length > 2 ? [w[0] + ' ' + w[1], w[2]] : w, by = y - 202; box(X[i] - 57, by, 114, 64, 14, '#fff', 2); lines.forEach((l, j) => text(l, X[i], by + 25 + (j - (lines.length - 1) / 2) * 19, 15.500)); box(X[i] - 45, by + 50, 90, 7, 3.5, '#EEECE9'); const q = clamp(s.wait / s.all, 0, 1); if (q > .08) box(X[i] - 45, by + 50, 90 * q, 7, 3.5, q < .3 ? '#C2352B' : '#2C6E50');
+          const by = y - 202; box(X[i] - 57, by, 114, 64, 14, '#fff', 2); text(s.m.n, X[i], by + (s.m.hi ? 17 : 26), 15.500);
+          if (s.m.hi) text(s.m.hi, X[i], by + 36, 15, s.m.hi === 'HOT' ? '#C2352B' : '#2F5D9B'); box(X[i] - 45, by + 50, 90, 7, 3.5, '#EEECE9'); const q = clamp(s.wait / s.all, 0, 1); if (q > .08) box(X[i] - 45, by + 50, 90 * q, 7, 3.5, q < .3 ? '#C2352B' : '#2C6E50');
         }
       });
       table(y); ctx.fillStyle = '#893224'; ctx.fillRect(-OX / S, y, W / S, 9);
       seats.forEach((s, i) => { if (s && !s.bye) { box(X[i] - 26, y + 16, 52, 24, 12, '#fff'); text(s.who, X[i], y + 28.5, 14); } });
       // 만드는 잔
-      const cx = 195 + (shakeCup > 0 ? Math.sin(shakeCup * 60) * 6 : 0), top = y + 62, h = 92; ctx.save(); const path = () => { ctx.beginPath(); ctx.moveTo(cx - 38, top); ctx.lineTo(cx + 38, top); ctx.lineTo(cx + 29, top + h); ctx.lineTo(cx - 29, top + h); ctx.closePath(); }; path(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.clip(); let fy = top + h; ['바', '물', '유', '샷'].forEach(k => { if (cup.indexOf(k) < 0) return; const q = k === '바' ? 10 : k === '샷' ? 20 : 40; fy -= q; ctx.fillStyle = ING.find(i => i[0] === k)[1]; ctx.fillRect(cx - 40, fy, 80, q + 1); }); if (cup.indexOf('얼') >= 0) [[-18, 24], [8, 18], [-4, 42]].forEach(p => { ctx.save(); ctx.translate(cx + p[0], top + p[1]); ctx.rotate(p[0] / 40); box(-9, -9, 19, 19, 4, 'rgba(221,240,250,.9)', 1.6); ctx.restore(); }); ctx.restore(); path(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+      const cx = 195 + (shakeCup > 0 ? Math.sin(shakeCup * 60) * 6 : 0), top = y + 62, h = 92; ctx.save(); const path = () => { ctx.beginPath(); ctx.moveTo(cx - 38, top); ctx.lineTo(cx + 38, top); ctx.lineTo(cx + 29, top + h); ctx.lineTo(cx - 29, top + h); ctx.closePath(); }; path(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.clip(); let fy = top + h; ['아', '물', '유', '샷'].forEach(k => { if (cup.indexOf(k) < 0) return; const q = k === '아' ? 10 : k === '샷' ? 20 : 40; fy -= q; ctx.fillStyle = ING.find(i => i[0] === k)[1]; ctx.fillRect(cx - 40, fy, 80, q + 1); }); if (cup.indexOf('얼') >= 0) [[-18, 24], [8, 18], [-4, 42]].forEach(p => { ctx.save(); ctx.translate(cx + p[0], top + p[1]); ctx.rotate(p[0] / 40); box(-9, -9, 19, 19, 4, 'rgba(221,240,250,.9)', 1.6); ctx.restore(); }); ctx.restore(); path(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
       put(me1, 34, top - 8, 76, 107); text(cup.length ? '손님을 톡!' : '재료를 눌러요', 316, top + 48, 15, INK);
       pop.forEach(p => { p.t += dt; ctx.globalAlpha = clamp(1.3 - p.t * 1.3, 0, 1); const w = p.s.length * 14 + 18; box(clamp(p.x, w / 2 + 6, 384 - w / 2) - w / 2, p.y - p.t * 26, w, 30, 15, '#201C1A'); text(p.s, clamp(p.x, w / 2 + 6, 384 - w / 2), p.y - p.t * 26 + 15.500, 14, '#fff'); ctx.globalAlpha = 1; }); pop = pop.filter(p => p.t < 1);
     }
@@ -261,7 +288,7 @@ $('cCtl').addEventListener('click', e => { const b = e.target.closest('button');
 const GAMES = [
   ['새해 첫 커피', '드리퍼와 원두를 골라 필터 내리기', () => { brewPick(); show('brewPick'); $('brewPick').scrollTop = 0; }],
   ['새해 첫 라떼', '슬레이어로 추출하고 라떼아트까지', () => cafe(Espresso(), '에스프레소')],
-  ['커피 타이쿤', '60초 동안 주문 받기', () => cafe(Tycoon(), '커피 타이쿤')],
+  ['노다웃 타이쿤', '60초 동안 주문 받기', () => cafe(Tycoon(), '노다웃 타이쿤')],
   ['붉은 양 비행기', '탄 원두 대왕 물리치기', () => { makePlane(); play(0); }]
 ];
 $('games').innerHTML = GAMES.map((g, i) => '<button data-i="' + i + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span></button>').join('');
