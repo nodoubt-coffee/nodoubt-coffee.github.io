@@ -150,11 +150,15 @@ function Espresso() {
       box(142, top + 52, 106, 62, 14, '#D5D9DE', 3); const lx = this.lx = (this.lx === undefined ? COL[pos] : this.lx + (COL[pos] - this.lx) * Math.min(1, dt * 16)), hx = 195 + (lx - 195) * .72;
       ctx.beginPath(); ctx.moveTo(195, top + 58); ctx.lineTo(hx, top - 14); ctx.strokeStyle = INK; ctx.lineWidth = 13; ctx.stroke(); ctx.strokeStyle = '#D5D9DE'; ctx.lineWidth = 8; ctx.stroke();
       ctx.save(); ctx.translate(hx, top - 22); ctx.rotate((hx - 195) / 160); box(-17, -24, 34, 46, 14, '#A5754F', 3); ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(-6, 10); ctx.moveTo(4, -14); ctx.lineTo(4, 12); ctx.strokeStyle = '#8A5C3A'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.restore();
-      // 포터필터
-      box(134, top + 110, 122, 26, 8, '#C9CED6', 3); box(158, top + 134, 74, 18, 8, '#C9CED6', 3); ctx.beginPath(); ctx.moveTo(195, top + 124); ctx.lineTo(195, top + 124); box(180, top + 114, 30, 20, 8, '#A5754F', 2.6);
-      [180, 210].forEach(x => box(x - 6, top + 148, 12, 14, 4, '#C9CED6', 2.4));
-      const cy = ty - 74; ctx.fillStyle = '#8E4A26';
-      if (drops > .05) [180, 210].forEach((x, i) => { if (drops > 1.6) { const w = 2 + Math.sin(t * 20 + i) * .5 + drops * .5; ctx.fillStyle = g > 28 ? '#C98B4E' : '#7A3D1E'; ctx.fillRect(x - w / 2, top + 162, w, cy - top - 130); } else { const q = (t * 1.5 + i * .5) % 1; disc(x, top + 164 + q * q * (cy - top - 132), 3.6, '#7A3D1E'); } });
+      // 바텀리스 포터필터: 바스켓 바닥이 보이고, 가운데로 모여 한 줄기로 떨어져요
+      const cy = ty - 74, by = top + 146; box(134, top + 110, 122, 28, 8, '#C9CED6', 3); box(180, top + 114, 30, 20, 8, '#A5754F', 2.6);
+      ctx.beginPath(); ctx.moveTo(150, top + 137); ctx.lineTo(240, top + 137); ctx.lineTo(234, by); ctx.quadraticCurveTo(195, by + 7, 156, by); ctx.closePath(); ctx.fillStyle = '#AEB4BD'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = '#5A3A26'; for (let i = 0; i < 9; i++) ctx.fillRect(165 + i * 7, top + 142, 3, 3);
+      if (drops > .05) {
+        const col = g > 25 ? '#C98B4E' : '#7A3D1E'; ctx.fillStyle = col;
+        if (drops > 1.6) { const k = 2.4 + drops * .7 + Math.sin(t * 18) * .4, sp = Math.min(32, 14 + g * 2.5), e = cy + 32; ctx.beginPath(); ctx.moveTo(195 - sp, by + 2); ctx.quadraticCurveTo(195 - k - 1, by + 7, 195 - k, by + 30); ctx.lineTo(195 - k * .75, e); ctx.lineTo(195 + k * .75, e); ctx.lineTo(195 + k, by + 30); ctx.quadraticCurveTo(195 + k + 1, by + 7, 195 + sp, by + 2); ctx.quadraticCurveTo(195, by + 7, 195 - sp, by + 2); ctx.fill(); }
+        else { const q = (t * 1.5) % 1; ctx.beginPath(); ctx.ellipse(195, by + 5, 13, 4.5, 0, 0, 7); ctx.fill(); disc(195, by + 8 + q * q * (cy - by + 22), 4, col); }
+      }
       // 잔과 저울
       box(150, cy, 90, 58, 14, 'rgba(255,255,255,.85)', 2.8); const h = clamp(g / 50, 0, 1) * 46; if (h > 2) { ctx.save(); box(153, cy + 3, 84, 52, 11); ctx.clip(); ctx.fillStyle = '#5A2D17'; ctx.fillRect(150, cy + 55 - h, 90, h); ctx.fillStyle = '#C98B4E'; ctx.fillRect(150, cy + 55 - h, 90, Math.min(h, 7)); ctx.restore(); }
       box(118, ty - 18, 154, 30, 8, '#2B2624', 2.6); text(g.toFixed(1) + ' g', 195, ty - 2, 20, '#F2C14E');

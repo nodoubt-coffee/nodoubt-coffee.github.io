@@ -410,7 +410,7 @@ function size() {
   cv.width = W * d; cv.height = H * d; cv.D = d; S = Math.min(W / VW, H / 560); OX = (W - VW * S) / 2; VH = H / S;
   const r = Math.min(W * .42, H * .27), s = $('sun').style; s.width = s.height = r * 2 + 'px'; s.left = W / 2 - r + 'px'; s.top = H * .7 - r * 1.5 + 'px';
   const n = 11, e = []; for (let y = -n; y < n; y++) { const w = Math.round(Math.sqrt(n * n - (y + .5) * (y + .5))); e.push([w, y], [w, y + 1]); }   // 해도 네모 칸으로
-  s.clipPath = 'polygon(' + e.concat(e.map(p => [-p[0], p[1]]).reverse()).map(p => (50 + p[0] / n * 50) + '% ' + (50 + p[1] / n * 50) + '%').join(',') + ')';
+  s.clipPath = THEME === 'old' ? 'circle(50%)' : 'polygon(' + e.concat(e.map(p => [-p[0], p[1]]).reverse()).map(p => (50 + p[0] / n * 50) + '% ' + (50 + p[1] / n * 50) + '%').join(',') + ')';
 }
 function img(svg) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); return i; }
 const HOME = { wool: 0, face: 1, deco: 0, hat: 0, wear: 1 };
