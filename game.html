@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBE9D2">
-<title>붉은 양 2027</title>
+<title>2027 새해 한 판</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
@@ -63,7 +63,36 @@ svg{display:block;overflow:visible}
 .opts svg,#doll svg,#cardSheep svg,#homeSheep svg,#deadSheep svg{width:100%;height:auto}
 .opts svg{overflow:hidden}
 #card{margin-top:4px;text-align:center;padding:16px 20px 12px;animation:open .5s var(--spring)}
-#cardSheep{width:min(170px,17vh);margin:0 auto 4px}
+#cardTop{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-bottom:4px}
+#cardSheep{width:min(170px,17vh)}
+#cardCup{width:min(110px,12vh);height:auto}
+#madeLine{margin:0 0 12px;font-size:14px;line-height:20px;color:var(--ink-2);text-wrap:balance}
+.list{padding:8px 20px}
+.list h2{padding-top:12px}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;--press-s:.98}
+.list button+button{border-top:1px solid var(--line)}
+.list b{display:block;font-size:16px;line-height:24px;font-weight:700}
+.list small{display:block;font-size:14px;line-height:20px;color:var(--ink-2)}
+.list i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2)}
+.list .on i{border:7px solid var(--brick)}
+.drips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.drips button{border:2px solid transparent;border-radius:16px;background:var(--wall);padding:8px 2px 6px;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.drips .on{border-color:var(--brick);background:var(--paper)}
+.drips svg{width:48px;height:44px;margin:0 auto 4px}
+#cafe{position:absolute;inset:0;pointer-events:none;text-align:center}
+#cTitle{padding-top:calc(16px + env(safe-area-inset-top));font-size:20px;line-height:32px;font-weight:700}
+#cSub{font-size:16px;line-height:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+#cCtl{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;pointer-events:auto}
+#cCtl:empty{display:none}
+#cCtl button{min-height:56px;border:0;border-radius:16px;padding:4px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#cCtl .on{background:var(--ink);color:#fff}
+#cCtl .main{background:var(--brick);color:#fff}
+#pickSheep{width:min(190px,24vh);margin:0 auto -6px}
+#cCtl button{white-space:nowrap}
+#cCtl:has(button:nth-child(6)){gap:6px}
+#cCtl:has(button:nth-child(6)) button{font-size:14px;padding:4px 0}
+#madePic{margin:16px auto 0}
+#madePic>*{display:block;width:min(260px,34vh)!important;height:auto;margin:0 auto}
 #notes{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
 #notes span{padding:2px 12px;border-radius:999px;background:var(--press);font-size:14px;line-height:24px;font-weight:700}
 #word{margin:4px 0 8px;font-size:22px;line-height:32px;font-weight:700;letter-spacing:-.5px;text-wrap:balance}
@@ -85,7 +114,7 @@ svg{display:block;overflow:visible}
 <div id="clear" role="status" hidden></div>
 
 <section class="page" id="home">
-  <h1>붉은 양 2027</h1><p class="lead">탄 원두 대왕을 물리치고 새해 운세를 열어요</p>
+  <h1>2027 새해 한 판</h1><p class="lead">내 양을 만들고, 한 판 하고, 운세까지</p>
   <div id="homeSheep" aria-hidden="true"></div>
   <div class="grow"></div>
   <div class="panel"><h2>누구예요?</h2><div class="names" id="names"></div></div>
@@ -100,22 +129,47 @@ svg{display:block;overflow:visible}
 </section>
 
 <section class="page" id="dress" hidden>
-  <h1>내 양 꾸미기</h1><p class="lead" id="dressLead"></p>
+  <h1>내 양 만들기</h1>
   <div id="doll" aria-hidden="true"></div>
   <div class="panel"><div class="tabs" id="tabs"></div><div class="opts" id="opts"></div></div>
+  <button class="wide main" id="toPick">다 만들었어요</button>
+</section>
+
+<section class="page" id="pick" hidden>
+  <h1>어떤 게임 할까요?</h1>
+  <div class="grow"></div>
+  <div id="pickSheep" aria-hidden="true"></div>
+  <div class="panel list" id="games"></div>
+</section>
+
+<section class="page" id="brewPick" hidden>
+  <h1>새해 첫 커피</h1>
+  <div class="panel" style="margin-top:16px"><h2>드리퍼</h2><div class="drips" id="drips"></div></div>
+  <div class="panel list" style="margin-top:12px"><h2>원두</h2><div id="coffees"></div></div>
+  <button class="wide main" id="brewGo">내리기</button>
+</section>
+
+<div id="cafe" hidden><p id="cTitle"></p><p id="cSub" role="status"></p><div id="cCtl"></div></div>
+
+<section class="page" id="made" hidden>
+  <h1 id="madeTitle"></h1><p class="lead" id="madeSub"></p>
+  <div id="madePic" aria-hidden="true"></div>
+  <div class="grow"></div>
   <button class="wide main" id="toLuck">운세 열기</button>
+  <button class="wide" id="redo">다시 하기</button>
 </section>
 
 <section class="page" id="luck" hidden>
   <div class="panel" id="card">
-    <div id="cardSheep" aria-hidden="true"></div>
+    <div id="cardTop" aria-hidden="true"><div id="cardSheep"></div><img id="cardCup" alt="" hidden></div>
     <h2 id="luckName"></h2><p id="word"></p>
     <p id="notes"></p>
+    <p id="madeLine"></p>
     <dl id="lines"></dl>
     <p id="cheer"></p>
   </div>
   <div class="grow"></div>
-  <button class="wide main" id="again">한 번 더 도전</button>
+  <button class="wide main" id="again">다른 게임 해보기</button>
 </section>
 
 <script src="season.js"></script>
@@ -212,7 +266,7 @@ function sheepSvg(k, box, noHead) {   // k = {wool, face, deco, hat, wear}
 }
 
 /* ───────── 화면 바꾸기 ───────── */
-function show(id) { ['home', 'dead', 'dress', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('hud').hidden = $('tip').hidden = $('bomb').hidden = !!id; if (id) $(id).scrollTop = 0; }
+function show(id) { ['home', 'dead', 'dress', 'pick', 'brewPick', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('hud').hidden = $('tip').hidden = $('bomb').hidden = !!id || state === 'cafe'; $('cafe').hidden = !!id || state !== 'cafe'; if (id) $(id).scrollTop = 0; }
 
 /* ───────── 스테이지: [나오는 때(초), 종류, 가로 자리 0~1] ─────────
    a 곧장 · b 흔들흔들 · c 멈춰서 쏨 · d 멈췄다 돌진 · e 상자(깨면 복주머니) */
@@ -355,6 +409,7 @@ function draw(dt) {
   ctx.setTransform(cv.D, 0, 0, cv.D, 0, 0); ctx.clearRect(0, 0, W, H);
   clouds.forEach(c => { c.y += dt * (state === 'play' ? .11 : .02) * c.k; if (c.y > 1.15) { c.y = -.15; c.x = Math.random(); } const x = c.x * W, y = c.y * H, k = c.k * 1.1; ctx.fillStyle = 'rgba(255,248,238,.75)'; ctx.beginPath(); ctx.ellipse(x, y, 58 * k, 15 * k, 0, 0, 7); ctx.ellipse(x - 18 * k, y - 11 * k, 22 * k, 17 * k, 0, 0, 7); ctx.ellipse(x + 15 * k, y - 14 * k, 26 * k, 21 * k, 0, 0, 7); ctx.fill(); });
   if (state === 'home' || state === 'dead') return;
+  if (state === 'cafe') { ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round'; G.draw(dt); return; }
   if (shake > 0) { shake -= dt; if (!CALM) ctx.translate(rnd(-5, 5) * shake * 2, rnd(-5, 5) * shake * 2); }
   ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round';
   shots.forEach(s => { ctx.fillStyle = '#8E5A36'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(s.x, s.y, 4.4, 6.6, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = '#F3E0C4'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(s.x, s.y - 4.5); ctx.lineTo(s.x, s.y + 4.5); ctx.stroke(); });
@@ -376,9 +431,10 @@ let last = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   if (state === 'play') { step(dt / 2); if (state === 'play') step(dt / 2); if (endAt && clock - endAt > 2.6) win(); }
+  if (state === 'cafe') G.step(dt);
   draw(dt); requestAnimationFrame(frame);
 }
-function win() { state = 'home'; $('clear').hidden = true; $('dressLead').textContent = '대왕을 물리쳤어요!'; dress(); show('dress'); }
+function win() { finish({ title: '대왕을 물리쳤어요!', sub: '하트 ' + lives + '개 남기고 승리', line: '탄 원두 대왕을 물리치고 연 운세' }); }
 
 let from = null;   // 화면 아무 데나 대고 밀어요. 손가락이 양을 가리지 않아요
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play' || from) return; from = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -394,7 +450,8 @@ $('bomb').addEventListener('pointerdown', e => { e.preventDefault(); boom(); });
 /* 이름 */
 function names() { $('names').innerHTML = STAFF.map(n => '<button' + (n === mem.who ? ' class="on" aria-pressed="true"' : '') + '>' + n + '</button>').join(''); $('go').disabled = !mem.who; }
 $('names').onclick = e => { const b = e.target.closest('button'); if (b) { mem.who = b.textContent; keep(); names(); } };
-$('go').onclick = $('again').onclick = () => play(0);
+$('go').onclick = () => { dress(); show('dress'); };
+$('toPick').onclick = $('again').onclick = () => { $('pickSheep').innerHTML = sheepSvg(look); show('pick'); };
 $('retry').onclick = () => play(1);
 
 /* 꾸미기 */
@@ -413,14 +470,17 @@ $('opts').onclick = e => { const b = e.target.closest('button'); if (b) { const 
 
 /* 운세: 열 때마다 새로 뽑아요 */
 $('toLuck').onclick = () => {
-  $('cardSheep').innerHTML = sheepSvg(look); $('luckName').textContent = mem.who + ' 님의 2027 커핑노트'; $('word').textContent = pick(WORD); $('notes').innerHTML = NOTES.map(n => '<span>' + pick(n) + '</span>').join('');
+  $('cardSheep').innerHTML = sheepSvg(look); $('luckName').textContent = mem.who + ' 님의 2027 커핑노트'; $('word').textContent = pick(WORD);
+  $('notes').innerHTML = (made.notes || NOTES.map(pick)).map(n => '<span>' + n + '</span>').join(''); $('madeLine').textContent = made.line || '';
+  $('cardCup').hidden = !made.cup; if (made.cup) $('cardCup').src = made.cup;
   const rows = Object.keys(LUCK).map(k => [k, pick(LUCK[k])]);
   $('lines').innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join(''); $('cheer').textContent = CHEER;
   show('luck');
 };
 
 $('homeSheep').innerHTML = sheepSvg(mem.look ? look : { wool: 0, face: 1, hat: 0, wear: 1 });
-addEventListener('resize', size); makePlane(); size(); names(); show('home'); requestAnimationFrame(frame);
+addEventListener('resize', size); makePlane(); size(); names(); show('home');
 </script>
+<script src="cafe.js"></script>
 </body>
 </html>
