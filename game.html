@@ -18,7 +18,10 @@ body{position:fixed;inset:0;background:var(--wall);color:var(--ink);font-size:16
 a{color:inherit;text-decoration:none}
 h1,h2,p{margin:0}
 :focus-visible{outline:2px solid var(--brick);outline-offset:2px}
-#sun{position:absolute;border-radius:50%;background:#F0B27A}
+#swap{position:absolute;right:20px;top:calc(12px + env(safe-area-inset-top));width:auto;display:flex;gap:4px;z-index:6}
+#swap button{min-width:52px;min-height:40px;border:0;border-radius:3px;background:rgba(58,35,32,.08);color:var(--ink);font-size:14px;font-weight:700}
+#swap .on{background:var(--ink);color:#fff}
+#sun{position:absolute;background:#F0B27A}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .back{position:absolute;z-index:5;left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center}
 .back svg{width:26px;height:26px}
@@ -108,6 +111,88 @@ svg{display:block;overflow:visible}
 #card dt{flex:none;width:44px;font-weight:700;color:var(--brick)}
 #card dd{margin:0;text-wrap:balance}
 </style>
+<style id="t-px">
+/* ───────── 겉 화면은 픽셀 게임기처럼. 글꼴은 갈무리11 (OFL, quiple) ───────── */
+@font-face{font-family:Galmuri;src:url(galmuri.woff2) format('woff2');font-weight:700;font-display:swap}
+.page{--px:var(--ink)}
+.page h1,.page h2,.page button,.load,#word,#notes,#cheer,#card dt,.how b,.list b{font-family:Galmuri,"Pretendard Variable",Pretendard,sans-serif;letter-spacing:0}
+.page h1{font-size:24px;line-height:36px}
+.panel,.wide,.names button,.tabs button,.opts button,.drips button,#packOpts .btn,#packOpts input,#packOpts .dot{border:0;border-radius:0}
+.panel,.wide{box-shadow:0 -3px 0 var(--px),0 3px 0 var(--px),-3px 0 0 var(--px),3px 0 0 var(--px),3px 7px 0 #F0B27A,7px 3px 0 #F0B27A}
+.wide.main{--px:#3A2320}
+.page>.wide:last-child::after{content:'';position:absolute;z-index:-1;left:-8px;right:-12px;top:100%;height:30px;margin-top:7px;background:var(--wall)}
+.page>.wide{margin-top:22px;font-size:20px}
+.page>.panel,.page>.wide{width:calc(100% - 10px);margin-right:4px}
+.page>.wide{bottom:8px}
+.page button:active{transform:translate(2px,3px)}
+.names button,.tabs button,#packOpts .btn{font-size:16px;box-shadow:0 -2px 0 var(--line2),0 2px 0 var(--line2),-2px 0 0 var(--line2),2px 0 0 var(--line2)}
+.names,.tabs{gap:10px}
+.names .on,.tabs .on,#packOpts .btn.on{box-shadow:0 -2px 0 var(--ink),0 2px 0 var(--ink),-2px 0 0 var(--ink),2px 0 0 var(--ink)}
+.opts{gap:12px}
+.opts .on,.drips .on{box-shadow:0 -3px 0 var(--brick),0 3px 0 var(--brick),-3px 0 0 var(--brick),3px 0 0 var(--brick)}
+.opts{padding-top:4px}
+.drips{gap:12px}
+.drips button{font-size:16px}
+#packOpts input{box-shadow:inset 0 0 0 2px var(--line2);outline-offset:0}
+#packOpts .dot{box-shadow:0 -2px 0 var(--line2),0 2px 0 var(--line2),-2px 0 0 var(--line2),2px 0 0 var(--line2)}
+#packOpts .dot.on{outline:0;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+.list button+button,.how li+li,#card dl div{border-top:2px dashed var(--line2)}
+.list i,.list .on i{border-radius:0;border:3px solid var(--line2)}
+.list .on i{border-color:var(--ink);background:var(--brick);box-shadow:inset 0 0 0 3px var(--paper)}
+#card dt{font-size:16px}
+#word{font-size:20px;line-height:32px}
+#cheer{border-top:0;font-size:20px;padding-top:12px}
+#logo svg{width:min(100%,340px);margin:0 auto}
+.load{display:flex;align-items:flex-end;justify-content:space-between;font-size:24px;line-height:32px;font-weight:700;padding:0 12px 0 4px}
+.load p{padding-bottom:12px}
+#homeSheep{width:min(150px,17vh);margin:0 0 -2px}
+.pbar{display:flex;gap:3px;height:28px;padding:4px;background:var(--ink);clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+.pbar i{flex:1;background:#F0B27A}
+.pbar i:nth-child(odd){background:#C8483B}
+.pbar:not(.full) i:last-child{background:#fff}
+#card .pbar{height:18px;gap:2px}
+.only-old{display:none!important}
+</style>
+<style id="t-old">
+/* ───────── 겉 화면은 고풍스럽게: 한지, 병풍, 낙관. 글꼴은 고운바탕 (OFL, Yanghee Ryu) ───────── */
+@font-face{font-family:Batang2;src:url(batang.woff2) format('woff2');font-weight:700;font-display:swap}
+.only-px{display:none!important}
+body{background:#F5F0E4}
+.page,.page button,.page input{font-family:Batang2,"Pretendard Variable",Pretendard,serif;font-weight:700;letter-spacing:0}
+.page h1{font-size:28px;line-height:40px;letter-spacing:-.5px}
+.page .lead{font-size:16px}
+#home{padding-top:calc(56px + env(safe-area-inset-top))}
+#home .head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+#home .head h1{font-size:34px;line-height:44px}
+.seal{flex:none;display:grid;place-items:center;width:34px;padding:5px 0 6px;background:var(--brick);color:#FFF8EC;font-size:17px;line-height:19px;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--brick),inset 0 0 0 2.500px rgba(255,248,236,.7)}
+.byeong{flex:1 1 0!important;min-height:190px;max-height:430px;margin-bottom:20px}
+.byeong svg,#pickSheep>svg{width:100%;height:100%}
+#pickSheep{width:100%;max-width:440px;flex:1 1 0;min-height:170px;max-height:380px;margin:8px auto 20px}
+#pick .grow{display:none}
+.panel,.wide,.names button,.tabs button,.opts button,.drips button,#packOpts .btn,#packOpts input{border-radius:3px}
+.panel{background:#FFFCF4;border:1.5px solid #3A2320;box-shadow:inset 0 0 0 4px #FFFCF4,inset 0 0 0 5px #C9A46A}
+.wide{border:1.5px solid #3A2320;background:#FFFCF4;font-size:18px;min-height:54px}
+.wide.main{background:var(--brick);box-shadow:inset 0 0 0 4px var(--brick),inset 0 0 0 5px #D9A75E,0 24px 0 4px #F5F0E4}
+.wide.main:active{background:var(--brick)}
+.wide:disabled{opacity:.45;background:var(--brick)}
+.names button,.tabs button,#packOpts .btn{background:#F1E9D8;font-size:16px}
+.names .on,.tabs .on,#packOpts .btn.on{background:#3A2320;color:#FFF8EC}
+.opts button,.drips button{background:#F5EEDF}
+.opts .on,.drips .on{background:#FFFCF4}
+.drips button{font-size:15px}
+#packOpts input{background:#fff;border-color:#C9B48E}
+.list b,.how li{font-size:17px}
+.list button+button,.how li+li,#card dl div{border-top:1px solid #E2D6BD}
+.list i{border-color:#C9B48E}
+#card{padding:14px 24px 14px}
+#cardSheep{width:min(150px,14vh)}
+#card dt{font-size:17px}
+#card dd{font-size:15px}
+#word{font-size:23px;line-height:34px;margin:6px 0 10px}
+#card .foot{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid #E2D6BD;padding-top:12px}
+#cheer{border:0;padding:0;margin:0;font-size:20px}
+#card .seal{width:26px;font-size:13px;line-height:14px;padding:4px 0 5px}
+</style>
 </head>
 <body>
 <div id="sun" aria-hidden="true"></div>
@@ -115,9 +200,15 @@ svg{display:block;overflow:visible}
 <a class="back tap" href="./" aria-label="허브로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
 
 <section class="page" id="home">
-  <h1>2027 새해 한 판</h1>
-  <div id="homeSheep" aria-hidden="true"></div>
-  <div class="grow"></div>
+  <div id="swap"><button data-t="old">고풍</button><button data-t="px">픽셀</button></div>
+  <div class="head only-old"><div><p class="lead">붉은 양의 해</p><h1>2027 정미년</h1></div><span class="seal" aria-hidden="true">노<br>다<br>웃</span></div>
+  <div class="byeong only-old" id="scene" aria-hidden="true"></div>
+  <div class="grow only-px"></div>
+  <h1 class="only-px" id="logo" aria-label="2027"></h1>
+  <div class="grow only-px"></div>
+  <div class="load only-px" aria-hidden="true"><p>Loading<br><span id="pct">99%</span></p><div id="homeSheep"></div></div>
+  <div class="pbar only-px" id="bar" aria-hidden="true"></div>
+  <div class="grow only-px"></div>
   <div class="panel"><h2>누구예요?</h2><div class="names" id="names"></div></div>
   <button class="wide main" id="go">시작</button>
 </section>
@@ -179,7 +270,8 @@ svg{display:block;overflow:visible}
     <p id="notes"></p>
     <p id="madeLine"></p>
     <dl id="lines"></dl>
-    <p id="cheer"></p>
+    <div class="pbar full only-px" aria-hidden="true"></div>
+    <div class="foot"><p id="cheer"></p><span class="seal only-old" aria-hidden="true">노<br>다<br>웃</span></div>
   </div>
   <div class="grow"></div>
   <button class="wide main" id="again">다른 게임 해보기</button>
@@ -192,13 +284,13 @@ svg{display:block;overflow:visible}
 const CHEER = '2027 노다웃 파이팅!';   // 운세 카드 맨 아래
 const STAFF = ['희수', '성운', '승우', '민지', '훈구'];
 // 새해 운세: 칸마다 하나씩 따로 뽑아요. 줄을 더하거나 고쳐도 돼요
-const WORD = ['의심할 것 없이, 노다웃!', '올해의 주인공은 바로 나', '작은 용기가 큰 재미가 돼요', '미뤄둔 일이 술술 풀리는 해', '웃은 만큼 복이 굴러와요', '서두르지 않아도 도착해요', '좋은 소식이 두 번 찾아와요', '하고 싶던 걸 드디어 해요', '걱정은 탄 원두처럼 골라내요', '뜻밖의 취미에 푹 빠져요', '첫 잔처럼 설레는 한 해'];
+const WORD = ['커피부터 한 잔 마시고 천천히 생각해요', '원하는 게 생각보다 가까이 있어요', '고민은 커피가 식기 전에 끝나요', '힘을 조금 빼면 더 잘돼요', '올해 운은 벌써 추출 중이에요', '쓴맛은 작년에 다 뽑아냈어요', '이번엔 작심삼일을 넘겨요', '다 잘될 거예요, 이번엔 진짜로요', '의심할 것 없이, 노다웃!', '올해의 주인공은 나예요', '작은 용기가 큰 재미가 돼요', '미뤄둔 일이 술술 풀려요', '웃은 만큼 복이 굴러와요', '서두르지 않아도 도착해요', '걱정은 탄 원두처럼 골라내요', '뜻밖의 취미에 푹 빠져요', '첫 잔처럼 설레는 한 해예요', '마른 나무가 봄을 만났으니 이제 필 일만 남았어요', '작은 것이 가고 큰 것이 와요', '연못에 금빛 잉어가 가득하니 통장도 그럴 거예요', '땅을 파면 샘이 솟고 원두를 볶으면 향이 솟아요', '호랑이 등에 탄 양처럼 거침없이 달려요', '소원은 이루어져요, 말로 꺼내기만 하면요', '기다리는 사람은 커피 냄새를 맡고 와요', '잃어버린 건 앞치마 주머니에 있어요', '어디로 떠나도 좋아요, 카페가 있으면 더 좋고요'];
 const LUCK = {   // 커핑노트 칸
-  '향': ['문 열자마자 좋은 예감이 퍼져요', '갓 볶은 원두처럼 설레는 시작', '꽃향기처럼 반가운 소식이 와요', '새 취미 냄새가 솔솔 나요', '1월부터 좋은 일이 피어나요', '처음 맡는 기회가 다가와요'],
-  '산미': ['톡톡 튀는 아이디어가 터져요', '새로 배운 게 반짝 빛나요', '라떼아트가 한 단계 올라가요', '분쇄도가 한 번에 맞아요', '바쁜 날에도 손발이 척척 맞아요', '내 추천이 손님 취향에 딱 맞아요', '커핑에서 숨은 향을 찾아내요'],
-  '단맛': ['설탕 없이도 달달한 날이 많아요', '꿀 같은 휴일이 찾아와요', '먼저 건넨 인사가 두 배로 와요', '고마웠단 말을 자주 들어요', '새 단골이 줄을 서요', '도와준 만큼 도움받아요'],
-  '바디': ['밥심으로 든든하게 채워요', '웬만한 일엔 안 흔들려요', '간식이 자꾸 굴러 들어와요', '점심 메뉴 고르기 백전백승', '마지막 한 조각은 내 차지', '인생 맛집을 하나 찾아요', '누가 밥을 사준대요', '배달이 예정보다 빨리 와요', '줄 서는 집에 바로 들어가요'],
-  '여운': ['식을수록 더 맛있는 한 해', '좋은 기억이 길게 남아요', '끝맛까지 깔끔하게 마무리돼요', '연말에 웃으며 돌아보게 돼요', '마지막 한 모금까지 달아요', '자꾸 생각나는 사람이 돼요']
+  '향': ['3월 안에 재밌는 제안이 하나 들어와요', '새로 산 물건이 올해 제일 잘 산 거예요', '봄에 만나는 사람을 눈여겨봐요', '문 열자마자 좋은 예감이 퍼져요', '갓 볶은 원두처럼 설레며 시작해요', '꽃향기처럼 반가운 소식이 와요', '새 취미 냄새가 솔솔 나요', '1월부터 좋은 일이 피어나요', '처음 맡는 기회가 다가와요'],
+  '산미': ['피크 타임에도 포스기가 말을 잘 들어요', '택배 상자가 한 번에 딱 맞게 접혀요', '우유 스팀 소리부터 달라져요', '드립백 100개를 담아도 안 쏟아요', '외국인 손님이랑 말이 잘 통해요', '새로 배운 게 반짝 빛나요', '라떼아트가 한 단계 올라가요', '분쇄도가 한 번에 맞아요', '내 추천이 손님 취향에 딱 맞아요', '커핑에서 숨은 향을 찾아내요'],
+  '단맛': ['오래된 친구가 큰 힘이 돼줘요', '손님이 간식을 슬쩍 놓고 가요', '칭찬은 그냥 기분 좋게 받아요', '설탕 없이도 달달한 날이 많아요', '꿀 같은 휴일이 찾아와요', '도와준 만큼 도움받아요'],
+  '바디': ['안 입던 옷 주머니에서 만 원이 나와요', '치킨 다리 두 개가 다 내 거예요', '야식을 먹어도 다음 날 안 부어요', '커피를 세 잔 마셔도 잠이 잘 와요', '밥심으로 든든하게 채워요', '웬만한 일엔 안 흔들려요', '인생 맛집을 하나 찾아요', '누가 밥을 사준대요', '배달이 예정보다 빨리 와요', '줄 서는 집에 바로 들어가요'],
+  '여운': ['12월에 이 카드를 다시 보면 웃음이 나요', '사진첩에 웃는 사진이 제일 많아요', '올해 산 것 중에 후회되는 게 없어요', '결국 다 이야깃거리가 돼요', '식을수록 더 맛있는 한 해예요', '좋은 기억이 길게 남아요', '연말에 웃으며 돌아보게 돼요', '자꾸 생각나는 사람이 돼요']
 };
 const NOTES = [['사과', '자두', '복숭아', '자몽', '오렌지', '재스민', '라즈베리', '청포도'], ['꿀', '캐러멜', '흑설탕', '밀크초콜릿', '메이플시럽'], ['웃음', '행운', '칭찬', '꿀잠', '여행', '용기']];   // 컵노트: 줄마다 하나씩 셋
 /* ─────────────────────────────────────── */
@@ -279,7 +371,34 @@ function sheepSvg(k, box, noHead) {   // k = {wool, face, deco, hat, wear}
 }
 
 /* ───────── 화면 바꾸기 ───────── */
-function show(id) { ['home', 'dress', 'pick', 'brewPick', 'latteHow', 'pack', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('cafe').hidden = !!id || state !== 'cafe'; if (id) $(id).scrollTop = 0; }
+/* 픽셀 2027: #이 칠, 테두리와 그림자는 계산해요 */
+function pixel(rows, c, x0, y0) { return rows.map((l, y) => l.split('').map((v, x) => v === '#' ? '<path d="M' + (x + x0) + ' ' + (y + y0) + 'h1.03v1.03h-1.03z" fill="' + c + '"/>' : '').join('')).join(''); }
+function logo() {
+  const D = { 2: '..#####..|.#######.|###...###|......###|.....###.|....###..|...###...|..###....|.###.....|#########|#########', 0: '..#####..|.#######.|###...###|###...###|###...###|###...###|###...###|###...###|###...###|.#######.|..#####..', 7: '#########|#########|......###|.....###.|.....###.|....###..|....###..|...###...|...###...|..###....|..###....' };
+  const d = '2027'.split('').map(n => D[n].split('|')), rows = d[0].map((_, y) => d.map(n => n[y]).join('...'));
+  const at = (x, y) => rows[y] && rows[y][x] === '#', out = []; for (let y = -1; y < 12; y++) { let l = ''; for (let x = -1; x < 46; x++) { let on = false; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) on = on || at(x + a, y + b); l += on ? '#' : '.'; } out.push(l); }
+  const star = ['...#...', '...#...', '..###..', '#######', '..###..', '...#...', '...#...'];
+  return '<svg viewBox="-1 -9 50 23" shape-rendering="crispEdges" aria-hidden="true">' + pixel(out, '#F0B27A', 0, 0) + pixel(out, INK, -1, -1) + pixel(rows, '#C8483B', 0, 0) + pixel(['..........####', '......####....', '...###........', '.##...........', '#.............'], '#F0B27A', 25, -6) + pixel(star, '#F2C14E', 39, -9) + '</svg>';
+}
+/* 병풍: 해와 달, 다섯 봉우리, 소나무, 물결 앞에 내 양 (일월오봉도) */
+function scene(k) {
+  const I = 'stroke="' + INK + '" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"';
+  const peak = (x, w, h, c) => [1, .72, .44].map((q, i) => { const a = w * q, b = h * (1 - (1 - q) * .42), y = 222; return '<path d="M' + (x - a) + ' ' + y + 'C' + (x - a * .72) + ' ' + (y - b * .45) + ' ' + (x - a * .42) + ' ' + (y - b) + ' ' + x + ' ' + (y - b) + 'C' + (x + a * .42) + ' ' + (y - b) + ' ' + (x + a * .72) + ' ' + (y - b * .45) + ' ' + (x + a) + ' ' + y + 'z" fill="' + c[i] + '" ' + (i ? 'stroke="' + INK + '" stroke-width=".900" stroke-opacity=".5"' : I) + '/>'; }).join('');
+  const G = ['#2F6658', '#4B8570', '#7FAE8E'], B = ['#2C4F70', '#47718F', '#86A9B8'];
+  const pine = (x, f) => '<g transform="translate(' + x + ' 236) scale(' + f + ' 1)"><path d="M0 0C6 -30 -8 -48 2 -78C5 -92 0 -104 4 -118M-1 -52C10 -58 16 -62 24 -64" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/><path d="M0 0C6 -30 -8 -48 2 -78C5 -92 0 -104 4 -118M-1 -52C10 -58 16 -62 24 -64" fill="none" stroke="#B0503A" stroke-width="6.500" stroke-linecap="round"/>' + [[4, -122, 26], [-12, -98, 20], [18, -94, 19], [28, -68, 18]].map(p => '<path d="M' + (p[0] - p[2]) + ' ' + p[1] + 'q' + p[2] * .15 + ' -11 ' + p[2] * .6 + ' -9q' + p[2] * .4 + ' -8 ' + p[2] * .8 + ' 0q' + p[2] * .5 + ' -1 ' + p[2] * .6 + ' 9q-' + p[2] + ' 6 -' + p[2] * 2 + ' 0z" fill="#3F7A5C" ' + I + '/>').join('') + '</g>';
+  let sea = ''; [0, 1, 2, 3].forEach(r => { for (let x = -20 + (r % 2) * 18; x < 390; x += 36) sea += [18, 12.5, 7].map((q, i) => '<circle cx="' + x + '" cy="' + (244 + r * 14) + '" r="' + q + '" fill="' + ['#2C4F70', '#F7F0DF', '#7FA3B5'][i] + '" stroke="' + INK + '" stroke-width="' + (i ? .8 : 1.4) + '"/>').join(''); });
+  return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" style="overflow:hidden;border:1.5px solid ' + INK + ';border-radius:3px;box-shadow:inset 0 0 0 9px #893224">' +
+    '<rect x="-200" y="-200" width="760" height="700" fill="#EBDDBD"/>' +
+    '<circle cx="288" cy="58" r="25" fill="#C23B2A" ' + I + '/><circle cx="72" cy="58" r="25" fill="#FFFDF6" ' + I + '/>' +
+    peak(40, 74, 104, B) + peak(320, 74, 104, B) + peak(104, 72, 138, G) + peak(256, 72, 138, G) + peak(180, 84, 186, B) +
+    '<path d="M143 222q-6 -34 2 -58M217 222q6 -34 -2 -58" stroke="#FFFDF6" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    pine(34, 1) + pine(326, -1) + '<path d="M-200 226H560V500H-200z" fill="#2C4F70"/>' + sea +
+    '<path d="M92 262Q88 250 104 249H256Q272 250 268 262L262 279Q180 288 98 279z" fill="#C23B2A" ' + I + '/><path d="M98 258Q180 270 262 258" fill="none" stroke="#E3B04F" stroke-width="3"/>' +
+    sheepSvg(k).replace('<svg ', '<svg x="112" y="78" width="136" height="192" ') + '</svg>';
+}
+let THEME = 'old';
+function theme(t) { THEME = t; $('t-px').disabled = t !== 'px'; $('t-old').disabled = t !== 'old'; document.querySelectorAll('#swap button').forEach(b => { b.className = b.dataset.t === t ? 'on' : ''; }); size(); }
+function show(id) { ['home', 'dress', 'pick', 'brewPick', 'latteHow', 'pack', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('cafe').hidden = !!id || state !== 'cafe'; $('sun').hidden = id === 'home' || (id && THEME === 'old'); if (id) $(id).scrollTop = 0; }
 
 const VW = 390; let VH = 700, state = 'home';   // state: home(화면) · cafe(게임)
 
@@ -290,6 +409,8 @@ function size() {
   W = innerWidth; H = innerHeight; const d = Math.min(2.5, devicePixelRatio || 1);
   cv.width = W * d; cv.height = H * d; cv.D = d; S = Math.min(W / VW, H / 560); OX = (W - VW * S) / 2; VH = H / S;
   const r = Math.min(W * .42, H * .27), s = $('sun').style; s.width = s.height = r * 2 + 'px'; s.left = W / 2 - r + 'px'; s.top = H * .7 - r * 1.5 + 'px';
+  const n = 11, e = []; for (let y = -n; y < n; y++) { const w = Math.round(Math.sqrt(n * n - (y + .5) * (y + .5))); e.push([w, y], [w, y + 1]); }   // 해도 네모 칸으로
+  s.clipPath = 'polygon(' + e.concat(e.map(p => [-p[0], p[1]]).reverse()).map(p => (50 + p[0] / n * 50) + '% ' + (50 + p[1] / n * 50) + '%').join(',') + ')';
 }
 function img(svg) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); return i; }
 const HOME = { wool: 0, face: 1, deco: 0, hat: 0, wear: 1 };
@@ -307,11 +428,17 @@ function frame(now) {
 }
 cv.addEventListener('pointerdown', e => e.preventDefault());
 
+$('swap').onclick = e => { const b = e.target.closest('button'); if (b) theme(b.dataset.t); };
+
 /* 이름 */
 function names() { $('names').innerHTML = STAFF.map(n => '<button' + (n === mem.who ? ' class="on" aria-pressed="true"' : '') + '>' + n + '</button>').join(''); $('go').disabled = !mem.who; }
 $('names').onclick = e => { const b = e.target.closest('button'); if (b) { mem.who = b.textContent; keep(); names(); } };
-$('go').onclick = () => { dress(); show('dress'); };
-$('toPick').onclick = $('again').onclick = () => { $('pickSheep').innerHTML = sheepSvg(look); show('pick'); };
+$('go').onclick = () => {   // 99%에서 멈춰 있던 막대가 다 차면 넘어가요
+  if (THEME === 'old') { dress(); show('dress'); return; }
+  $('bar').classList.add('full'); $('pct').textContent = '100%'; $('go').disabled = true;
+  setTimeout(() => { dress(); show('dress'); $('bar').classList.remove('full'); $('pct').textContent = '99%'; $('go').disabled = false; }, 450);
+};
+$('toPick').onclick = $('again').onclick = () => { $('pickSheep').innerHTML = THEME === 'old' ? scene(look) : sheepSvg(look); show('pick'); };
 
 /* 꾸미기 */
 const TABS = [['wear', '옷', CLOTHES], ['deco', '장식', DECO], ['hat', '모자', HATS], ['face', '표정', FACE], ['wool', '털색', WOOL]];
@@ -337,8 +464,9 @@ $('toLuck').onclick = () => {
   show('luck');
 };
 
+$('scene').innerHTML = scene(mem.look ? look : HOME); $('logo').innerHTML = logo(); document.querySelectorAll('.pbar').forEach(b => { b.innerHTML = '<i></i>'.repeat(14); });
 $('homeSheep').innerHTML = sheepSvg(mem.look ? look : { wool: 0, face: 1, hat: 0, wear: 1 });
-addEventListener('resize', size); size(); names(); show('home');
+addEventListener('resize', size); theme('old'); names(); show('home');
 </script>
 <script src="cafe.js"></script>
 </body>
