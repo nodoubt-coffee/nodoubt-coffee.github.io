@@ -103,7 +103,7 @@ a.row:active{background:var(--wall);transform:none}
 .row.off .name{color:var(--ink-3)}
 .row.off .icon{color:var(--ink-3)}
 
-/* 새해 놀이: GAME_DAY 하루만 보여요 */
+/* 새해 놀이: GAME_FROM부터 GAME_TO까지만 보여요 */
 .play{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:fit-content;min-height:48px;margin:var(--s2) 0 var(--s2) 20px;padding:0 var(--s4) 0 var(--s3);border-radius:999px;background:var(--paper);font-size:14px;font-weight:700}
 .play[hidden]{display:none}
 .play i{flex:none;width:34px;height:31px;margin-top:-5px}
@@ -243,7 +243,7 @@ try { if (!sessionStorage.getItem('ndhub_intro') && !matchMedia('(prefers-reduce
 'use strict';
 /* ───────── 여기만 고치면 돼요 ───────── */
 const NOTICE = '';              // 공지: 따옴표 안에 적으면 맨 위에 떠요. 비워두면 안 보여요.
-const GAME_DAY = '2027-01-01';  // 새해 놀이 버튼이 보이는 날
+const GAME_FROM = '2026-12-31T22:30:00+09:00', GAME_TO = '2027-01-02T00:00:00+09:00';  // 새해 놀이 버튼이 보이는 때 (한국 시각)
 const MILK_DAYS = [2, 4, 0];    // 우유 발주일 기본값: 화·목·일 (시트 '설정' 탭 D열이 있으면 그걸 써요)
 const INV_API = 'https://script.google.com/macros/s/AKfycbwmve24W870TVQs18JdDYeoWGvBeOfmEhNZ5AM1FrIrVgKQ3V5ClZaWz5lE9z4IEGHhqw/exec?api=summary';
 const CUP_API = 'https://script.google.com/macros/s/AKfycbwpTu3I_mt-UeNUQ-QwTmFf4uJLbyqhaeMqCUxXsbXGZPDV9xmY5WG9FzHwNBAmxNAQ-g/exec';
@@ -266,8 +266,9 @@ const NOW = new Date();
 $('date').textContent = (NOW.getMonth() + 1) + '월 ' + NOW.getDate() + '일 ' + DAYS[NOW.getDay()] + '요일';
 if (NOTICE.trim()) { $('notice').innerHTML = '<b>공지</b>' + esc(NOTICE.trim()); $('notice').hidden = false; }
 
-/* 새해 놀이 버튼: 이날 하루만 */
-if (window.SEASON && dayKey(0) === GAME_DAY) { $('play').firstElementChild.innerHTML = SEASON.one(0, 'cool'); $('play').hidden = false; }
+/* 새해 놀이 버튼: 정한 때에만. 허브를 켜둔 채 시각이 돼도 바뀌어요 */
+function gameBtn() { const now = Date.now(); $('play').hidden = !(now >= Date.parse(GAME_FROM) && now < Date.parse(GAME_TO)); }
+if (window.SEASON) { $('play').firstElementChild.innerHTML = SEASON.one(0, 'cool'); gameBtn(); setInterval(gameBtn, 20000); document.addEventListener('visibilitychange', gameBtn); }
 
 /* 지금 알고 있는 것 */
 const S = { inv: null, cup: null, stock: null };

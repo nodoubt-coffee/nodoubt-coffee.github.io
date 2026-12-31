@@ -3,7 +3,7 @@
    좌표는 가로 390 기준(VW), 세로는 폰마다 다른 VH */
 let G = null, made = {}, redo = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
-function finish(m) { made = m; state = 'home'; $('madeTitle').textContent = m.title; $('madeSub').textContent = m.sub || ''; const p = $('madePic'); p.innerHTML = m.cup ? '' : sheepSvg(Object.assign({}, look, { face: 0 })); if (m.cup) { const i = new Image(); i.alt = ''; i.src = m.cup; p.append(i); } show('made'); }
+function finish(m) { made = m; state = 'home'; $('madeTitle').textContent = m.title; $('madeSub').textContent = m.sub || ''; const p = $('madePic'); p.className = m.cup ? 'panel' : ''; p.innerHTML = m.cup ? '' : scene(Object.assign({}, look, { face: 0 })); if (m.cup) { const i = new Image(); i.alt = ''; i.src = m.cup; p.append(i); } show('made'); }
 function cafe(g, title) { G = g; state = 'cafe'; $('cTitle').textContent = title; sub(''); $('cCtl').innerHTML = ''; show(''); if (g.start) g.start(); }
 const sub = t => { if ($('cSub').textContent !== t) $('cSub').textContent = t; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
