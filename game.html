@@ -59,11 +59,13 @@ svg{display:block;overflow:visible}
 .opts svg{overflow:hidden}
 #card{margin-top:4px;text-align:center;padding:16px 20px 12px;animation:open .5s var(--spring)}
 #cardSheep{width:min(170px,17vh);margin:0 auto 4px}
-#word{margin:4px 0 12px;font-size:22px;line-height:32px;font-weight:700;letter-spacing:-.5px;text-wrap:balance}
+#notes{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
+#notes span{padding:2px 12px;border-radius:999px;background:var(--press);font-size:14px;line-height:24px;font-weight:700}
+#word{margin:4px 0 8px;font-size:22px;line-height:32px;font-weight:700;letter-spacing:-.5px;text-wrap:balance}
 #card dl{margin:0;text-align:left}
 #card dl div{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);line-height:22px}
 #cheer{margin:4px -20px 0;padding:14px 20px 4px;border-top:1px solid var(--line);font-size:18px;line-height:26px;font-weight:700;color:var(--brick)}
-#card dt{flex:none;width:76px;font-weight:700;color:var(--brick)}
+#card dt{flex:none;width:44px;font-weight:700;color:var(--brick)}
 #card dd{margin:0;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){#clear,#card{animation:none}}
 </style>
@@ -95,6 +97,7 @@ svg{display:block;overflow:visible}
   <div class="panel" id="card">
     <div id="cardSheep" aria-hidden="true"></div>
     <h2 id="luckName"></h2><p id="word"></p>
+    <p id="notes"></p>
     <dl id="lines"></dl>
     <p id="cheer"></p>
   </div>
@@ -111,12 +114,14 @@ const CHEER = '2027 노다웃 파이팅!';   // 운세 카드 맨 아래
 const STAFF = ['희수', '성운', '승우', '민지', '훈구'];
 // 새해 운세: 칸마다 하나씩 따로 뽑아요. 줄을 더하거나 고쳐도 돼요
 const WORD = ['의심할 것 없이, 노다웃!', '올해의 주인공은 바로 나', '작은 용기가 큰 재미가 돼요', '미뤄둔 일이 술술 풀리는 해', '웃은 만큼 복이 굴러와요', '서두르지 않아도 도착해요', '좋은 소식이 두 번 찾아와요', '하고 싶던 걸 드디어 해요', '걱정은 탄 원두처럼 골라내요', '뜻밖의 취미에 푹 빠져요', '첫 잔처럼 설레는 한 해'];
-const LUCK = {
-  '일': ['라떼아트가 한 단계 올라가요', '분쇄도가 한 번에 맞아요', '바쁜 날에도 손발이 척척 맞아요', '내 추천이 손님 취향에 딱 맞아요', '커핑에서 숨은 향을 찾아내요'],
-  '사람': ['먼저 건넨 인사가 두 배로 와요', '고마웠단 말을 자주 들어요', '새 단골이 줄을 서요', '도와준 만큼 도움받아요'],
-  '먹을 복': ['간식이 자꾸 굴러 들어와요', '점심 메뉴 고르기 백전백승', '마지막 한 조각은 내 차지', '인생 맛집을 하나 찾아요', '누가 밥을 사준대요', '배달이 예정보다 빨리 와요', '줄 서는 집에 바로 들어가요'],
-  '행운 커피': ['산뜻한 필터커피', '진한 에스프레소', '고소한 라떼', '얼음 가득 아메리카노', '달콤한 바닐라라떼', '시원한 더치커피', '남이 내려준 커피', '처음 마셔보는 원두']
+const LUCK = {   // 커핑노트 칸
+  '향': ['문 열자마자 좋은 예감이 퍼져요', '갓 볶은 원두처럼 설레는 시작', '꽃향기처럼 반가운 소식이 와요', '새 취미 냄새가 솔솔 나요', '1월부터 좋은 일이 피어나요', '처음 맡는 기회가 다가와요'],
+  '산미': ['톡톡 튀는 아이디어가 터져요', '새로 배운 게 반짝 빛나요', '라떼아트가 한 단계 올라가요', '분쇄도가 한 번에 맞아요', '바쁜 날에도 손발이 척척 맞아요', '내 추천이 손님 취향에 딱 맞아요', '커핑에서 숨은 향을 찾아내요'],
+  '단맛': ['설탕 없이도 달달한 날이 많아요', '꿀 같은 휴일이 찾아와요', '먼저 건넨 인사가 두 배로 와요', '고마웠단 말을 자주 들어요', '새 단골이 줄을 서요', '도와준 만큼 도움받아요'],
+  '바디': ['밥심으로 든든하게 채워요', '웬만한 일엔 안 흔들려요', '간식이 자꾸 굴러 들어와요', '점심 메뉴 고르기 백전백승', '마지막 한 조각은 내 차지', '인생 맛집을 하나 찾아요', '누가 밥을 사준대요', '배달이 예정보다 빨리 와요', '줄 서는 집에 바로 들어가요'],
+  '여운': ['식을수록 더 맛있는 한 해', '좋은 기억이 길게 남아요', '끝맛까지 깔끔하게 마무리돼요', '연말에 웃으며 돌아보게 돼요', '마지막 한 모금까지 달아요', '자꾸 생각나는 사람이 돼요']
 };
+const NOTES = [['사과', '자두', '복숭아', '자몽', '오렌지', '재스민', '라즈베리', '청포도'], ['꿀', '캐러멜', '흑설탕', '밀크초콜릿', '메이플시럽'], ['웃음', '행운', '칭찬', '꿀잠', '여행', '용기']];   // 컵노트: 줄마다 하나씩 셋
 /* ─────────────────────────────────────── */
 
 const $ = id => document.getElementById(id);
@@ -361,7 +366,7 @@ $('opts').onclick = e => { const b = e.target.closest('button'); if (b) { const 
 
 /* 운세: 열 때마다 새로 뽑아요 */
 $('toLuck').onclick = () => {
-  $('cardSheep').innerHTML = sheepSvg(look); $('luckName').textContent = mem.who + ' 님의 2027년'; $('word').textContent = pick(WORD);
+  $('cardSheep').innerHTML = sheepSvg(look); $('luckName').textContent = mem.who + ' 님의 2027 커핑노트'; $('word').textContent = pick(WORD); $('notes').innerHTML = NOTES.map(n => '<span>' + pick(n) + '</span>').join('');
   const rows = Object.keys(LUCK).map(k => [k, pick(LUCK[k])]);
   $('lines').innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join(''); $('cheer').textContent = CHEER;
   show('luck');
