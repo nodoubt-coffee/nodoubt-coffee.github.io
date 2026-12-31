@@ -1,5 +1,5 @@
 'use strict';
-/* 새해 한 판의 카페 게임 넷: 노다웃 타이쿤 · 필터 브루잉 · 에스프레소와 라떼아트 · 나만의 드립백 (game.html이 불러요)
+/* 새해 운세 한 잔의 카페 게임 넷: 노다웃 타이쿤 · 필터 브루잉 · 에스프레소와 라떼아트 · 나만의 드립백 (game.html이 불러요)
    좌표는 가로 390 기준(VW), 세로는 폰마다 다른 VH */
 let G = null, made = {}, redo = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -414,20 +414,18 @@ const loadPic = src => new Promise((ok, no) => { const i = new Image(); i.onload
 async function drawCard(rows) {
   const word = $('word').textContent, line = $('madeLine').textContent, name = $('luckName').textContent, cup = made.cup;
   const pics = await Promise.all([loadPic('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sheepSvg(look).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="552" height="780" '))), cup ? loadPic(cup) : null, document.fonts.load('700 20px Batang2', '노다웃').catch(() => 0)]);
-  const W0 = 360, K = 3, c = document.createElement('canvas'), x = c.getContext('2d'), F = n => { x.font = '700 ' + n + 'px Batang2,"Apple SD Gothic Neo",serif'; };
-  const wrap0 = (t, w) => { const o = ['']; t.split(' ').forEach(q => { const l = o[o.length - 1], n = l ? l + ' ' + q : q; if (l && x.measureText(n).width > w) o.push(q); else o[o.length - 1] = n; }); return o; };
-  const wrap = (t, w) => { let o = wrap0(t, w), n; while (o.length > 1 && w > 60 && (n = wrap0(t, w -= 6)).length === o.length) o = n; return o; };   // 줄 길이를 고르게
-  F(24); const wl = wrap(word, 272); F(15); const rl = rows.map(r => [r[0], wrap(r[1], 216)]);
-  const y0 = 212, yl = y0 + wl.length * 34, yr = yl + 38, rh = rl.map(r => r[1].length * 22 + 20), end = yr + rh.reduce((a, b) => a + b, 0), H0 = end + 96;
+  const W0 = 420, K = 3, c = document.createElement('canvas'), x = c.getContext('2d'), F = n => { x.font = '700 ' + n + 'px Batang2,"Apple SD Gothic Neo",serif'; };
+  const fit = (t, n, w) => { F(n); return Math.min(n, n * w / x.measureText(t).width); };   // 늘 한 줄로, 길면 글자를 살짝 줄여요
+  const M = W0 / 2, y0 = 212, yl = y0 + 34, yr = yl + 38, end = yr + rows.length * 42, H0 = end + 96;
   c.width = W0 * K; c.height = H0 * K; x.scale(K, K);
   x.fillStyle = '#F5F0E4'; x.fillRect(0, 0, W0, H0); x.fillStyle = '#FFFCF4'; x.fillRect(16, 16, W0 - 32, H0 - 32);
   x.lineWidth = 1.5; x.strokeStyle = INK; x.strokeRect(16, 16, W0 - 32, H0 - 32); x.lineWidth = 1; x.strokeStyle = '#C9A46A'; x.strokeRect(21, 21, W0 - 42, H0 - 42);
   const sh = 142, sw = sh * pics[0].width / pics[0].height, ch = cup ? Math.min(108, 108 * pics[1].height / pics[1].width) : 0, cw = cup ? ch * pics[1].width / pics[1].height : 0, left = (W0 - sw - (cup ? cw + 10 : 0)) / 2;
   x.drawImage(pics[0], left, 34, sw, sh); if (cup) x.drawImage(pics[1], left + sw + 10, 34 + sh - ch - 4, cw, ch);
   const say = (t, px, py, n, col, al) => { F(n); x.textAlign = al || 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, px, py); };
-  say(name, 180, 192, 14.5, '#6B6560'); wl.forEach((t, i) => say(t, 180, y0 + 17 + i * 34, 24, '#201C1A')); say(line, 180, yl + 15, 14.5, '#6B6560');
-  let y = yr; rl.forEach((r, i) => { x.fillStyle = '#E2D6BD'; x.fillRect(40, y, 280, 1); say(r[0], 40, y + 21, 17, '#893224', 'left'); r[1].forEach((t, j) => say(t, 106, y + 21 + j * 22, 15, '#201C1A', 'left')); y += rh[i]; });
-  x.fillStyle = '#E2D6BD'; x.fillRect(40, end, 280, 1);
+  say(name, M, 192, 14.5, '#6B6560'); say(word, M, y0 + 17, fit(word, 24, W0 - 76), '#201C1A'); say(line, M, yl + 15, fit(line, 14.5, W0 - 76), '#6B6560');
+  rows.forEach((r, i) => { const y = yr + i * 42; x.fillStyle = '#E2D6BD'; x.fillRect(40, y, W0 - 80, 1); say(r[0], 40, y + 21, 17, '#893224', 'left'); say(r[1], 108, y + 21, fit(r[1], 15.5, W0 - 148), '#201C1A', 'left'); });
+  x.fillStyle = '#E2D6BD'; x.fillRect(40, end, W0 - 80, 1);
   F(20); const tw = x.measureText(CHEER).width, fx = (W0 - tw - 38) / 2, fy = end + 40; say(CHEER, fx, fy, 20, '#893224', 'left');
   x.fillStyle = '#893224'; x.fillRect(fx + tw + 12, fy - 26, 26, 52); x.strokeStyle = 'rgba(255,248,236,.7)'; x.strokeRect(fx + tw + 14, fy - 24, 22, 48); ['노', '다', '웃'].forEach((t, i) => say(t, fx + tw + 25, fy - 14 + i * 14.5, 13, '#FFF8EC'));
   const url = c.toDataURL('image/png'), b = atob(url.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
