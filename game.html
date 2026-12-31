@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBE9D2">
+<title>2027 새해 운세 한 입</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+/* 바탕은 허브와 같은 색. 눈은 season.js가 내려요 */
+body{position:fixed;inset:0;background:var(--wall);color:var(--ink);font-size:16px;font-weight:500;line-height:1.5;word-break:keep-all;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+h1,h2,p{margin:0}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+#sun{position:absolute;border-radius:50%;background:#F0B27A}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.back{position:absolute;z-index:5;left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center}
+.back svg{width:26px;height:26px}
+
+/* 시작 · 꾸미기 · 운세: 같은 틀 */
+.page{position:absolute;inset:0;overflow-y:auto;padding:calc(64px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.page>*{width:100%;max-width:440px;flex:none}
+.page h1{font-size:26px;line-height:36px;font-weight:700;letter-spacing:-.5px}
+.page .lead{margin-top:4px;color:var(--ink-2)}
+.grow{flex:1 0 12px}
+.panel{background:var(--paper);border-radius:24px;padding:20px}
+.panel h2{font-size:14px;line-height:20px;font-weight:700;color:var(--ink-2)}
+.wide{display:block;min-height:52px;margin-top:12px;border:0;border-radius:16px;font-size:16px;font-weight:700;color:var(--ink);background:var(--paper);cursor:pointer}
+.wide.main{background:var(--brick);color:#fff}
+.wide.main:active{background:var(--brick-press)}
+.wide:disabled{background:#C9A39B}
+.page>.wide{position:sticky;bottom:0;z-index:2}   /* 작은 폰에서도 버튼은 늘 보여요 */
+.names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.names button,.tabs button{min-height:44px;border:0;border-radius:14px;padding:0;background:var(--press);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.names .on,.tabs .on{background:var(--ink);color:#fff}
+#dress{overflow:hidden}
+#dress .panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
+#doll{width:min(220px,22vh);margin:4px auto 12px}
+@media (max-height:680px){#doll{width:17vh}}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px -8px 0;padding:0 8px 12px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.opts button{aspect-ratio:1;border:2px solid transparent;border-radius:16px;background:var(--wall);padding:4px;cursor:pointer;--press-s:.94}
+.opts .on{border-color:var(--brick);background:var(--paper)}
+svg{display:block;overflow:visible}
+.opts svg,#doll svg,#cardSheep svg{width:100%;height:auto}
+.opts svg{overflow:hidden}
+#card{margin-top:4px;text-align:center;padding:16px 20px 12px}
+#cardTop{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-bottom:4px}
+#cardSheep{width:min(170px,17vh)}
+#cardCup{width:min(110px,12vh);height:auto}
+#madeLine{margin:0 0 12px;font-size:14px;line-height:20px;color:var(--ink-2);text-wrap:balance}
+.list{padding:8px 20px}
+.list h2{padding-top:12px}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;--press-s:.98}
+.list button+button{border-top:1px solid var(--line)}
+.list .go{margin-left:auto;flex:none;width:20px;height:20px;color:var(--ink-3)}
+.list b{display:block;font-size:16px;line-height:24px;font-weight:700}
+.list small{display:block;font-size:14px;line-height:20px;color:var(--ink-2)}
+.list i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2)}
+.list .on i{border:7px solid var(--brick)}
+.drips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.drips button{border:2px solid transparent;border-radius:16px;background:var(--wall);padding:8px 2px 6px;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.drips .on{border-color:var(--brick);background:var(--paper)}
+.drips svg{width:48px;height:44px;margin:0 auto 4px}
+#cafe{position:absolute;inset:0;pointer-events:none;text-align:center}
+#cTitle{padding-top:calc(16px + env(safe-area-inset-top));font-size:20px;line-height:32px;font-weight:700}
+#cSub{font-size:16px;line-height:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+#cCtl{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;pointer-events:auto}
+#cCtl:empty{display:none}
+#cCtl button{min-height:56px;border:0;border-radius:16px;padding:4px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#cCtl .on{background:var(--ink);color:#fff}
+#cCtl .main{background:var(--brick);color:#fff}
+.how{margin:0;list-style:none;padding:4px 20px}
+.how li{display:flex;align-items:center;gap:12px;padding:16px 0;font-size:16px;line-height:24px;font-weight:700}
+.how li+li{border-top:1px solid var(--line)}
+.how b{flex:none;width:16px;font-size:20px;color:var(--brick)}
+.how svg{flex:none;width:60px;height:60px}
+.how small{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--ink-2)}
+#pack{overflow:hidden}
+#pouch{flex:1 1 0;min-height:0;margin:8px auto 12px;position:relative;touch-action:none}
+#pouch>svg{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#packTabs{grid-template-columns:repeat(4,1fr)}
+#packOpts{height:104px;display:flex;flex-direction:column;justify-content:center;gap:8px;margin-top:12px}
+#packOpts .line{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#packOpts .dot{flex:none;width:34px;height:34px;padding:0;border:1px solid var(--line2);border-radius:50%;cursor:pointer}
+#packOpts .dot.on{outline:2px solid var(--ink);outline-offset:2px}
+#packOpts .btn{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--press);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+#packOpts .btn.on{background:var(--ink);color:#fff}
+#packOpts input{width:100%;height:52px;border:1px solid var(--line2);border-radius:14px;padding:0 16px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:700;-webkit-user-select:text;user-select:text}
+#pickSheep{width:min(190px,24vh);margin:0 auto -6px}
+#cCtl button{white-space:nowrap}
+#cCtl:has(button:nth-child(6)){gap:6px}
+#cCtl:has(button:nth-child(6)) button{font-size:14px;padding:4px 0}
+#madePic{margin:16px auto 0}
+#madePic>*{display:block;width:min(260px,34vh)!important;height:auto;margin:0 auto}
+#word{margin:4px 0 8px;font-size:22px;line-height:32px;font-weight:700;letter-spacing:-.5px;text-wrap:balance}
+#card dl{margin:0;text-align:left}
+#card dl div{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);line-height:22px}
+#cheer{margin:4px -20px 0;padding:14px 20px 4px;border-top:1px solid var(--line);font-size:18px;line-height:26px;font-weight:700;color:var(--brick)}
+#card dt{flex:none;width:54px;font-weight:700;color:var(--brick)}
+#card dd{margin:0;text-wrap:balance}
+</style>
+<style>
+/* ───────── 겉 화면은 고풍스럽게: 한지, 병풍, 낙관. 글꼴은 고운바탕 (OFL, Yanghee Ryu) ───────── */
+@font-face{font-family:Batang2;src:url(batang.woff2) format('woff2');font-weight:700;font-display:swap}
+body{background:#F5F0E4}
+.page,.page button,.page input{font-family:Batang2,"Pretendard Variable",Pretendard,serif;font-weight:700;letter-spacing:0}
+.page h1{font-size:28px;line-height:40px;letter-spacing:-.5px}
+.page .lead{font-size:16px}
+#home{padding-top:calc(56px + env(safe-area-inset-top))}
+#home .head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+#home .head h1{font-size:34px;line-height:44px}
+.seal{flex:none;display:grid;place-items:center;width:34px;padding:5px 0 6px;background:var(--brick);color:#FFF8EC;font-size:17px;line-height:19px;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--brick),inset 0 0 0 2.500px rgba(255,248,236,.7)}
+.byeong{flex:1 1 0!important;min-height:190px;max-height:430px;margin-bottom:20px}
+.byeong svg,#pickSheep>svg{width:100%;height:100%}
+#pickSheep{width:100%;max-width:440px;flex:1 1 0;min-height:170px;max-height:380px;margin:8px auto 20px}
+#pick .grow{display:none}
+.panel,.wide,.names button,.tabs button,.opts button,.drips button,#packOpts .btn,#packOpts input{border-radius:3px}
+.panel{background:#FFFCF4;border:1.5px solid #3A2320;box-shadow:inset 0 0 0 4px #FFFCF4,inset 0 0 0 5px #C9A46A}
+.wide{border:1.5px solid #3A2320;background:#FFFCF4;font-size:18px;min-height:54px}
+.wide.main{background:var(--brick);box-shadow:inset 0 0 0 4px var(--brick),inset 0 0 0 5px #D9A75E,0 24px 0 4px #F5F0E4}
+.wide.main:active{background:var(--brick)}
+.wide:disabled{opacity:.45;background:var(--brick)}
+.names button,.tabs button,#packOpts .btn{background:#F1E9D8;font-size:16px}
+.names .on,.tabs .on,#packOpts .btn.on{background:#3A2320;color:#FFF8EC}
+.opts button,.drips button{background:#F5EEDF}
+.opts .on,.drips .on{background:#FFFCF4}
+.drips button{font-size:15px}
+#packOpts input{background:#fff;border-color:#C9B48E}
+.list b,.how li{font-size:17px}
+.list button+button,.how li+li,#card dl div{border-top:1px solid #E2D6BD}
+.list i{border-color:#C9B48E}
+#made .grow{display:none}
+#madePic{flex:1 1 0;min-height:190px;max-height:460px;width:100%;margin:10px 0 8px;display:grid;place-items:center;overflow:hidden}
+#madePic.panel{padding:20px}
+#madePic>svg{width:100%!important;height:100%}
+#madePic>img{width:auto!important;height:auto;max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+#made h1{font-size:32px;line-height:44px}
+#card{padding:14px 20px 14px;margin-bottom:12px}
+#cardSheep{width:min(150px,14vh)}
+#card dt{font-size:17px}
+#card dd{font-size:15px;letter-spacing:-.3px}
+#word{font-size:23px;line-height:34px;margin:6px 0 10px}
+#card .foot{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid #E2D6BD;padding-top:12px}
+#cheer{border:0;padding:0;margin:0;font-size:20px}
+.duo{display:flex;gap:10px;position:sticky;bottom:0;margin-top:auto;box-shadow:0 24px 0 4px #F5F0E4;background:#F5F0E4}
+.duo .wide{flex:1;margin:0;position:static}
+.duo .main{box-shadow:inset 0 0 0 4px var(--brick),inset 0 0 0 5px #D9A75E}
+#photo{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 4px calc(16px + env(safe-area-inset-bottom));background:#F5F0E4;font-family:Batang2,serif;font-weight:700}
+#photo[hidden]{display:none}
+#photo p{margin:0;font-size:18px;color:var(--ink)}
+#photo img{min-height:0;max-width:100%;flex:0 1 auto;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+#photo .wide{flex:none;font-family:inherit;width:calc(100% - 32px);margin:0}
+#card .seal{width:26px;font-size:13px;line-height:14px;padding:4px 0 5px}
+</style>
+</head>
+<body>
+<div id="sun" aria-hidden="true"></div>
+<canvas id="cv" aria-label="게임 화면"></canvas>
+<a class="back tap" href="./" aria-label="허브로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+
+<section class="page" id="home">
+  <div class="head"><div><p class="lead">붉은 양의 해</p><h1>2027 정미년</h1></div><span class="seal" aria-hidden="true">노<br>다<br>웃</span></div>
+  <div class="byeong" id="scene" aria-hidden="true"></div>
+  <div class="panel"><h2>누구예요?</h2><div class="names" id="names"></div></div>
+  <button class="wide main" id="go">시작</button>
+</section>
+
+<section class="page" id="dress" hidden>
+  <h1>내 양 만들기</h1>
+  <div id="doll" aria-hidden="true"></div>
+  <div class="panel"><div class="tabs" id="tabs"></div><div class="opts" id="opts"></div></div>
+  <button class="wide main" id="toPick">다 만들었어요</button>
+</section>
+
+<section class="page" id="pick" hidden>
+  <h1>게임 고르기</h1>
+  <div class="grow"></div>
+  <div id="pickSheep" aria-hidden="true"></div>
+  <div class="panel list" id="games"></div>
+</section>
+
+<section class="page" id="brewPick" hidden>
+  <h1 id="brewTitle"></h1>
+  <div class="panel" id="dripBox" style="margin-top:16px"><h2>드리퍼</h2><div class="drips" id="drips"></div></div>
+  <div class="panel list" style="margin-top:12px"><h2>원두</h2><div id="coffees"></div></div>
+  <button class="wide main" id="brewGo"></button>
+</section>
+
+<div id="cafe" hidden><p id="cTitle"></p><p id="cSub" role="status"></p><div id="cCtl"></div></div>
+
+<section class="page" id="latteHow" hidden>
+  <h1>라떼아트</h1><p class="lead">피쳐를 누른 채 끌어요</p>
+  <div class="grow"></div>
+  <ol class="panel how">
+    <li><b>1</b><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#9A5A2C" stroke="#3A2320" stroke-width="2.500"/><circle cx="32" cy="32" r="11" fill="#FFF6E8"/></svg><span>잔 가운데에서 잠깐 멈춰요<small>우유가 나와요</small></span></li>
+    <li><b>2</b><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#9A5A2C" stroke="#3A2320" stroke-width="2.500"/><path d="M32 12q-15 5 0 10t0 10 0 10" fill="none" stroke="#FFF6E8" stroke-width="5" stroke-linecap="round"/><path d="m25 46 7 7 7-7" fill="none" stroke="#FFF6E8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>살살 흔들며 아래로 내려와요<small>결이 생겨요</small></span></li>
+    <li><b>3</b><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#9A5A2C" stroke="#3A2320" stroke-width="2.500"/><path d="M32 51V14m-9 9 9-9 9 9" fill="none" stroke="#FFF6E8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>위로 쓱 지나가요<small>하트나 로제타로 마무리돼요</small></span></li>
+  </ol>
+  <div class="grow"></div>
+  <button class="wide main" id="latteGo">붓기</button>
+</section>
+
+<section class="page" id="pack" hidden>
+  <h1>겉포장 꾸미기</h1>
+  <div id="pouch"></div>
+  <div class="panel"><div class="tabs" id="packTabs"></div><div id="packOpts"></div></div>
+  <button class="wide main" id="packGo">포장 끝</button>
+</section>
+
+<section class="page" id="made" hidden>
+  <h1 id="madeTitle"></h1><p class="lead" id="madeSub"></p>
+  <div id="madePic" aria-hidden="true"></div>
+  <div class="grow"></div>
+  <button class="wide main" id="toLuck">운세 열기</button>
+  <button class="wide" id="redo">다시 하기</button>
+</section>
+
+<section class="page" id="luck" hidden>
+  <div class="panel" id="card">
+    <div id="cardTop" aria-hidden="true"><div id="cardSheep"></div><img id="cardCup" alt="" hidden></div>
+    <h2 id="luckName"></h2><p id="word"></p>
+    <p id="madeLine"></p>
+    <dl id="lines"></dl>
+    <div class="foot"><p id="cheer"></p><span class="seal" aria-hidden="true">노<br>다<br>웃</span></div>
+  </div>
+  <div class="grow"></div>
+  <div class="duo"><button class="wide" id="again">다른 게임 하기</button><button class="wide main" id="save">사진으로 저장</button></div>
+</section>
+<div id="photo" role="dialog" aria-label="운세 카드 사진" hidden><p>사진을 꾹 눌러 저장해요</p><img id="photoPic" alt="내 2027 운세 카드"><button class="wide" id="photoX">닫기</button></div>
+
+<script src="season.js"></script>
+<script>
+'use strict';
+/* ───────── 여기만 고치면 돼요 ───────── */
+const CHEER = '2027 노다웃 파이팅!';   // 운세 카드 맨 아래
+const STAFF = ['희수', '성운', '승우', '민지', '훈구'];
+// 새해 운세: 칸마다 하나씩 따로 뽑아요. 줄을 더하거나 고쳐도 돼요
+const WORD = ['커피부터 한 잔 마시고 천천히 생각해요', '원하는 게 생각보다 가까이 있어요', '고민은 커피가 식기 전에 끝나요', '힘을 조금 빼면 더 잘돼요', '올해 운은 벌써 추출 중이에요', '쓴맛은 작년에 다 뽑아냈어요', '이번엔 작심삼일을 넘겨요', '다 잘될 거예요, 이번엔 진짜로요', '의심할 것 없이, 노다웃!', '올해의 주인공은 나예요', '작은 용기가 큰 재미가 돼요', '미뤄둔 일이 술술 풀려요', '웃은 만큼 복이 굴러와요', '서두르지 않아도 도착해요', '걱정은 탄 원두처럼 골라내요', '뜻밖의 취미에 푹 빠져요', '첫 잔처럼 설레는 한 해예요', '마른 나무가 봄을 만났으니 이제 필 일만 남았어요', '작은 것이 가고 큰 것이 와요', '연못에 금빛 잉어가 가득하니 통장도 그럴 거예요', '땅을 파면 샘이 솟고 원두를 볶으면 향이 솟아요', '호랑이 등에 탄 양처럼 거침없이 달려요', '소원은 이루어져요, 말로 꺼내기만 하면요', '기다리는 사람은 커피 냄새를 맡고 와요', '잃어버린 건 앞치마 주머니에 있어요', '어디로 떠나도 좋아요, 카페가 있으면 더 좋고요'];
+const LUCK = {   // 커핑노트 칸
+  '향': ['3월 안에 재밌는 제안이 하나 들어와요', '새로 산 물건이 올해 제일 잘 산 거예요', '봄에 만나는 사람을 눈여겨봐요', '문 열자마자 좋은 예감이 퍼져요', '갓 볶은 원두처럼 설레며 시작해요', '꽃향기처럼 반가운 소식이 와요', '새 취미 냄새가 솔솔 나요', '1월부터 좋은 일이 피어나요', '처음 맡는 기회가 다가와요'],
+  '산미': ['피크 타임에도 포스기가 말을 잘 들어요', '택배 상자가 한 번에 딱 맞게 접혀요', '우유 스팀 소리부터 달라져요', '드립백 100개를 담아도 안 쏟아요', '외국인 손님이랑 말이 잘 통해요', '새로 배운 게 반짝 빛나요', '라떼아트가 한 단계 올라가요', '분쇄도가 한 번에 맞아요', '내 추천이 손님 취향에 딱 맞아요', '커핑에서 숨은 향을 찾아내요'],
+  '단맛': ['오래된 친구가 큰 힘이 돼줘요', '손님이 간식을 슬쩍 놓고 가요', '칭찬은 그냥 기분 좋게 받아요', '설탕 없이도 달달한 날이 많아요', '꿀 같은 휴일이 찾아와요', '도와준 만큼 도움받아요'],
+  '바디': ['안 입던 옷 주머니에서 만 원이 나와요', '치킨 다리 두 개가 다 내 거예요', '야식을 먹어도 다음 날 안 부어요', '커피를 세 잔 마셔도 잠이 잘 와요', '밥심으로 든든하게 채워요', '웬만한 일엔 안 흔들려요', '인생 맛집을 하나 찾아요', '누가 밥을 사준대요', '배달이 예정보다 빨리 와요', '줄 서는 집에 바로 들어가요'],
+  '여운': ['12월에 이 카드를 다시 보면 웃음이 나요', '사진첩에 웃는 사진이 제일 많아요', '올해 산 것 중에 후회되는 게 없어요', '결국 다 이야깃거리가 돼요', '식을수록 더 맛있는 한 해예요', '좋은 기억이 길게 남아요', '연말에 웃으며 돌아보게 돼요', '자꾸 생각나는 사람이 돼요']
+};
+const NOTES = [['사과', '자두', '복숭아', '자몽', '오렌지', '재스민', '라즈베리', '청포도'], ['꿀', '캐러멜', '흑설탕', '밀크초콜릿', '메이플시럽'], ['웃음', '행운', '칭찬', '꿀잠', '여행', '용기']];   // 컵노트: 줄마다 하나씩 셋
+/* ─────────────────────────────────────── */
+
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const INK = '#3A2320';
+const mem = (() => { try { return JSON.parse(localStorage.getItem('nd_newyear')) || {}; } catch (e) { return {}; } })();   // {who, look}
+const keep = () => { try { localStorage.setItem('nd_newyear', JSON.stringify(mem)); } catch (e) {} };
+if (!mem.who) { try { mem.who = localStorage.getItem('nd_name'); } catch (e) {} }   // 재고관리에서 고른 이름 (읽기만)
+if (STAFF.indexOf(mem.who) < 0) mem.who = '';
+
+/* ───────── 내 양: 얼굴은 season.js, 옷·새 모자는 여기 ───────── */
+const L = 'stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+const TORSO = 'M-19 4C-31 18-34 44-22 49Q0 54 22 49C34 44 31 18 19 4z';
+const WOOL = [['#C24531', '#D86A54'], ['#FFF6EA', '#FFFFFF'], ['#6B4A3A', '#8A6350'], ['#E9A0A0', '#F3BDB8'], ['#E0AE4E', '#EEC677'], ['#8FA9CC', '#AEC3DF'], ['#7FA88F', '#A0C2AD'], ['#4A4543', '#66605D']];
+const FACE = ['laugh', 'cool', 'wink', 'brr', 'gasp', 'sniff', 'focus', 'sleepy'];
+const sleeves = c => '<ellipse cx="-27" cy="25" rx="8" ry="12" transform="rotate(18 -27 25)" fill="' + c + '" ' + L + '/><ellipse cx="27" cy="25" rx="8" ry="12" transform="rotate(-18 27 25)" fill="' + c + '" ' + L + '/>';
+const CLOTHES = [   // [소매 색, 몸통 색, 안쪽 무늬]
+  ['', '', ''],
+  ['#F0B7B0', '#C8483B', '<path d="M-40 0H40V25Q0 31-40 25z" fill="#FBE3A6" ' + L + '/><path d="M-13 2L2 22L14 2" fill="none" stroke="#fff" stroke-width="6"/><path d="M2 21q-9 8-7 20M2 21q8 7 9 15" fill="none" stroke="#23408E" stroke-width="4.5" stroke-linecap="round"/>'],   // 한복 저고리와 치마
+  ['#3E5C94', '#3E5C94', '<path d="M-14 0L3 24L15 0" fill="none" stroke="#fff" stroke-width="6"/><path d="M-40 31H40" stroke="#E3B04F" stroke-width="5"/><path d="M3 31l-3 16M3 31l5 14" stroke="#E3B04F" stroke-width="3" stroke-linecap="round"/>'],   // 도포
+  ['#FFF8EC', '#FFF8EC', '<path d="M-17 14H17V60H-17z" fill="#893224" ' + L + '/><path d="M-17 15L-22 0M17 15L22 0" stroke="#893224" stroke-width="4"/><path d="M-9 31H9V42H-9z" fill="none" stroke="#FFF8EC" stroke-width="1.8"/>'],   // 앞치마
+  ['', '', '<path d="M-26 8Q0 24 26 8V17Q0 33-26 17z" fill="#2C6E50" ' + L + '/><path d="M8 20L20 23L17 46H6z" fill="#2C6E50" ' + L + '/><path d="M7.500 38h10" stroke="#FFF8EC" stroke-width="2.500"/>'],   // 목도리
+  ['#7FA6D6', '#7FA6D6', '<path d="M-40 19Q0 26 40 19M-40 34Q0 41 40 34" fill="none" stroke="#3F6596" stroke-width="2.2"/><path d="M0 0V60" stroke="' + INK + '" stroke-width="2.2"/><path d="M-24 6Q0 18 24 6" fill="none" stroke="#FFF8EC" stroke-width="9"/>'],   // 패딩
+  ['#D9A566', '#D9A566', '<path d="M-40 26l7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7 7-7" transform="translate(-2 4)" fill="none" stroke="#FFF8EC" stroke-width="3.500"/><path d="M-40 41H40" stroke="#893224" stroke-width="4"/><path d="M-22 6Q0 17 22 6" fill="none" stroke="#893224" stroke-width="6"/>'],   // 니트
+  ['#FFF8EC', '#FFF8EC', '<path d="M-22 6Q0 17 22 6" fill="none" stroke="#893224" stroke-width="6"/><path d="M-40 48H40" stroke="#893224" stroke-width="6"/><path transform="translate(0 34.500)" d="M-22.03 -1.36Q-22.27 -1.36 -22.51 -1.53Q-22.78 -1.7 -23.09 -2Q-23.41 -2.3 -23.44 -2.41Q-23.49 -2.57 -23.31 -2.83Q-23.12 -3.09 -22.9 -3.06Q-22.36 -2.94 -21.51 -2.86Q-20.67 -2.79 -19.53 -2.79Q-19.07 -2.79 -18.32 -2.8Q-17.56 -2.81 -16.73 -2.82L-16.75 -4.27Q-16.76 -4.9 -16.85 -5.09Q-16.93 -5.29 -17.19 -5.49Q-17.2 -5.51 -17.22 -5.53Q-17.37 -5.64 -17.43 -5.73Q-17.48 -5.81 -17.41 -6Q-17.27 -6.29 -17.05 -6.37Q-16.83 -6.44 -16.61 -6.41Q-16.32 -6.36 -15.99 -6.22Q-15.66 -6.09 -15.42 -5.93Q-15.08 -5.73 -15.04 -5.56Q-15.18 -5.02 -15.2 -4.4L-15.28 -2.86Q-14.6 -2.87 -14.02 -2.9Q-13.43 -2.92 -13.07 -2.94Q-12.02 -3.01 -11.16 -3.12Q-10.3 -3.23 -9.78 -3.37Q-9.55 -3.43 -9.4 -3.43Q-9.21 -3.43 -9.06 -3.21Q-8.94 -3.03 -8.81 -2.72Q-8.67 -2.41 -8.67 -2.3Q-8.67 -2.11 -8.91 -1.93Q-9.15 -1.75 -9.25 -1.75Q-9.66 -1.8 -10.27 -1.83Q-10.88 -1.85 -11.53 -1.86Q-12.19 -1.87 -12.78 -1.87Q-14.25 -1.85 -15.98 -1.81Q-17.71 -1.77 -19.53 -1.7Q-19.8 -1.68 -20.26 -1.63Q-20.71 -1.58 -21.12 -1.52Q-21.54 -1.46 -21.74 -1.41Q-21.91 -1.36 -22.03 -1.36ZM-19.65 -7.07Q-20.04 -7.09 -20.34 -7.5Q-20.64 -7.91 -20.64 -8.77V-10.52Q-20.64 -11.27 -20.72 -11.65Q-20.81 -12.04 -21.25 -12.33Q-21.59 -12.55 -21.4 -12.85Q-21.08 -13.38 -20.57 -13.24Q-20.28 -13.19 -19.92 -13.02Q-19.57 -12.85 -19.31 -12.67Q-19.12 -12.55 -18.98 -12.41Q-18.84 -12.27 -18.85 -12.14Q-18.92 -11.85 -18.95 -11.39Q-18.97 -10.93 -18.97 -10.61V-8.94Q-18.97 -8.47 -18.84 -8.3Q-18.7 -8.13 -18.36 -8.14Q-17.94 -8.16 -17.48 -8.16Q-17.03 -8.16 -16.44 -8.19Q-15.84 -8.21 -14.99 -8.26Q-13.79 -8.33 -13.07 -8.46Q-12.36 -8.59 -12.1 -8.67Q-11.92 -8.74 -11.8 -8.69Q-11.68 -8.64 -11.61 -8.53Q-11.47 -8.36 -11.34 -8.08Q-11.2 -7.79 -11.2 -7.7Q-11.2 -7.57 -11.4 -7.36Q-11.59 -7.16 -11.71 -7.16Q-11.97 -7.19 -12.57 -7.19Q-13.18 -7.19 -13.91 -7.19Q-14.09 -7.19 -14.29 -7.19Q-14.48 -7.19 -14.69 -7.19Q-14.84 -7.19 -15.26 -7.18Q-15.67 -7.17 -16.22 -7.16Q-16.85 -7.12 -17.53 -7.11Q-18.21 -7.09 -18.78 -7.08Q-19.35 -7.07 -19.65 -7.07ZM-5.47 -3.55Q-5.95 -3.64 -6.19 -4.07Q-6.43 -4.5 -6.43 -5.07V-10.32Q-6.43 -10.86 -6.54 -11.1Q-6.65 -11.34 -7.04 -11.56Q-7.39 -11.76 -7.28 -12.05Q-7.14 -12.39 -6.92 -12.47Q-6.7 -12.55 -6.44 -12.51Q-6.15 -12.48 -5.74 -12.37Q-5.32 -12.26 -5.03 -12.17Q-4.13 -12.19 -3.23 -12.27Q-2.33 -12.34 -1.61 -12.46Q-0.9 -12.58 -0.56 -12.7Q-0.37 -12.77 -0.25 -12.72Q-0.14 -12.67 -0.07 -12.56Q0.07 -12.39 0.2 -12.12Q0.32 -11.85 0.32 -11.76Q0.32 -11.63 0.13 -11.42Q-0.07 -11.2 -0.19 -11.2Q-0.53 -11.24 -1.1 -11.25Q-1.67 -11.25 -2.33 -11.24Q-2.99 -11.22 -3.64 -11.2Q-4.28 -11.19 -4.78 -11.15V-5.76Q-4.78 -5.39 -4.69 -5.24Q-4.61 -5.1 -4.27 -5.12Q-3.47 -5.15 -2.62 -5.29Q-1.77 -5.42 -0.99 -5.62Q-0.22 -5.81 0.39 -6.01Q1 -6.21 1.34 -6.34Q1.62 -6.46 1.77 -6.38Q1.92 -6.31 1.94 -6.15Q1.96 -5.63 0.99 -5.17Q0.51 -4.95 -0.27 -4.68Q-1.05 -4.42 -1.97 -4.17Q-2.89 -3.93 -3.81 -3.76Q-4.73 -3.59 -5.47 -3.55ZM3.09 0.51Q2.81 0.51 2.72 0.09Q2.67 -0.2 2.64 -0.61Q2.62 -1.02 2.62 -1.41Q2.62 -1.8 2.62 -2.02V-12.07Q2.62 -12.1 2.62 -12.17Q2.62 -12.77 2.52 -13.11Q2.43 -13.45 1.89 -13.77Q1.79 -13.84 1.7 -13.92Q1.62 -14.01 1.62 -14.13Q1.62 -14.31 1.8 -14.55Q1.99 -14.79 2.26 -14.79Q2.45 -14.79 2.77 -14.7Q3.09 -14.6 3.43 -14.46Q3.77 -14.31 4.01 -14.16Q4.34 -13.96 4.34 -13.75Q4.32 -13.53 4.26 -13.03Q4.2 -12.53 4.2 -12.07V-7.77Q4.95 -7.8 5.56 -7.96Q6.17 -8.13 6.41 -8.19Q6.6 -8.26 6.72 -8.22Q6.83 -8.18 6.9 -8.08Q7.04 -7.91 7.17 -7.6Q7.31 -7.29 7.31 -7.17Q7.31 -7 7.1 -6.84Q6.89 -6.68 6.77 -6.68Q6.17 -6.77 5.48 -6.8Q4.79 -6.83 4.18 -6.82V-2.11Q4.18 -1.79 4.13 -1.34Q4.08 -0.9 3.95 -0.48Q3.83 -0.05 3.61 0.23Q3.4 0.51 3.09 0.51ZM10.8 1.58Q10.37 1.65 10.1 1.61Q9.83 1.56 9.79 1.38Q9.76 1.26 9.83 1.14Q9.91 1.02 10.01 0.97Q10.74 0.6 11.58 0.06Q12.41 -0.48 13.14 -1.11Q13.87 -1.73 14.28 -2.35Q14.3 -2.38 14.37 -2.47Q14.57 -2.81 14.73 -3.15Q14.89 -3.5 14.62 -3.77Q14.45 -3.93 14.39 -4.05Q14.33 -4.18 14.45 -4.35Q14.59 -4.56 14.72 -4.63Q14.86 -4.71 15.01 -4.71Q14.99 -4.93 14.99 -5.13Q14.99 -5.34 14.99 -5.51V-6.15Q14.26 -6.14 13.55 -6.1Q12.84 -6.07 12.24 -6.04Q11.51 -6 10.9 -5.92Q10.29 -5.85 9.76 -5.75Q9.38 -5.66 9.22 -5.7Q9.06 -5.73 8.87 -5.87Q8.77 -5.95 8.58 -6.12Q8.38 -6.29 8.2 -6.46Q8.02 -6.63 7.99 -6.72Q7.96 -6.85 8.14 -7.11Q8.33 -7.36 8.53 -7.34Q9.08 -7.23 9.83 -7.17Q10.59 -7.11 11.44 -7.09Q12.26 -7.09 13.24 -7.1Q14.23 -7.11 15.24 -7.14Q16.25 -7.17 17.15 -7.21Q18.05 -7.24 18.7 -7.28Q19.75 -7.34 20.66 -7.45Q21.57 -7.55 22.1 -7.68Q22.44 -7.77 22.57 -7.74Q22.7 -7.72 22.81 -7.53Q22.93 -7.36 23.07 -7.06Q23.21 -6.77 23.21 -6.65Q23.19 -6.46 22.96 -6.28Q22.73 -6.1 22.63 -6.1Q22.15 -6.15 21.7 -6.18Q21.25 -6.21 20.65 -6.22Q20.04 -6.24 19.09 -6.24Q18.55 -6.24 17.92 -6.23Q17.29 -6.22 16.61 -6.21V-5.59Q16.61 -5.22 16.54 -4.83Q16.47 -4.44 16.3 -4.15Q16.44 -4.06 16.54 -3.98Q16.64 -3.89 16.71 -3.81Q16.97 -3.59 16.9 -3.43L16.18 -2.4Q17.24 -1.82 18.05 -1.48Q18.87 -1.14 19.75 -1Q20.01 -0.87 20.26 -0.52Q20.5 -0.17 20.66 0.2Q20.83 0.58 20.83 0.83Q20.83 1 20.66 1.14Q20.48 1.28 20.29 1.35Q20.09 1.43 19.98 1.39Q19.33 0.83 18.55 0.28Q17.77 -0.27 16.98 -0.77Q16.2 -1.26 15.57 -1.58Q15.03 -0.92 14.37 -0.37Q13.7 0.19 13.02 0.6Q12.34 1.02 11.76 1.27Q11.17 1.51 10.8 1.58ZM15.62 -8.38Q14.55 -8.36 13.64 -8.73Q12.73 -9.1 12.19 -9.78Q11.64 -10.47 11.64 -11.42Q11.64 -12.33 12.2 -13.01Q12.75 -13.7 13.66 -14.11Q14.57 -14.52 15.64 -14.54Q16.75 -14.57 17.65 -14.23Q18.55 -13.89 19.09 -13.22Q19.64 -12.55 19.64 -11.56Q19.64 -10.66 19.08 -9.95Q18.53 -9.23 17.62 -8.82Q16.71 -8.42 15.62 -8.38ZM15.62 -9.47Q16.61 -9.5 17.25 -10.06Q17.88 -10.61 17.92 -11.56Q17.95 -12.53 17.28 -12.99Q16.61 -13.45 15.62 -13.45Q14.98 -13.45 14.45 -13.18Q13.92 -12.92 13.62 -12.47Q13.31 -12.02 13.31 -11.44Q13.31 -10.46 13.99 -9.95Q14.67 -9.44 15.62 -9.47Z" fill="#893224"/>'],   // 노다웃 맨투맨
+  ['', '#C9A271', '<path d="M-40 12H40M-40 22H40M-40 32H40M-40 42H40M-20 0V60M-10 0V60M10 0V60M20 0V60" stroke="#B0895A" stroke-width="1.2"/><g transform="translate(0 30) rotate(-20)"><ellipse rx="11" ry="8" fill="#6B3E26" ' + L + '/><path d="M-9 1.500C-4 -4 3 4.500 9 -1.500" fill="none" stroke="#F3E0C4" stroke-width="1.800"/></g><path d="M-26 9Q0 19 26 9" fill="none" stroke="#893224" stroke-width="4"/>'],   // 원두 자루
+  ['', '#FFF8EC', '<path d="M-40 18H40V41H-40z" fill="#893224" ' + L + '/><ellipse cx="0" cy="29.500" rx="7" ry="5" transform="rotate(-20 0 29.500)" fill="#F3E0C4"/><path d="M-26 8Q0 18 26 8" fill="none" stroke="#fff" stroke-width="7"/>'],   // 테이크아웃 컵
+  ['#2B2624', '#2B2624', '<path d="M-14 0L0 14L14 0z" fill="#FBE6D3" ' + L + '/><path d="M-22 27H22V60H-22z" fill="#A5754F" ' + L + '/><path d="M-12 35H12V60H-12z" fill="#8E623F" stroke="#FFF8EC" stroke-width="1.500" stroke-dasharray="3 2"/>'],   // 바리스타
+  ['#F2C14E', '#C8483B', '<path d="M-40 0H40V25Q0 31-40 25z" fill="#FFF8EC"/>' + ['#C8483B', '#F2C14E', '#2C6E50', '#7FB2E5', '#E9A0A0'].map((c, i) => '<path d="M' + (-30 + i * 5) + ' 0V30M' + (30 - i * 5) + ' 0V30" stroke="' + c + '" stroke-width="5"/>').join('') + '<path d="M-40 26Q0 32 40 26" fill="none" ' + L + '/><path d="M-9 3L1 17L10 3" fill="none" stroke="#E3B04F" stroke-width="4"/><path d="M1 17q-6 8-5 18M1 17q6 7 7 14" fill="none" stroke="#893224" stroke-width="4" stroke-linecap="round"/>'],   // 색동 한복
+  ['#A8322A', '#A8322A', '<path d="M-14 0Q0 18 14 0" fill="none" stroke="#fff" stroke-width="5"/><circle cx="0" cy="26" r="9.500" fill="#F2C14E" ' + L + '/><path d="M-4.500 28q0-7 5-6t2 6-6 1" fill="none" stroke="#893224" stroke-width="2"/><path d="M-40 41H40" stroke="#E3B04F" stroke-width="4.500"/>'],   // 곤룡포
+  ['#2C6E50', '#2C6E50', '<path d="M0 0V60" stroke="#fff" stroke-width="2.500"/><path d="M-24 6Q0 18 24 6" fill="none" stroke="#fff" stroke-width="5"/><path d="M-22 14V60M-17 14V60M22 14V60M17 14V60" stroke="#fff" stroke-width="2.200"/>'],   // 추리닝
+  ['#FFF8EC', '#5B80B2', '<path d="M-40 0H40V21H-40z" fill="#FFF8EC"/><path d="M-40 8H40M-40 15H40" stroke="#C8483B" stroke-width="2.600"/><path d="M-14 0V24M14 0V24" stroke="#5B80B2" stroke-width="6"/><path d="M-15 20H15V60H-15z" fill="#5B80B2" ' + L + '/><path d="M-7 29H7V38H-7z" fill="#48699A"/><circle cx="-12" cy="23" r="2" fill="#F2C14E"/><circle cx="12" cy="23" r="2" fill="#F2C14E"/>'],   // 멜빵바지
+  ['#F2C14E', '#F2C14E', '<path d="M0 10V60" stroke="#C9952A" stroke-width="2.200"/><path d="M-25 5Q0 19 25 5" fill="none" stroke="#FBE3A6" stroke-width="8"/><circle cx="5" cy="24" r="2.300" fill="' + INK + '"/><circle cx="5" cy="35" r="2.300" fill="' + INK + '"/>'],   // 노란 우비
+  ['#7FB2A0', '#7FB2A0', [[-17, 20], [2, 27], [18, 17], [-9, 41], [16, 41]].map(p => '<g transform="translate(' + p + ')">' + [0, 72, 144, 216, 288].map(a => '<circle cy="-3.600" r="2.700" fill="#FFF8EC" transform="rotate(' + a + ')"/>').join('') + '<circle r="2" fill="#F2C14E"/></g>').join('') + '<path d="M-12 1L0 15L12 1z" fill="#FBE6D3" ' + L + '/>'],   // 꽃무늬 셔츠
+  ['#8C97B3', '#8C97B3', '<path d="M-18 0V60M-9 0V60M0 0V60M9 0V60M18 0V60" stroke="#FFF8EC" stroke-width="2"/><path d="M-13 1L0 14L13 1" fill="none" stroke="#FFF8EC" stroke-width="6"/><circle cx="0" cy="25" r="2.200" fill="' + INK + '"/><circle cx="0" cy="36" r="2.200" fill="' + INK + '"/>'],   // 잠옷
+  ['', '#3E5C94', '<path d="M-40 0L-15 6L-21 60H-40zM40 0L15 6L21 60H40z" fill="#C8483B" ' + L + '/><path d="M0 17l3.500 7 7.500 1-5.500 5.300 1.400 7.700L0 34.400-6.900 38l1.400-7.700L-11 25l7.500-1z" fill="#F2C14E" ' + L + '/>'],   // 영웅 망토
+  ['#2B2624', '#2B2624', '<path d="M-14 0L0 28L14 0z" fill="#fff" ' + L + '/><path d="M-8 12L0 15.500L8 12V20L0 16.500L-8 20z" fill="#C8483B" ' + L + '/><circle cx="0" cy="37" r="2" fill="#E3B04F"/>']   // 턱시도
+];
+const HATS = ['', '#gat', '#jok', '#crown', 'dripper', 'cup', 'bean', 'bowl', 'box', 'bag', 'nightcap', '#beanie', '#party', '#beret', '#sprout', '#halo'];   // #는 새로 그린 것, 나머지는 season.js 물건
+const HAT = {
+  beanie: '<path d="M-22 -29Q-23 -53 0 -54Q23 -53 22 -29z" fill="#23408E" ' + L + '/><path d="M-24 -29Q0 -38 24 -29" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/><path d="M-24 -29Q0 -38 24 -29" fill="none" stroke="#7FA6D6" stroke-width="5.800" stroke-linecap="round"/><circle cx="0" cy="-57" r="6" fill="#FFF8EC" ' + L + '/>',
+  party: '<path d="M-14 -33L1 -66L15 -33Q0 -28-14 -33z" fill="#7FB2A0" ' + L + '/><path d="M-9 -43L10 -39M-4 -54L6 -50" stroke="#FFF8EC" stroke-width="3.500"/><circle cx="1" cy="-66" r="4.500" fill="#F2C14E" ' + L + '/>',
+  beret: '<path d="M-24 -31Q-30 -47-4 -50Q27 -52 27 -36Q24 -28 0 -31Q-14 -33-24 -31z" fill="#893224" ' + L + '/><path d="M0 -50l2 -6" ' + L + '/>',
+  sprout: '<path d="M0 -36Q1 -44 0 -50" fill="none" stroke="#2C6E50" stroke-width="3" stroke-linecap="round"/><path d="M0 -49Q-14 -47-15 -59Q-2 -61 0 -49zM0 -49Q3 -63 16 -61Q15 -49 0 -49z" fill="#6FAE7E" ' + L + '/>',
+  halo: '<ellipse cx="0" cy="-52" rx="18" ry="5.500" fill="none" stroke="' + INK + '" stroke-width="7.500"/><ellipse cx="0" cy="-52" rx="18" ry="5.500" fill="none" stroke="#F2C14E" stroke-width="3.600"/>',
+  gat: '<path d="M-15 -33L-12 -60Q0 -64 12 -60L15 -33z" fill="#3B3533" ' + L + '/><path d="M-15 -39Q0 -34 15 -39" fill="none" stroke="#C8483B" stroke-width="3"/><path d="M-36 -32Q0 -44 36 -32Q0 -22-36 -32z" fill="#3B3533" ' + L + '/><path d="M-13 -40Q0 -35 13 -40L14 -35Q0 -30-14 -35z" fill="#3B3533"/>',
+  crown: '<path d="M-19 -32L-22 -54L-10 -44L0 -60L10 -44L22 -54L19 -32Q0 -27-19 -32z" fill="#F2C14E" ' + L + '/><circle cx="0" cy="-39" r="3.500" fill="#C8483B"/><circle cx="-11" cy="-38" r="2.300" fill="#23408E"/><circle cx="11" cy="-38" r="2.300" fill="#23408E"/>',
+  jok: '<path d="M-16 -33L-13 -50Q0 -56 13 -50L16 -33Q0 -28-16 -33z" fill="#2B2624" ' + L + '/><path d="M-14.500 -42Q0 -37 14.500 -42" fill="none" stroke="#E3B04F" stroke-width="3"/><circle cx="0" cy="-55" r="5" fill="#C8483B" ' + L + '/><circle cx="-7" cy="-46" r="2" fill="#7FB2E5"/><circle cx="7" cy="-46" r="2" fill="#F08C7A"/>'
+};
+const HEART = 'M0 5.500C-8 0-7 -6-3.500 -6Q-1 -6 0 -3Q1 -6 3.500 -6C7 -6 8 0 0 5.500z', STAR = 'M0 -5l1.500 3.300 3.500.4-2.600 2.400.7 3.600L0 2.900-3.100 4.700l.7-3.600L-5 -1.300l3.500-.4z';
+const two = (x, y, f) => '<g transform="translate(' + -x + ' ' + y + ')">' + f + '</g><g transform="translate(' + x + ' ' + y + ')">' + f + '</g>';
+const DECO = [   // 얼굴 장식: 눈은 (±8.5, -6), 볼은 (±14, 1), 뿔은 (±24, -20)쯤
+  '',
+  '<path d="M-2 -7Q0 -9 2 -7" fill="none" stroke="' + INK + '" stroke-width="2"/>' + two(8.7, -6, '<circle r="6.700" fill="#fff" fill-opacity=".3" stroke="' + INK + '" stroke-width="2"/>'),   // 동그란 안경
+  '<path d="M-3 -8H3" stroke="' + INK + '" stroke-width="2.400"/>' + two(9, -6, '<path d="M-7.500 -5H7.500V3Q7 5.500 4 5.500H-4Q-7 5.500-7.500 3z" fill="#fff" fill-opacity=".25" stroke="' + INK + '" stroke-width="2.800" stroke-linejoin="round"/>'),   // 뿔테 안경
+  '<path d="M-3 -8H3" stroke="' + INK + '" stroke-width="2"/>' + two(9, -6, '<path d="' + HEART + '" transform="scale(1.250)" fill="#E9707A" stroke="' + INK + '" stroke-width="1.500"/>'),   // 하트 선글라스
+  '<path d="M-3 -7H3" stroke="' + INK + '" stroke-width="2"/>' + two(9, -6, '<path d="' + STAR + '" transform="scale(1.700)" fill="#F2C14E" stroke="' + INK + '" stroke-width="1.100" stroke-linejoin="round"/>'),   // 별 안경
+  '<circle cx="-9" cy="-6" r="7" fill="#fff" fill-opacity=".3" stroke="#C9952A" stroke-width="2.200"/><path d="M-15 -2Q-21 10-15 17" fill="none" stroke="#C9952A" stroke-width="1.500"/>',   // 외알 안경
+  two(14, 1, '<circle r="4" fill="#C8483B"/>') + '<circle cx="0" cy="-15.500" r="2.800" fill="#C8483B"/>',   // 연지곤지
+  two(14.500, 1, '<path d="' + HEART + '" transform="scale(.75)" fill="#E9707A"/>'),   // 하트 볼
+  two(14.500, 0, '<path d="' + STAR + '" fill="#F2C14E" stroke="' + INK + '" stroke-width=".900"/>'),   // 별 볼
+  [[-16, -1], [-12.500, 1], [-15.500, 3], [16, -1], [12.500, 1], [15.500, 3]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.100" fill="#A5583B"/>').join(''),   // 주근깨
+  '<g transform="translate(13.500 1) rotate(-25)"><path d="M-6.500 -2.500H6.500V2.500H-6.500z" fill="#EBC199" stroke="' + INK + '" stroke-width="1.300" stroke-linejoin="round"/><path d="M-2 -2V2M2 -2V2" stroke="#C48E4E" stroke-width="1.200"/></g>',   // 반창고
+  '<path d="M0 0Q-4 -4-8 -.500Q-11 2-14 0Q-12 6-6 4.500Q-2 4 0 1.500Q2 4 6 4.500Q12 6 14 0Q11 2 8 -.500Q4 -4 0 0z" fill="#3A2320"/>',   // 콧수염
+  '<path d="M-15 1Q0 -4 15 1Q14 19 0 24Q-14 19-15 1zM-5 3Q0 8 5 3Q0 1-5 3z" fill="#fff" fill-rule="evenodd" ' + L + '/>',   // 산신령 수염
+  '<path d="M-6 0Q0 -5 6 0Q5 5 0 5T-6 0z" fill="#F3E0C4"/><path d="M-6.500 1Q-3 -3 0 -.500Q3 -3 6.500 1" fill="none" stroke="#FFF8EC" stroke-width="3.600" stroke-linecap="round"/>',   // 우유 거품 수염
+  '<g transform="translate(-19 -27)">' + [0, 72, 144, 216, 288].map(a => '<circle cy="-5" r="4" fill="#fff" stroke="' + INK + '" stroke-width="1.300" transform="rotate(' + a + ')"/>').join('') + '<circle r="3" fill="#F2C14E" stroke="' + INK + '" stroke-width="1.200"/></g>',   // 꽃
+  '<g transform="translate(19 -28) rotate(15)"><path d="M0 0L-10 -7V7zM0 0L10 -7V7z" fill="#F0A3A8" ' + L + '/><circle r="3" fill="#C8483B" stroke="' + INK + '" stroke-width="1.500"/></g>'   // 리본
+];
+let uid = 0;
+function sheepSvg(k, box, noHead) {   // k = {wool, face, deco, hat, wear}
+  const w = WOOL[k.wool], c = CLOTHES[k.wear], h = HATS[k.hat], id = 'tc' + (++uid);
+  const head = SEASON.one(0, FACE[k.face], h && h[0] !== '#' ? h : '', 'raw', DECO[k.deco || 0] + (h && h[0] === '#' ? HAT[h.slice(1)] : '')).split('#C24531').join(w[0]).split('#D86A54').join(w[1]);
+  return '<svg viewBox="' + (box || '-46 -74 92 130') + '"><defs><clipPath id="' + id + '"><path d="' + TORSO + '"/></clipPath></defs><ellipse cx="0" cy="51" rx="27" ry="4" fill="#201C1A" opacity=".1"/>' +
+    (c[0] ? sleeves(c[0]) : '') + '<path d="' + TORSO + '" fill="' + (c[1] || w[0]) + '"/><g clip-path="url(#' + id + ')">' + c[2] + '</g><path d="' + TORSO + '" fill="none" ' + L + '/>' + (noHead ? '' : head) + '</svg>';
+}
+
+/* ───────── 화면 바꾸기 ───────── */
+/* 병풍: 해와 달, 다섯 봉우리, 소나무, 물결 앞에 내 양 (일월오봉도) */
+function scene(k) {
+  const I = 'stroke="' + INK + '" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"';
+  const peak = (x, w, h, c) => [1, .72, .44].map((q, i) => { const a = w * q, b = h * (1 - (1 - q) * .42), y = 222; return '<path d="M' + (x - a) + ' ' + y + 'C' + (x - a * .72) + ' ' + (y - b * .45) + ' ' + (x - a * .42) + ' ' + (y - b) + ' ' + x + ' ' + (y - b) + 'C' + (x + a * .42) + ' ' + (y - b) + ' ' + (x + a * .72) + ' ' + (y - b * .45) + ' ' + (x + a) + ' ' + y + 'z" fill="' + c[i] + '" ' + (i ? 'stroke="' + INK + '" stroke-width=".900" stroke-opacity=".5"' : I) + '/>'; }).join('');
+  const G = ['#2F6658', '#4B8570', '#7FAE8E'], B = ['#2C4F70', '#47718F', '#86A9B8'];
+  const pine = (x, f) => '<g transform="translate(' + x + ' 236) scale(' + f + ' 1)"><path d="M0 0C6 -30 -8 -48 2 -78C5 -92 0 -104 4 -118M-1 -52C10 -58 16 -62 24 -64" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/><path d="M0 0C6 -30 -8 -48 2 -78C5 -92 0 -104 4 -118M-1 -52C10 -58 16 -62 24 -64" fill="none" stroke="#B0503A" stroke-width="6.500" stroke-linecap="round"/>' + [[4, -122, 26], [-12, -98, 20], [18, -94, 19], [28, -68, 18]].map(p => '<path d="M' + (p[0] - p[2]) + ' ' + p[1] + 'q' + p[2] * .15 + ' -11 ' + p[2] * .6 + ' -9q' + p[2] * .4 + ' -8 ' + p[2] * .8 + ' 0q' + p[2] * .5 + ' -1 ' + p[2] * .6 + ' 9q-' + p[2] + ' 6 -' + p[2] * 2 + ' 0z" fill="#3F7A5C" ' + I + '/>').join('') + '</g>';
+  let sea = ''; [0, 1, 2, 3].forEach(r => { for (let x = -20 + (r % 2) * 18; x < 390; x += 36) sea += [18, 12.5, 7].map((q, i) => '<circle cx="' + x + '" cy="' + (244 + r * 14) + '" r="' + q + '" fill="' + ['#2C4F70', '#F7F0DF', '#7FA3B5'][i] + '" stroke="' + INK + '" stroke-width="' + (i ? .8 : 1.4) + '"/>').join(''); });
+  return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" style="overflow:hidden;border:1.5px solid ' + INK + ';border-radius:3px;box-shadow:inset 0 0 0 9px #893224">' +
+    '<rect x="-200" y="-200" width="760" height="700" fill="#EBDDBD"/>' +
+    '<circle cx="288" cy="58" r="25" fill="#C23B2A" ' + I + '/><circle cx="72" cy="58" r="25" fill="#FFFDF6" ' + I + '/>' +
+    peak(40, 74, 104, B) + peak(320, 74, 104, B) + peak(104, 72, 138, G) + peak(256, 72, 138, G) + peak(180, 84, 186, B) +
+    '<path d="M143 222q-6 -34 2 -58M217 222q6 -34 -2 -58" stroke="#FFFDF6" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    pine(34, 1) + pine(326, -1) + '<path d="M-200 226H560V500H-200z" fill="#2C4F70"/>' + sea +
+    '<path d="M92 262Q88 250 104 249H256Q272 250 268 262L262 279Q180 288 98 279z" fill="#C23B2A" ' + I + '/><path d="M98 258Q180 270 262 258" fill="none" stroke="#E3B04F" stroke-width="3"/>' +
+    sheepSvg(k).replace('<svg ', '<svg x="112" y="78" width="136" height="192" ') + '</svg>';
+}
+function show(id) { ['home', 'dress', 'pick', 'brewPick', 'latteHow', 'pack', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('cafe').hidden = !!id || state !== 'cafe'; $('sun').hidden = !!id; if (id) $(id).scrollTop = 0; }
+
+const VW = 390; let VH = 700, state = 'home';   // state: home(화면) · cafe(게임)
+
+/* ───────── 그리기 ───────── */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W, H, S, OX;
+function size() {
+  W = innerWidth; H = innerHeight; const d = Math.min(2.5, devicePixelRatio || 1);
+  cv.width = W * d; cv.height = H * d; cv.D = d; S = Math.min(W / VW, H / 560); OX = (W - VW * S) / 2; VH = H / S;
+  const r = Math.min(W * .42, H * .27), s = $('sun').style; s.width = s.height = r * 2 + 'px'; s.left = W / 2 - r + 'px'; s.top = H * .7 - r * 1.5 + 'px';
+}
+function img(svg) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); return i; }
+const HOME = { wool: 0, face: 1, deco: 0, hat: 0, wear: 1 };
+function draw(dt) {
+  ctx.setTransform(cv.D, 0, 0, cv.D, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (state === 'cafe') { ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round'; G.draw(dt); }
+}
+
+/* ───────── 진행 ───────── */
+let last = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (state === 'cafe') G.step(dt);
+  draw(dt); requestAnimationFrame(frame);
+}
+cv.addEventListener('pointerdown', e => e.preventDefault());
+
+/* 이름 */
+function names() { $('names').innerHTML = STAFF.map(n => '<button' + (n === mem.who ? ' class="on" aria-pressed="true"' : '') + '>' + n + '</button>').join(''); $('go').disabled = !mem.who; }
+$('names').onclick = e => { const b = e.target.closest('button'); if (b) { mem.who = b.textContent; keep(); names(); } };
+$('go').onclick = () => { dress(); show('dress'); };
+$('toPick').onclick = $('again').onclick = () => { $('pickSheep').innerHTML = scene(look); show('pick'); };
+
+/* 꾸미기 */
+const TABS = [['wear', '옷', CLOTHES], ['deco', '장식', DECO], ['hat', '모자', HATS], ['face', '표정', FACE], ['wool', '털색', WOOL]];
+const look = Object.assign({ wool: 0, face: 0, deco: 0, hat: 1, wear: 1 }, mem.look);
+TABS.forEach(t => { if (!t[2][look[t[0]]]) look[t[0]] = 0; if (typeof look[t[0]] !== 'number') look[t[0]] = 0; });
+let tab = 0;
+function dress() {
+  const [key, , list] = TABS[tab], box = { wear: '-40 -4 80 62', hat: '-40 -72 80 72', face: '-30 -34 60 50', deco: '-30 -36 60 60' }[key];
+  $('doll').innerHTML = sheepSvg(look);
+  $('tabs').innerHTML = TABS.map((t, i) => '<button class="' + (i === tab ? 'on' : '') + '" data-i="' + i + '">' + t[1] + '</button>').join('');
+  $('opts').innerHTML = list.map((x, i) => '<button class="' + (look[key] === i ? 'on' : '') + '" data-i="' + i + '" aria-label="' + TABS[tab][1] + ' ' + (i + 1) + '">' + sheepSvg(Object.assign({}, look, key === 'deco' ? { hat: 0 } : {}, { [key]: i }), box, key === 'wear') + '</button>').join('');
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; dress(); $('opts').scrollTop = 0; } };
+$('opts').onclick = e => { const b = e.target.closest('button'); if (b) { const y = $('opts').scrollTop; look[TABS[tab][0]] = +b.dataset.i; mem.look = look; keep(); dress(); $('opts').scrollTop = y; } };
+
+/* 운세: 열 때마다 새로 뽑아요 */
+$('toLuck').onclick = () => {
+  $('cardSheep').innerHTML = sheepSvg(look); $('luckName').textContent = mem.who + ' 님의 2027 커핑노트'; $('word').textContent = pick(WORD);
+  $('madeLine').textContent = made.line || '';
+  $('cardCup').hidden = !made.cup; if (made.cup) $('cardCup').src = made.cup;
+  const rows = [['컵노트', (made.notes || NOTES.map(pick)).join(', ')]].concat(Object.keys(LUCK).map(k => [k, pick(LUCK[k])]));
+  $('lines').innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join(''); $('cheer').textContent = CHEER;
+  show('luck'); card = null; drawCard(rows).then(c => { card = c; }, () => {});
+};
+
+$('scene').innerHTML = scene(mem.look ? look : HOME); 
+addEventListener('resize', size); size(); names(); show('home');
+</script>
+<script src="cafe.js"></script>
+</body>
+</html>
