@@ -20,18 +20,8 @@ h1,h2,p{margin:0}
 :focus-visible{outline:2px solid var(--brick);outline-offset:2px}
 #sun{position:absolute;border-radius:50%;background:linear-gradient(#F59A5C,#F9BC82 55%,rgba(249,211,166,0))}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-header{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 60px 0;text-align:center;pointer-events:none}
 .back{position:absolute;z-index:5;left:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center}
 .back svg{width:26px;height:26px}
-#hearts{display:flex;justify-content:center;gap:4px;height:40px;align-items:center}
-#hearts svg{width:22px;height:20px}
-#bar{height:12px;margin-top:2px;border-radius:99px;background:rgba(58,35,32,.18);overflow:hidden}
-#bar i{display:block;height:100%;border-radius:99px;background:var(--brick);transform-origin:0 0}
-#bomb{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:68px;height:68px;border:0;border-radius:50%;background:rgba(255,255,255,.75);padding:8px;touch-action:none}
-#bomb svg{width:52px;height:48px}
-#bomb b{position:absolute;right:0;top:0;min-width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;line-height:24px}
-#tip{position:absolute;left:0;right:0;bottom:calc(10vh + env(safe-area-inset-bottom));text-align:center;color:var(--ink-2);pointer-events:none}
-#clear{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:40px;font-weight:700;letter-spacing:-1px;pointer-events:none;animation:open .5s var(--spring)}
 @keyframes open{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 
 /* 시작 · 꾸미기 · 운세: 같은 틀 */
@@ -50,7 +40,7 @@ header{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-
 .names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
 .names button,.tabs button{min-height:44px;border:0;border-radius:14px;padding:0;background:var(--press);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
 .names .on,.tabs .on{background:var(--ink);color:#fff}
-#homeSheep,#deadSheep{width:min(170px,22vh);margin:12px auto 0}
+#homeSheep{width:min(170px,22vh);margin:12px auto 0}
 #dress{overflow:hidden}
 #dress .panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
 #doll{width:min(220px,22vh);margin:4px auto 12px}
@@ -60,7 +50,7 @@ header{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-
 .opts button{aspect-ratio:1;border:2px solid transparent;border-radius:16px;background:var(--wall);padding:4px;cursor:pointer;--press-s:.94}
 .opts .on{border-color:var(--brick);background:var(--paper)}
 svg{display:block;overflow:visible}
-.opts svg,#doll svg,#cardSheep svg,#homeSheep svg,#deadSheep svg{width:100%;height:auto}
+.opts svg,#doll svg,#cardSheep svg,#homeSheep svg{width:100%;height:auto}
 .opts svg{overflow:hidden}
 #card{margin-top:4px;text-align:center;padding:16px 20px 12px;animation:open .5s var(--spring)}
 #cardTop{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-bottom:4px}
@@ -87,6 +77,12 @@ svg{display:block;overflow:visible}
 #cCtl button{min-height:56px;border:0;border-radius:16px;padding:4px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 #cCtl .on{background:var(--ink);color:#fff}
 #cCtl .main{background:var(--brick);color:#fff}
+.how{margin:0;list-style:none;padding:4px 20px}
+.how li{display:flex;align-items:center;gap:12px;padding:16px 0;font-size:16px;line-height:24px;font-weight:700}
+.how li+li{border-top:1px solid var(--line)}
+.how b{flex:none;width:16px;font-size:20px;color:var(--brick)}
+.how svg{flex:none;width:60px;height:60px}
+.how small{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--ink-2)}
 #pickSheep{width:min(190px,24vh);margin:0 auto -6px}
 #cCtl button{white-space:nowrap}
 #cCtl:has(button:nth-child(6)){gap:6px}
@@ -106,12 +102,8 @@ svg{display:block;overflow:visible}
 </head>
 <body>
 <div id="sun" aria-hidden="true"></div>
-<canvas id="cv" aria-label="손가락으로 밀면 양 비행기가 움직여요"></canvas>
+<canvas id="cv" aria-label="게임 화면"></canvas>
 <a class="back tap" href="./" aria-label="허브로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
-<header id="hud" hidden><div id="hearts"></div><div id="bar" hidden><i></i></div></header>
-<button id="bomb" aria-label="복주머니 터뜨리기" hidden></button>
-<p id="tip" hidden>화면을 밀어서 움직여요</p>
-<div id="clear" role="status" hidden></div>
 
 <section class="page" id="home">
   <h1>2027 새해 한 판</h1><p class="lead">내 양을 만들고, 한 판 하고, 운세까지</p>
@@ -119,13 +111,6 @@ svg{display:block;overflow:visible}
   <div class="grow"></div>
   <div class="panel"><h2>누구예요?</h2><div class="names" id="names"></div></div>
   <button class="wide main" id="go">시작</button>
-</section>
-
-<section class="page" id="dead" hidden>
-  <h1>앗, 아깝다!</h1><p class="lead" id="deadSub"></p>
-  <div id="deadSheep" aria-hidden="true"></div>
-  <div class="grow"></div>
-  <button class="wide main" id="retry">다시 날기</button>
 </section>
 
 <section class="page" id="dress" hidden>
@@ -150,6 +135,18 @@ svg{display:block;overflow:visible}
 </section>
 
 <div id="cafe" hidden><p id="cTitle"></p><p id="cSub" role="status"></p><div id="cCtl"></div></div>
+
+<section class="page" id="latteHow" hidden>
+  <h1>라떼아트</h1><p class="lead">피쳐를 누른 채 끌어요</p>
+  <div class="grow"></div>
+  <ol class="panel how">
+    <li><b>1</b><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#9A5A2C" stroke="#3A2320" stroke-width="2.500"/><circle cx="32" cy="32" r="11" fill="#FFF6E8"/></svg><span>잔 가운데에서 잠깐 멈춰요<small>우유가 나와요</small></span></li>
+    <li><b>2</b><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#9A5A2C" stroke="#3A2320" stroke-width="2.500"/><path d="M32 12q-15 5 0 10t0 10 0 10" fill="none" stroke="#FFF6E8" stroke-width="5" stroke-linecap="round"/><path d="m25 46 7 7 7-7" fill="none" stroke="#FFF6E8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>살살 흔들며 아래로 내려와요<small>결이 생겨요</small></span></li>
+    <li><b>3</b><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#9A5A2C" stroke="#3A2320" stroke-width="2.500"/><path d="M32 51V14m-9 9 9-9 9 9" fill="none" stroke="#FFF6E8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>위로 쓱 지나가요<small>하트나 로제타로 마무리돼요</small></span></li>
+  </ol>
+  <div class="grow"></div>
+  <button class="wide main" id="latteGo">붓기</button>
+</section>
 
 <section class="page" id="made" hidden>
   <h1 id="madeTitle"></h1><p class="lead" id="madeSub"></p>
@@ -266,110 +263,9 @@ function sheepSvg(k, box, noHead) {   // k = {wool, face, deco, hat, wear}
 }
 
 /* ───────── 화면 바꾸기 ───────── */
-function show(id) { ['home', 'dead', 'dress', 'pick', 'brewPick', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('hud').hidden = $('tip').hidden = $('bomb').hidden = !!id || state === 'cafe'; $('cafe').hidden = !!id || state !== 'cafe'; if (id) $(id).scrollTop = 0; }
+function show(id) { ['home', 'dress', 'pick', 'brewPick', 'latteHow', 'made', 'luck'].forEach(p => { $(p).hidden = p !== id; }); $('cafe').hidden = !!id || state !== 'cafe'; if (id) $(id).scrollTop = 0; }
 
-/* ───────── 스테이지: [나오는 때(초), 종류, 가로 자리 0~1] ─────────
-   a 곧장 · b 흔들흔들 · c 멈춰서 쏨 · d 멈췄다 돌진 · e 상자(깨면 복주머니) */
-const WAVES = [
-  [1, 'a', .3], [1.4, 'a', .5], [1.8, 'a', .7], [3.8, 'a', .75], [4.2, 'a', .5], [4.6, 'a', .25],
-  [6.5, 'e', .5],
-  [8.5, 'b', .25], [9, 'b', .25], [9.5, 'b', .25], [10.5, 'b', .75], [11, 'b', .75], [11.5, 'b', .75],
-  [13.5, 'c', .3], [14, 'c', .7], [15.5, 'a', .5], [16, 'a', .4], [16, 'a', .6],
-  [18.5, 'd', .2], [19, 'd', .5], [19.5, 'd', .8], [21, 'e', .3],
-  [22.5, 'a', .1], [22.5, 'a', .3], [22.5, 'a', .5], [22.5, 'a', .7], [22.5, 'a', .9],
-  [24.5, 'c', .5], [25, 'b', .2], [25.4, 'b', .8], [25.8, 'b', .2], [26.2, 'b', .8],
-  [28.5, 'd', .15], [28.8, 'd', .85], [29.4, 'd', .35], [29.7, 'd', .65], [31, 'e', .7],
-  [32.5, 'c', .2], [32.9, 'c', .8], [33.5, 'c', .5], [35, 'a', .2], [35.3, 'a', .35], [35.6, 'a', .5], [35.9, 'a', .65], [36.2, 'a', .8],
-  [38, 'd', .5], [38.4, 'b', .3], [38.8, 'b', .7]
-];
-const KIND = { a: { hp: 2, r: 15 }, b: { hp: 3, r: 15 }, c: { hp: 9, r: 20 }, d: { hp: 4, r: 16 }, e: { hp: 14, r: 23 } };
-const BOSS_AT = 42, BOSS_HP = 380, HEARTS = 3;
-
-/* ───────── 놀이 ───────── */
-const VW = 390; let VH = 700;
-let state = 'home', me, shots, foes, balls, gifts, puffs = [], boss, clock, wave, bombs, lives = 0, tries = 0, atBoss = false, endAt = 0, shake = 0, flash = 0;
-const rnd = (a, b) => a + Math.random() * (b - a);
-function play(again) {
-  if (!again) { tries = 0; atBoss = false; }
-  else tries++;
-  me = { x: VW / 2, y: VH - 130, fire: 0, lv: atBoss ? 3 : 1, safe: 1.5 };
-  shots = []; foes = []; balls = []; gifts = []; puffs = []; boss = null; endAt = 0; shake = flash = 0;
-  clock = atBoss ? BOSS_AT - 2.2 : 0; wave = atBoss ? WAVES.length : 0; bombs = 2;
-  lives = HEARTS + Math.min(tries, 3);   // 다시 할 때마다 하트를 하나씩 더 줘요
-  makePlane(); state = 'play'; show(''); hud(); $('clear').hidden = true; $('bar').hidden = true;
-}
-const HEART_SVG = '<svg viewBox="-9 -8 18 15"><path d="' + HEART + '" fill="#C8483B" stroke="' + INK + '" stroke-width="1.700" stroke-linejoin="round"/></svg>';
-const BAG = '<path d="M-7 -7Q-17 4-14 12Q-11 18 0 18T14 12Q17 4 7 -7z" fill="#C8483B" ' + L + '/><path d="M-9 -15Q0 -9 9 -15L7 -6Q0 -3-7 -6z" fill="#C8483B" ' + L + '/><path d="M-8 -6.500Q0 -3 8 -6.500" stroke="#F2C14E" stroke-width="3.200" fill="none" stroke-linecap="round"/><circle cx="0" cy="7" r="5.500" fill="#F2C14E"/><path d="M0 4V10M-3 7H3" stroke="#893224" stroke-width="1.800" stroke-linecap="round"/>';
-function hud() { $('hearts').innerHTML = HEART_SVG.repeat(Math.max(0, lives)); $('bomb').innerHTML = '<svg viewBox="-20 -19 40 39">' + BAG + '</svg><b>' + bombs + '</b>'; $('bomb').style.opacity = bombs ? 1 : .35; }
-function poof(x, y, c, n, big) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = rnd(40, big ? 260 : 130); puffs.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(3, big ? 12 : 7), c: c }); } }
-function say(t, ms) { const c = $('clear'); c.textContent = t; c.hidden = true; void c.offsetWidth; c.hidden = false; clearTimeout(say.t); if (ms) say.t = setTimeout(() => { c.hidden = true; }, ms); }
-function ball(x, y, a, v) { balls.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v }); }
-const aim = o => Math.atan2(me.y - o.y, me.x - o.x);
-function hurt() {
-  if (me.safe > 0 || endAt) return;
-  lives--; me.safe = 2; me.lv = Math.max(boss ? 2 : 1, me.lv - 1); shake = .35; balls = []; poof(me.x, me.y, '#C24531', 12); hud();
-  if (lives <= 0) { state = 'down'; poof(me.x, me.y, '#C24531', 20, true); setTimeout(() => { $('deadSub').textContent = atBoss ? '대왕 바로 앞에서 이어서 해요' : '하트 하나 더 줄게요'; $('deadSheep').innerHTML = sheepSvg(Object.assign({}, mem.look ? look : HOME, { face: 4 })); state = 'dead'; show('dead'); }, 900); }
-}
-function kill(f) {
-  f.dead = true; poof(f.x, f.y, f.k === 'e' ? '#D9A566' : '#4A3A34', 9);
-  if (f.k === 'e') gifts.push({ x: f.x, y: f.y });
-}
-function boom() {
-  if (state !== 'play' || !bombs || endAt) return;
-  bombs--; flash = 1; shake = .4; balls = []; me.safe = Math.max(me.safe, 1); hud();
-  foes.forEach(f => { f.hp -= 25; if (f.hp <= 0 && !f.dead) kill(f); }); if (boss && boss.in) boss.hp -= 30;
-}
-function step(dt) {
-  clock += dt; if (me.safe > 0) me.safe -= dt;
-  // 쏘기: 원두가 저절로 나가요
-  me.fire -= dt;
-  if (me.fire <= 0 && !endAt) {
-    me.fire = .15;
-    [[0], [-8, 8], [-14, 0, 14], [-20, -7, 7, 20]][me.lv - 1].forEach(x => shots.push({ x: me.x + x, y: me.y - 46, vx: x * (me.lv > 2 ? 2.2 : 0) }));
-  }
-  shots.forEach(b => { b.y -= 620 * dt; b.x += b.vx * dt; });
-  while (wave < WAVES.length && WAVES[wave][0] <= clock) { const w = WAVES[wave++], k = KIND[w[1]]; foes.push({ k: w[1], x: 30 + w[2] * (VW - 60), y: -30, hp: k.hp, r: k.r, t: 0, x0: 30 + w[2] * (VW - 60), gun: .9 }); }
-  if (clock >= BOSS_AT - 2 && !atBoss) atBoss = true;
-  if (clock >= BOSS_AT - 2 && !boss && !me.told) { me.told = 1; say('대왕 등장!', 1600); }
-  if (clock >= BOSS_AT && !boss && !endAt) { boss = { x: VW / 2, y: -90, r: 60, hp: BOSS_HP, t: 0, gun: 0, turn: 0, hit: 0 }; $('bar').hidden = false; }
-
-  foes.forEach(f => {
-    f.t += dt; if (f.hit > 0) f.hit -= dt;
-    if (f.k === 'a') f.y += 150 * dt;
-    else if (f.k === 'b') { f.y += 115 * dt; f.x = f.x0 + Math.sin(f.t * 3) * 55; }
-    else if (f.k === 'c') { const stop = VH * .2; if (f.t < 6) f.y += (stop - f.y) * 2 * dt; else f.y += 160 * dt; f.gun -= dt; if (f.gun <= 0 && f.t < 6) { f.gun = 1.35; const a = aim(f); ball(f.x, f.y + 12, a - .2, 185); ball(f.x, f.y + 12, a + .2, 185); } }
-    else if (f.k === 'd') { if (f.t < 1.1) f.y += (VH * .17 - f.y) * 3 * dt; else { if (!f.vx && !f.vy) { const a = aim(f); f.vx = Math.cos(a) * 340; f.vy = Math.sin(a) * 340; } f.x += f.vx * dt; f.y += f.vy * dt; } }
-    else f.y += 62 * dt;
-    if (f.y > VH + 40 || f.x < -60 || f.x > VW + 60) f.dead = true;
-    if (Math.hypot(f.x - me.x, f.y - me.y) < f.r + 9) { hurt(); }
-  });
-
-  if (boss) {
-    const b = boss, mad = b.hp < BOSS_HP * .45; b.t += dt; if (b.hit > 0) b.hit -= dt;
-    b.y += (Math.max(172, VH * .25) - b.y) * 1.8 * dt; b.in = b.t > 1.6;
-    if (b.in && !endAt) {
-      b.x = VW / 2 + Math.sin((b.t - 1.6) * (mad ? 1.3 : .9)) * 95; b.gun -= dt;
-      const p = Math.floor((b.t - 1.6) / 4) % 3;   // 4초마다 공격이 바뀌어요
-      if (b.gun <= 0) {
-        if (p === 0) { b.gun = mad ? .75 : 1; const a = aim(b); for (let i = -2; i <= 2; i++) ball(b.x, b.y + 30, a + i * .24, 195); }
-        else if (p === 1) { b.gun = mad ? .8 : 1.1; b.turn += .22; for (let i = 0; i < 14; i++) ball(b.x, b.y, b.turn + i / 14 * 6.283, 150); }
-        else { b.gun = mad ? .55 : .8; ball(b.x + rnd(-40, 40), b.y + 30, aim(b), 215); if (foes.length < (mad ? 3 : 2)) foes.push({ k: 'd', x: rnd(40, VW - 40), y: -30, hp: 4, r: 16, t: 0 }); }
-      }
-      if (Math.hypot(b.x - me.x, b.y - me.y) < b.r + 8) hurt();
-    }
-  }
-  shots.forEach(s => {
-    for (const f of foes) if (!f.dead && Math.hypot(f.x - s.x, f.y - s.y) < f.r + 6) { s.dead = true; f.hp--; f.hit = .07; if (f.hp <= 0) kill(f); return; }
-    if (boss && boss.in && !endAt && Math.hypot(boss.x - s.x, boss.y - s.y) < boss.r + 4) { s.dead = true; boss.hp--; boss.hit = .06; }
-  });
-  if (boss && boss.hp <= 0 && !endAt) { endAt = clock; balls = []; foes.forEach(kill); shake = .8; flash = 1; say('해냈다!'); }
-  if (endAt && boss && clock - endAt < 1.2 && Math.random() < .25) poof(boss.x + rnd(-50, 50), boss.y + rnd(-50, 50), pick(['#4A3A34', '#F2C14E', '#C8483B']), 6, true);
-  if (endAt && boss && clock - endAt > 1.2) { poof(boss.x, boss.y, '#F2C14E', 40, true); boss = null; $('bar').hidden = true; }
-  balls.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - me.x, b.y - me.y) < 13) { b.dead = true; hurt(); } });
-  gifts.forEach(g => { g.y += 95 * dt; g.x += (me.x - g.x) * .5 * dt; if (Math.hypot(g.x - me.x, g.y - me.y) < 42) { g.dead = true; if (me.lv < 4) me.lv++; else { bombs++; hud(); } poof(g.x, g.y, '#F2C14E', 10); } });
-  const live = o => !o.dead && o.y > -120 && o.y < VH + 60 && o.x > -60 && o.x < VW + 60;
-  shots = shots.filter(s => live(s) && s.y > -20); foes = foes.filter(f => !f.dead); balls = balls.filter(live); gifts = gifts.filter(live);
-}
+const VW = 390; let VH = 700, state = 'home';   // state: home(화면) · cafe(게임)
 
 /* ───────── 그리기 ───────── */
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -377,82 +273,31 @@ let W, H, S, OX;
 function size() {
   W = innerWidth; H = innerHeight; const d = Math.min(2.5, devicePixelRatio || 1);
   cv.width = W * d; cv.height = H * d; cv.D = d; S = Math.min(W / VW, H / 560); OX = (W - VW * S) / 2; VH = H / S;
-  if (me) me.y = Math.min(me.y, VH - 50);
   const r = Math.min(W * .42, H * .27), s = $('sun').style; s.width = s.height = r * 2 + 'px'; s.left = W / 2 - r + 'px'; s.top = H * .7 - r * 1.5 + 'px';
 }
 function img(svg) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); return i; }
 const HOME = { wool: 0, face: 1, deco: 0, hat: 0, wear: 1 };
-let PLANE, FLIP = 0;
-function makePlane() {   // 전에 꾸민 양이 있으면 그 양이 타요
-  const k = mem.look ? look : HOME, w = WOOL[k.wool], h = HATS[k.hat];
-  const head = SEASON.one(0, FACE[k.face], h && h[0] !== '#' ? h : '', 'raw', DECO[k.deco || 0] + (h && h[0] === '#' ? HAT[h.slice(1)] : '')).split('#C24531').join(w[0]).split('#D86A54').join(w[1]);
-  PLANE = img('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -66 120 120" width="360" height="360">' +
-    '<path d="M-9 32L-26 42Q-28 49-22 49H22Q28 49 26 42L9 32z" fill="#FFF8EC" ' + L + '/><path d="M-12 -6L-52 8Q-58 11-57 18T-50 24L-12 22zM12 -6L52 8Q58 11 57 18T50 24L12 22z" fill="#FFF8EC" ' + L + '/>' +
-    '<path d="M-38 3.500L-31 1V23.500L-38 24zM38 3.500L31 1V23.500L38 24z" fill="#893224"/><path d="M0 -52Q17 -48 17 -16Q17 24 7 48Q0 52-7 48Q-17 24-17 -16Q-17 -48 0 -52z" fill="#893224" ' + L + '/><circle cx="0" cy="-52" r="4.500" fill="#F2C14E" ' + L + '/>' +
-    '<g transform="translate(0 8) scale(1)">' + head + '</g></svg>');
-}
-const GIFT = img('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -19 40 39" width="120" height="117">' + BAG + '</svg>');
 const clouds = [[.15, .1, 1], [.8, .35, .8], [.3, .62, 1.2], [.9, .85, .9]].map(c => ({ x: c[0], y: c[1], k: c[2] }));
-function bad(x, y, r, o, turn) {   // 탄 원두: 심술난 얼굴
-  const k = r / 15; ctx.save(); ctx.translate(x, y); ctx.rotate(turn || 0); ctx.scale(k, k);
-  ctx.beginPath(); ctx.ellipse(0, 0, 15, 14.5, 0, 0, 7); ctx.fillStyle = o ? '#9A7466' : '#4A3A34'; ctx.fill(); ctx.lineWidth = Math.max(1, 2.2 / k); ctx.strokeStyle = '#1F1513'; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-1, -14); ctx.bezierCurveTo(-5, -10, 4, -9, 0, -5); ctx.lineWidth = 2 / Math.sqrt(k); ctx.stroke();
-  ctx.fillStyle = '#fff'; [-5.5, 5.5].forEach(x => { ctx.beginPath(); ctx.arc(x, 0, 3.8, 0, 7); ctx.fill(); });
-  ctx.fillStyle = '#1F1513'; [-4.8, 4.8].forEach(x => { ctx.beginPath(); ctx.arc(x, .8, 1.7, 0, 7); ctx.fill(); });
-  ctx.lineCap = 'round'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-10, -5.5); ctx.lineTo(-2, -2.5); ctx.moveTo(10, -5.5); ctx.lineTo(2, -2.5); ctx.stroke();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#F3E0C4'; ctx.beginPath(); ctx.moveTo(-3.5, 8.5); ctx.quadraticCurveTo(0, 5.5, 3.5, 8.5); ctx.stroke();
-  ctx.restore();
-}
-function crown(x, y) { ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(-38, -34); ctx.lineTo(-17, -18); ctx.lineTo(0, -44); ctx.lineTo(17, -18); ctx.lineTo(38, -34); ctx.lineTo(32, 0); ctx.quadraticCurveTo(0, 9, -32, 0); ctx.fillStyle = '#F2C14E'; ctx.fill(); ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = '#C8483B'; ctx.beginPath(); ctx.arc(0, -11, 5, 0, 7); ctx.fill(); ctx.restore(); }
-function crate(f) { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(Math.sin(f.t * 2) * .08); ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.fillStyle = f.hit > 0 ? '#EBC99B' : '#D9A566'; ctx.beginPath(); ctx.rect(-22, -19, 44, 38); ctx.fill(); ctx.fillStyle = '#C48E4E'; ctx.fillRect(-22, -19, 44, 11); ctx.fillStyle = '#F3E0C4'; ctx.fillRect(-5, -19, 10, 38); ctx.strokeRect(-22, -19, 44, 38); ctx.drawImage(GIFT, -10, -7, 20, 20); ctx.restore(); }
 function draw(dt) {
   ctx.setTransform(cv.D, 0, 0, cv.D, 0, 0); ctx.clearRect(0, 0, W, H);
-  clouds.forEach(c => { c.y += dt * (state === 'play' ? .11 : .02) * c.k; if (c.y > 1.15) { c.y = -.15; c.x = Math.random(); } const x = c.x * W, y = c.y * H, k = c.k * 1.1; ctx.fillStyle = 'rgba(255,248,238,.75)'; ctx.beginPath(); ctx.ellipse(x, y, 58 * k, 15 * k, 0, 0, 7); ctx.ellipse(x - 18 * k, y - 11 * k, 22 * k, 17 * k, 0, 0, 7); ctx.ellipse(x + 15 * k, y - 14 * k, 26 * k, 21 * k, 0, 0, 7); ctx.fill(); });
-  if (state === 'home' || state === 'dead') return;
-  if (state === 'cafe') { ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round'; G.draw(dt); return; }
-  if (shake > 0) { shake -= dt; if (!CALM) ctx.translate(rnd(-5, 5) * shake * 2, rnd(-5, 5) * shake * 2); }
-  ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round';
-  shots.forEach(s => { ctx.fillStyle = '#8E5A36'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(s.x, s.y, 4.4, 6.6, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = '#F3E0C4'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(s.x, s.y - 4.5); ctx.lineTo(s.x, s.y + 4.5); ctx.stroke(); });
-  gifts.forEach(g => ctx.drawImage(GIFT, g.x - 20, g.y - 20, 40, 39));
-  foes.forEach(f => { if (f.k === 'e') crate(f); else bad(f.x, f.y, f.r, f.hit > 0, f.k === 'd' && f.t < 1.1 ? Math.sin(f.t * 40) * .12 : 0); });
-  if (boss) { bad(boss.x, boss.y, boss.r, boss.hit > 0, Math.sin(boss.t * 2) * .06); crown(boss.x, boss.y - boss.r + 7); $('bar').firstElementChild.style.transform = 'scaleX(' + Math.max(0, boss.hp / BOSS_HP) + ')'; }
-  if (state !== 'down' && state !== 'dead' && PLANE.complete && PLANE.naturalWidth && !(me.safe > 0 && Math.floor(me.safe * 12) % 2)) {
-    ctx.drawImage(PLANE, me.x - 51, me.y - 56, 102, 102);
-    FLIP += dt * 40; ctx.strokeStyle = 'rgba(58,35,32,.55)'; ctx.lineWidth = 3; const p = Math.abs(Math.sin(FLIP)) * 17; ctx.beginPath(); ctx.moveTo(me.x - p, me.y - 45); ctx.lineTo(me.x + p, me.y - 45); ctx.stroke();
-  }
-  balls.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 6.5, 0, 7); ctx.fillStyle = '#C2352B'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#fff'; ctx.stroke(); });
-  puffs.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy *= .94; p.r *= Math.exp(-2.6 * dt); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }); puffs = puffs.filter(p => p.r > .9);
-  if (flash > 0) { flash -= dt * 2.5; ctx.fillStyle = 'rgba(255,248,238,' + Math.max(0, flash) * .8 + ')'; ctx.fillRect(-OX / S, 0, W / S, VH); }
+  clouds.forEach(c => { c.y += dt * .02 * c.k; if (c.y > 1.15) { c.y = -.15; c.x = Math.random(); } const x = c.x * W, y = c.y * H, k = c.k * 1.1; ctx.fillStyle = 'rgba(255,248,238,.75)'; ctx.beginPath(); ctx.ellipse(x, y, 58 * k, 15 * k, 0, 0, 7); ctx.ellipse(x - 18 * k, y - 11 * k, 22 * k, 17 * k, 0, 0, 7); ctx.ellipse(x + 15 * k, y - 14 * k, 26 * k, 21 * k, 0, 0, 7); ctx.fill(); });
+  if (state === 'cafe') { ctx.translate(OX, 0); ctx.scale(S, S); ctx.lineJoin = ctx.lineCap = 'round'; G.draw(dt); }
 }
 
 /* ───────── 진행 ───────── */
-const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (state === 'play') { step(dt / 2); if (state === 'play') step(dt / 2); if (endAt && clock - endAt > 2.6) win(); }
   if (state === 'cafe') G.step(dt);
   draw(dt); requestAnimationFrame(frame);
 }
-function win() { finish({ title: '대왕을 물리쳤어요!', sub: '하트 ' + lives + '개 남기고 승리', line: '탄 원두 대왕을 물리치고 연 운세' }); }
-
-let from = null;   // 화면 아무 데나 대고 밀어요. 손가락이 양을 가리지 않아요
-cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play' || from) return; from = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-cv.addEventListener('pointermove', e => {
-  if (!from || e.pointerId !== from.id) return;
-  if (state === 'play') { me.x = Math.max(24, Math.min(VW - 24, me.x + (e.clientX - from.x) / S * 1.25)); me.y = Math.max(90, Math.min(VH - 44, me.y + (e.clientY - from.y) / S * 1.25)); $('tip').hidden = true; }
-  from.x = e.clientX; from.y = e.clientY;
-});
-function up(e) { if (from && e.pointerId === from.id) from = null; }
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-$('bomb').addEventListener('pointerdown', e => { e.preventDefault(); boom(); });
+cv.addEventListener('pointerdown', e => e.preventDefault());
 
 /* 이름 */
 function names() { $('names').innerHTML = STAFF.map(n => '<button' + (n === mem.who ? ' class="on" aria-pressed="true"' : '') + '>' + n + '</button>').join(''); $('go').disabled = !mem.who; }
 $('names').onclick = e => { const b = e.target.closest('button'); if (b) { mem.who = b.textContent; keep(); names(); } };
 $('go').onclick = () => { dress(); show('dress'); };
 $('toPick').onclick = $('again').onclick = () => { $('pickSheep').innerHTML = sheepSvg(look); show('pick'); };
-$('retry').onclick = () => play(1);
 
 /* 꾸미기 */
 const TABS = [['wear', '옷', CLOTHES], ['deco', '장식', DECO], ['hat', '모자', HATS], ['face', '표정', FACE], ['wool', '털색', WOOL]];
@@ -479,7 +324,7 @@ $('toLuck').onclick = () => {
 };
 
 $('homeSheep').innerHTML = sheepSvg(mem.look ? look : { wool: 0, face: 1, hat: 0, wear: 1 });
-addEventListener('resize', size); makePlane(); size(); names(); show('home');
+addEventListener('resize', size); size(); names(); show('home');
 </script>
 <script src="cafe.js"></script>
 </body>

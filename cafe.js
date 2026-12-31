@@ -1,9 +1,10 @@
 'use strict';
-/* 새해 한 판의 카페 게임 셋: 필터 브루잉 · 에스프레소와 라떼아트 · 노다웃 타이쿤 (game.html이 불러요)
+/* 새해 한 판의 카페 게임 셋: 노다웃 타이쿤 · 필터 브루잉 · 에스프레소와 라떼아트 (game.html이 불러요)
    좌표는 가로 390 기준(VW), 세로는 폰마다 다른 VH */
 let G = null, made = {}, redo = null;
-function finish(m) { made = m; state = 'home'; $('clear').hidden = true; $('madeTitle').textContent = m.title; $('madeSub').textContent = m.sub || ''; const p = $('madePic'); p.innerHTML = m.cup ? '' : sheepSvg(Object.assign({}, look, { face: 0 })); if (m.cup) { const i = new Image(); i.alt = ''; i.src = m.cup; p.append(i); } show('made'); }
-function cafe(g, title) { G = g; state = 'cafe'; from = null; $('cTitle').textContent = title; sub(''); $('cCtl').innerHTML = ''; show(''); if (g.start) g.start(); }
+const rnd = (a, b) => a + Math.random() * (b - a);
+function finish(m) { made = m; state = 'home'; $('madeTitle').textContent = m.title; $('madeSub').textContent = m.sub || ''; const p = $('madePic'); p.innerHTML = m.cup ? '' : sheepSvg(Object.assign({}, look, { face: 0 })); if (m.cup) { const i = new Image(); i.alt = ''; i.src = m.cup; p.append(i); } show('made'); }
+function cafe(g, title) { G = g; state = 'cafe'; $('cTitle').textContent = title; sub(''); $('cCtl').innerHTML = ''; show(''); if (g.start) g.start(); }
 const sub = t => { if ($('cSub').textContent !== t) $('cSub').textContent = t; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const xy = e => [(e.clientX - OX) / S, e.clientY / S];
@@ -135,7 +136,7 @@ function Espresso() {
       sub(!run ? '레버를 가운데로 밀어요' : off ? '마지막 방울까지' : wet < 1 ? (pos === 1 ? '적시는 중, 첫 방울을 기다려요' : '아직 덜 젖었어요!') : pos === 1 ? '첫 방울! 끝까지 밀어요' : pos === 2 ? YIELD + 'g에 맞춰 닫아요' : '다시 밀어요');
       if (off > 1.6) {
         const a = clamp(100 - (sw === null ? 45 : early * 70 + Math.max(0, sw - (first || sw) - .6) * 14), 20, 100), b = clamp(100 - Math.max(0, Math.abs(g - YIELD) - .5) * 7, 20, 100);
-        shot = { g: g.toFixed(1), score: Math.round(a * .45 + b * .55) }; cafe(Latte(), '라떼아트');
+        shot = { g: g.toFixed(1), score: Math.round(a * .45 + b * .55) }; state = 'home'; show('latteHow');
       }
     },
     draw(dt) {
@@ -217,7 +218,7 @@ function Latte() {
           push(blob[0], blob[1], 1150 / blob[2] * dt * (1 + blob[2] * .25), blob[2]); milk = Math.max(LAST, milk - dt / 8);
         }
       }
-      sub(milk <= 0 ? '다 부었어요' : milk <= LAST ? '위로 쓱 지나가며 마무리!' : !shapes.length ? (held ? '잔 위에서 천천히' : '피쳐를 잡고 잔 위로 끌어요') : pull ? '쓱!' : milk < .45 ? '끝은 위로 쓱!' : '살살 흔들며 아래로');
+      sub(milk <= 0 ? '다 부었어요' : milk <= LAST ? '3. 위로 쓱 지나가며 마무리!' : !shapes.length ? (held ? '1. 잔 가운데에서 잠깐 멈춰요' : '1. 피쳐를 잡고 잔 가운데로') : pull ? '쓱!' : milk < .45 ? '3. 이제 위로 쓱!' : '2. 살살 흔들며 아래로');
     },
     draw() {
       const c = C(); table(c.y + 20); ctx.save(); ctx.translate(c.x, c.y); ctx.fillStyle = 'rgba(58,35,32,.16)'; ctx.beginPath(); ctx.ellipse(4, 14, R + 24, R + 20, 0, 0, 7); ctx.fill(); cup(ctx, R + 14); paint(ctx, R);
@@ -286,13 +287,13 @@ function Tycoon() {
 $('cCtl').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && b.dataset.k !== 'done' && state === 'cafe' && G.ctl) { e.preventDefault(); G.ctl(b.dataset.k); } });
 $('cCtl').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.k === 'done' && state === 'cafe') G.ctl('done'); });   // 화면이 바뀌는 버튼은 손을 뗄 때
 const GAMES = [
-  ['새해 첫 커피', '드리퍼와 원두를 골라 필터 내리기', () => { brewPick(); show('brewPick'); $('brewPick').scrollTop = 0; }],
-  ['새해 첫 라떼', '슬레이어로 추출하고 라떼아트까지', () => cafe(Espresso(), '에스프레소')],
   ['노다웃 타이쿤', '60초 동안 주문 받기', () => cafe(Tycoon(), '노다웃 타이쿤')],
-  ['붉은 양 비행기', '탄 원두 대왕 물리치기', () => { makePlane(); play(0); }]
+  ['새해 첫 커피', '드리퍼와 원두를 골라 필터 내리기', () => { brewPick(); show('brewPick'); }],
+  ['새해 첫 라떼', '슬레이어로 추출하고 라떼아트까지', () => cafe(Espresso(), '에스프레소')]
 ];
 $('games').innerHTML = GAMES.map((g, i) => '<button data-i="' + i + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span></button>').join('');
 $('games').onclick = e => { const b = e.target.closest('button'); if (b) { redo = GAMES[+b.dataset.i][2]; redo(); } };
 $('brewGo').onclick = () => cafe(Brew(), '새해 첫 커피');
+$('latteGo').onclick = () => cafe(Latte(), '라떼아트');
 $('redo').onclick = () => redo();
 requestAnimationFrame(frame);
